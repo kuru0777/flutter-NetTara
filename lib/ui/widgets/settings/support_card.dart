@@ -170,7 +170,7 @@ class SupportCard extends StatelessWidget {
   }
 
   void _launchWebsite() async {
-    final Uri url = Uri.parse('https://www.yildizguvenlik.com.tr');
+    final Uri url = Uri.parse('https://www.mehmetkuru.org.tr');
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }
