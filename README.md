@@ -5,6 +5,10 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey.svg)](https://flutter.dev/desktop)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+<div align="center">
+  <img src="assets/screenshots/01.png" alt="NetTara Main Interface" width="600"/>
+  <p><em>NetTara - Modern Network Scanner Interface</em></p>
+</div>
 
 ## Language / Dil Seçimi
 
@@ -17,6 +21,11 @@
 NetTara is a powerful, modern network scanning application built with Flutter. It provides comprehensive network analysis capabilities including device discovery, MAC vendor identification, port scanning, and intelligent IP address monitoring with a completely modular and maintainable codebase.
 
 ### 🎥 Perfect for Security Camera Installers
+
+<div align="center">
+  <img src="assets/screenshots/02.png" alt="Device Discovery" width="500"/>
+  <p><em>Real-time device discovery with vendor identification</em></p>
+</div>
 
 **Why Camera Installers Love NetTara:**
 
@@ -37,6 +46,12 @@ NetTara is a powerful, modern network scanning application built with Flutter. I
 ### ✨ Key Features
 
 #### 🔍 **Advanced Network Scanning**
+
+<div align="center">
+  <img src="assets/screenshots/03.png" alt="Advanced Scanning Options" width="500"/>
+  <p><em>Multiple scanning modes for different use cases</em></p>
+</div>
+
 - **Simple Scan**: Quick local network discovery
 - **Advanced Scan**: Extended network range scanning  
 - **Extreme Scan**: Comprehensive network and port analysis
@@ -56,12 +71,24 @@ NetTara is a powerful, modern network scanning application built with Flutter. I
 - **Detailed Port Information**: Comprehensive port and service details
 
 #### 📊 **Intelligent Monitoring**
+
+<div align="center">
+  <img src="assets/screenshots/04.png" alt="Network Observation" width="500"/>
+  <p><em>IP address monitoring and static vs dynamic detection</em></p>
+</div>
+
 - **IP Address Tracking**: Monitor IP address changes over time
 - **Static vs Dynamic Detection**: Intelligently determine if devices use static or dynamic IP addresses
 - **Historical Analysis**: Track device behavior patterns
 - **Network Change Alerts**: Detect new devices joining the network
 
 #### 🎨 **Modern User Interface**
+
+<div align="center">
+  <img src="assets/screenshots/05.png" alt="Scan History" width="500"/>
+  <p><em>Comprehensive scan history with detailed device information</em></p>
+</div>
+
 - **Gradient Design**: Beautiful, modern UI with smooth gradients
 - **Dark/Light Themes**: Automatic system theme detection with manual override
 - **Responsive Layout**: Optimized for different screen sizes
@@ -69,6 +96,12 @@ NetTara is a powerful, modern network scanning application built with Flutter. I
 - **Material Design 3**: Latest Material Design principles
 
 #### ⚙️ **Customizable Settings**
+
+<div align="center">
+  <img src="assets/screenshots/06.png" alt="Settings Panel" width="500"/>
+  <p><em>Comprehensive settings for customization and performance tuning</em></p>
+</div>
+
 - **Ping Timeout Configuration**: Adjustable network timeout settings (500-5000ms)
 - **Theme Selection**: Light, Dark, or System theme options
 - **Scan History Management**: Clear and manage scan history
@@ -248,6 +281,11 @@ NetTara, Flutter ile geliştirilen güçlü ve modern bir ağ tarama uygulaması
 
 ### 🎥 Güvenlik Kamerası Montajcıları İçin Mükemmel
 
+<div align="center">
+  <img src="assets/screenshots/02.png" alt="Cihaz Keşfi" width="500"/>
+  <p><em>Vendor tanımlama ile gerçek zamanlı cihaz keşfi</em></p>
+</div>
+
 **Kamera Montajcıları Neden NetTara'yı Seviyor:**
 
 - **🔍 IP Kamera Kurulumu**: Yeni kamera kurmadan önce uygun IP adreslerini hızla keşfederek çakışmaları önleyin
@@ -267,6 +305,12 @@ NetTara, Flutter ile geliştirilen güçlü ve modern bir ağ tarama uygulaması
 ### ✨ Temel Özellikler
 
 #### 🔍 **Gelişmiş Ağ Tarama**
+
+<div align="center">
+  <img src="assets/screenshots/03.png" alt="Gelişmiş Tarama Seçenekleri" width="500"/>
+  <p><em>Farklı kullanım senaryoları için çoklu tarama modları</em></p>
+</div>
+
 - **Basit Tarama**: Hızlı yerel ağ keşfi
 - **Gelişmiş Tarama**: Genişletilmiş ağ aralığı tarama
 - **Ekstrem Tarama**: Kapsamlı ağ ve port analizi
@@ -286,12 +330,24 @@ NetTara, Flutter ile geliştirilen güçlü ve modern bir ağ tarama uygulaması
 - **Detaylı Port Bilgisi**: Kapsamlı port ve servis detayları
 
 #### 📊 **Akıllı İzleme**
+
+<div align="center">
+  <img src="assets/screenshots/04.png" alt="Ağ Gözlemi" width="500"/>
+  <p><em>IP adresi izleme ve statik vs dinamik tespit</em></p>
+</div>
+
 - **IP Adresi Takibi**: Zaman içinde IP adresi değişikliklerini izleme
 - **Statik vs Dinamik Tespit**: Cihazların statik veya dinamik IP adresi kullanıp kullanmadığını akıllıca belirleme
 - **Geçmiş Analizi**: Cihaz davranış desenlerini takip etme
 - **Ağ Değişiklik Uyarıları**: Ağa katılan yeni cihazları tespit etme
 
 #### 🎨 **Modern Kullanıcı Arayüzü**
+
+<div align="center">
+  <img src="assets/screenshots/05.png" alt="Tarama Geçmişi" width="500"/>
+  <p><em>Detaylı cihaz bilgileri ile kapsamlı tarama geçmişi</em></p>
+</div>
+
 - **Gradyan Tasarım**: Yumuşak gradyanlarla güzel, modern UI
 - **Karanlık/Aydınlık Temalar**: Manuel geçersiz kılma ile otomatik sistem teması algılama
 - **Duyarlı Layout**: Farklı ekran boyutları için optimize edilmiş
@@ -299,6 +355,12 @@ NetTara, Flutter ile geliştirilen güçlü ve modern bir ağ tarama uygulaması
 - **Material Design 3**: En son Material Design prensipleri
 
 #### ⚙️ **Özelleştirilebilir Ayarlar**
+
+<div align="center">
+  <img src="assets/screenshots/06.png" alt="Ayarlar Paneli" width="500"/>
+  <p><em>Özelleştirme ve performans ayarı için kapsamlı ayarlar</em></p>
+</div>
+
 - **Ping Timeout Yapılandırması**: Ayarlanabilir ağ timeout ayarları (500-5000ms)
 - **Tema Seçimi**: Aydınlık, Karanlık veya Sistem tema seçenekleri
 - **Tarama Geçmişi Yönetimi**: Tarama geçmişini temizleme ve yönetme
