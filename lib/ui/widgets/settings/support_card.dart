@@ -10,6 +10,12 @@ class SupportCard extends StatelessWidget {
 
   const SupportCard({super.key, required this.isDark});
 
+  /// Proje web sitesi.
+  static const String websiteUrl = 'https://mehmetkuru.org.tr';
+
+  /// Destek e-posta adresi.
+  static const String supportEmail = 'mehmetkuru0777@gmail.com';
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -38,10 +44,10 @@ class SupportCard extends StatelessWidget {
               _buildContactCard(
                 context,
                 title: 'Web Sitesi',
-                subtitle: 'Daha fazla bilgi ve güncellemeler için',
+                subtitle: 'mehmetkuru.org.tr',
                 icon: Icons.language_rounded,
                 color: AppColors.emerald,
-                onTap: () => _launchWebsite(),
+                onTap: () => _launchWebsite(context),
               ),
               const SizedBox(height: 12),
               const SizedBox(height: 20),
@@ -50,13 +56,13 @@ class SupportCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      AppColors.purple.withOpacity(0.1),
-                      AppColors.primary.withOpacity(0.1),
+                      AppColors.purple.withValues(alpha: 0.1),
+                      AppColors.primary.withValues(alpha: 0.1),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.purple.withOpacity(0.2),
+                    color: AppColors.purple.withValues(alpha: 0.2),
                     width: 1,
                   ),
                 ),
@@ -114,9 +120,9 @@ class SupportCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.2), width: 1),
+            border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
           ),
           child: Row(
             children: [
@@ -145,8 +151,7 @@ class SupportCard extends StatelessWidget {
   }
 
   void _copyEmail(BuildContext context) {
-    const email = 'mehmetkuru0777@gmail.com';
-    Clipboard.setData(const ClipboardData(text: email));
+    Clipboard.setData(const ClipboardData(text: supportEmail));
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -169,10 +174,41 @@ class SupportCard extends StatelessWidget {
     );
   }
 
-  void _launchWebsite() async {
-    final Uri url = Uri.parse('https://www.mehmetkuru.org.tr');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
+  /// Proje web sitesini varsayılan tarayıcıda açar.
+  ///
+  /// Eski sürüm `canLaunchUrl` false dönerse hiçbir şey yapmıyordu:
+  /// kullanıcı butona basıyor ve ekranda hiçbir şey olmuyordu. `canLaunchUrl`
+  /// Android 11+ üzerinde manifest'te `<queries>` girdisi olmadan http/https
+  /// için false döner — yani kontrolün kendisi hatanın kaynağıydı.
+  ///
+  /// Artık doğrudan denenir; başarısız olursa kullanıcıya adres gösterilip
+  /// panoya kopyalanır.
+  Future<void> _launchWebsite(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final url = Uri.parse(websiteUrl);
+
+    try {
+      final launched = await launchUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+      );
+      if (launched) return;
+    } catch (_) {
+      // Aşağıdaki geri dönüşe düşülür.
     }
+
+    await Clipboard.setData(const ClipboardData(text: websiteUrl));
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text(
+          'Tarayıcı açılamadı. Adres panoya kopyalandı:\n$websiteUrl',
+        ),
+        backgroundColor: AppColors.amber,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 4),
+      ),
+    );
   }
 }

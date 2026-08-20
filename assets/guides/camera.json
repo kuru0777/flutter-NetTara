@@ -1,0 +1,160 @@
+{
+  "id": "camera",
+  "title": "IP Kamera Bulma ve Kurulum",
+  "subtitle": "Kamerayı ağda bulma, doğrulama ve teslim etme adımları",
+  "relatedClasses": ["ip_camera", "nvr"],
+  "keyFact": "Kamera ağda görünmüyorsa çoğu zaman arıza yoktur: kamera fabrika ayarındaki farklı bir alt ağdadır. Hikvision varsayılan 192.168.1.64, Dahua 192.168.1.108 adresiyle gelir. Ağınız farklı bir aralıktaysa (örn. 192.168.10.x) kamera taramada çıkmaz — önce bu ihtimali eleyin.",
+  "sections": [
+    {
+      "id": "pre_install",
+      "title": "1. Kurulum Öncesi Hazırlık",
+      "summary": "Kameraları takmadan önce ağın fotoğrafını çekin. Sonradan 'bu IP boş muydu' diye uğraşmaktan kurtarır.",
+      "steps": [
+        {
+          "id": "baseline_scan",
+          "title": "Mevcut ağın kaydını alın",
+          "body": "Hiçbir kamera bağlamadan önce bir tarama yapın ve raporunu kaydedin. Bu, kurulum sonrası 'hangi cihaz benim taktığım' sorusunun tek güvenilir cevabıdır.\n\nAyrıca NetTara bu taramayı temel alarak sonraki taramalarda 'yeni cihaz' uyarısı üretebilir.",
+          "expectedResult": "Cihaz listesi ve kaydedilmiş bir rapor (CSV veya metin).",
+          "onFailure": "Hiç cihaz bulunamıyorsa Ayarlar'dan doğru ağ arayüzünü seçtiğinizden emin olun. Sanal makine adaptörleri (VMware, VirtualBox, WSL) yanlış ağı taratabilir.",
+          "tip": "Raporu müşteri klasörüne tarih adıyla kaydedin; teslimde ve ileride arıza tespitinde işinizi görür.",
+          "action": {
+            "type": "startScan",
+            "label": "Temel taramayı başlat",
+            "value": "simple"
+          }
+        },
+        {
+          "id": "find_free_ips",
+          "title": "Boş IP adreslerini belirleyin",
+          "body": "Tarama sonucundaki listede olmayan adresler adaydır. Kameralara statik IP verecekseniz DHCP havuzunun dışından seçin.\n\nTipik kurulum: router 192.168.1.1, DHCP havuzu .100–.200, kameralar .10–.60 arası statik.",
+          "expectedResult": "Kamera sayısı kadar, birbirini izleyen boş IP adresi.",
+          "onFailure": "Adresler doluysa DHCP havuzunu daraltın veya kameraları ayrı bir VLAN'a alın.",
+          "tip": "Kamera IP'lerini fiziksel konuma göre sıralayın (giriş .11, otopark .12). Altı ay sonra hangi kameranın nerede olduğunu hatırlamanın en kolay yolu budur."
+        },
+        {
+          "id": "poe_budget",
+          "title": "PoE bütçesini kontrol edin",
+          "body": "Switch'in toplam PoE gücü, kameraların toplam tüketiminden yüksek olmalı. Isıtıcılı/motorlu (PTZ) kameralar 25 W'a kadar çıkabilir.\n\nBu bir ağ sorunu değil güç sorunudur ama belirtisi ağ sorununa benzer: kamera açılır, birkaç saniye görünür, sonra kaybolur.",
+          "expectedResult": "Toplam kamera gücü, switch PoE bütçesinin %80'inin altında.",
+          "onFailure": "Bütçe yetmiyorsa PoE enjektör ekleyin veya kameraları iki switch'e bölün.",
+          "tip": "Kamera taramada bir görünüp bir kaybolıyorsa ilk şüpheli PoE bütçesidir, ağ değil.",
+          "action": {
+            "type": "openPoeCalculator",
+            "label": "PoE bütçesini hesapla"
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery",
+      "title": "2. Kamerayı Ağda Bulma",
+      "summary": "En kesin yöntemden en dolaylısına doğru sıralanmıştır. Üsttekiyle bulduysanız alttakilere gerek yok.",
+      "steps": [
+        {
+          "id": "onvif_scan",
+          "title": "ONVIF taraması yapın (en güvenilir)",
+          "body": "NetTara, ONVIF keşif mesajını ağa yayınlar ve kameralar kendilerini model adıyla tanıtır. Port taramasından farklı olarak bu bir tahmin değil, kameranın kendi beyanıdır.\n\nGelişmiş tarama modunda otomatik çalışır.",
+          "expectedResult": "Kamera listede 'IP Kamera · Doğrulandı' etiketiyle ve model adıyla görünür.",
+          "onFailure": "ONVIF yanıtı yoksa: kamerada ONVIF kapalı olabilir (web arayüzünden açılır), ağ multicast'i engelliyor olabilir, ya da kamera farklı alt ağdadır. Sonraki adıma geçin.",
+          "tip": "ONVIF bazı kameralarda fabrika ayarında kapalıdır; ilk kurulumda web arayüzünden açmak sonraki bakımları çok kolaylaştırır.",
+          "action": {
+            "type": "startScan",
+            "label": "Gelişmiş tarama başlat",
+            "value": "advanced"
+          }
+        },
+        {
+          "id": "port_scan",
+          "title": "Port taramasıyla arayın",
+          "body": "Ekstrem tarama modunda portlar da taranır. Kamera imzası:\n\n- 554 (RTSP) — video akışı\n- 8899 veya 3702 — ONVIF\n- 80/443 — web arayüzü\n- 37777 / 34567 — Dahua ve XiongMai özel protokolleri\n\nNetTara bu portları görünce cihazı 'IP Kamera' olarak sınıflandırır ve RTSP banner'ı okuyarak doğrulamaya çalışır.",
+          "expectedResult": "554 portu açık cihazlar listede kamera rozetiyle görünür.",
+          "onFailure": "554 açık değilse kamera RTSP'yi kapatmış olabilir veya cihaz kamera değildir. Web arayüzüne bakın.",
+          "action": {
+            "type": "startScan",
+            "label": "Ekstrem tarama başlat",
+            "value": "extreme"
+          }
+        },
+        {
+          "id": "default_subnet",
+          "title": "Fabrika ayarı alt ağını tarayın",
+          "body": "Kamera hâlâ görünmüyorsa büyük ihtimalle kendi fabrika adresindedir ve sizin ağınızdan farklı bir alt ağdadır.\n\nYaygın varsayılanlar:\n\n- Hikvision: 192.168.1.64\n- Dahua: 192.168.1.108\n- Uniview: 192.168.1.13\n- Axis: 192.168.0.90 (veya DHCP)\n- Reolink / Amcrest: DHCP ile gelir\n\nAyarlar'dan 192.168.1.0/24 aralığını özel aralık olarak ekleyip tekrar tarayın.",
+          "expectedResult": "Kamera fabrika adresinde bulunur; web arayüzünden kendi ağınıza uygun IP verilir.",
+          "onFailure": "Burada da yoksa kamera fiziksel olarak bağlı değildir veya güç almıyordur. Kablo ve PoE ışığını kontrol edin.",
+          "tip": "Bilgisayarınıza geçici olarak 192.168.1.250 gibi ikinci bir IP verirseniz kamerayı kendi ağına girmeden yönetebilirsiniz.",
+          "action": {
+            "type": "addDefaultCameraRanges",
+            "label": "Fabrika aralıklarını ekle",
+            "value": "192.168.1.0/24,192.168.0.0/24"
+          }
+        },
+        {
+          "id": "physical_check",
+          "title": "Fiziksel katmanı doğrulayın",
+          "body": "Yazılım tarafında yapacak bir şey kalmadıysa sorun kablodadır:\n\n- Switch portundaki link ışığı yanıyor mu?\n- PoE ışığı (genellikle ayrı renk) yanıyor mu?\n- Kamerayı bilinen çalışan bir porta takın\n- Kabloyu bilinen çalışan bir kabloyla değiştirin\n- Kamerayı doğrudan bilgisayara bağlayıp deneyin",
+          "expectedResult": "Link ışığı yanar ve kamera taramada görünür.",
+          "onFailure": "Link ışığı hiç yanmıyorsa kablo, konnektör veya kameranın kendisi arızalıdır. Kamerayı bilinen çalışan bir kurulumda test edin.",
+          "tip": "Sahada en sık karşılaşılan neden kötü sıkılmış RJ45 konnektörüdür. Şüpheliyse yeniden sıkın; test cihazı her zaman yakalamaz."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "3. Doğrulama ve Güvenlik",
+      "summary": "Kamera bulundu; şimdi gerçekten çalıştığını ve güvenli olduğunu doğrulayın.",
+      "steps": [
+        {
+          "id": "rtsp_check",
+          "title": "Video akışını doğrulayın",
+          "body": "Kameranın listede görünmesi görüntü verdiği anlamına gelmez. RTSP akışını bir oynatıcıyla (VLC gibi) açarak doğrulayın.\n\nTipik adresler:\n\n- Hikvision: rtsp://kullanıcı:parola@IP:554/Streaming/Channels/101\n- Dahua: rtsp://kullanıcı:parola@IP:554/cam/realmonitor?channel=1&subtype=0",
+          "expectedResult": "Oynatıcıda canlı görüntü açılır.",
+          "onFailure": "Kimlik doğrulama hatası alıyorsanız parola yanlıştır. Görüntü hiç gelmiyorsa kamerada RTSP kapalı olabilir."
+        },
+        {
+          "id": "change_defaults",
+          "title": "Varsayılan parolayı mutlaka değiştirin",
+          "body": "Fabrika parolasıyla bırakılan kameralar internete açık kamera listelerinde yayınlanır. Bu, kurulumun en kritik güvenlik adımıdır.\n\nNetTara açık portlara göre risk seviyesi hesaplar; kamerada Telnet (23) veya FTP (21) açıksa 'Yüksek risk' olarak işaretlenir — bu servisleri kapatın.",
+          "expectedResult": "Her kamerada güçlü ve benzersiz parola; gereksiz servisler kapalı.",
+          "onFailure": "Parola değiştirilemiyorsa kamera fabrika ayarlarına sıfırlanmalıdır.",
+          "tip": "Tüm kameralara aynı parolayı vermeyin. Biri ele geçerse hepsi ele geçer."
+        },
+        {
+          "id": "label_devices",
+          "title": "Kameraları etiketleyin",
+          "body": "NetTara'da her cihaza dokunup etiket verebilirsiniz: 'Kamera 3 - Otopark Girişi'. Etiket MAC adresine bağlanır ve sonraki taramalarda korunur.\n\nAltı ay sonra arıza çağrısına geldiğinizde 192.168.1.43'ün hangi kamera olduğunu bu sayede bilirsiniz.",
+          "expectedResult": "Her kamera fiziksel konumuyla etiketlenmiş.",
+          "onFailure": "Mobil cihazda etiketleme çalışmaz; MAC adresi okunamadığı için etiket kalıcı olamaz. Etiketlemeyi masaüstünden yapın."
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "title": "4. Teslim",
+      "summary": "Müşteriye bırakacağınız belge, sonraki bakımda size de lazım olacak.",
+      "steps": [
+        {
+          "id": "final_scan",
+          "title": "Kurulum sonrası son tarama",
+          "body": "Tüm kameralar bağlıyken ekstrem tarama yapın. Bu, kurulumun kanıtıdır ve ileride 'kamera çalışmıyor' çağrısında karşılaştırma temelidir.",
+          "expectedResult": "Beklenen sayıda kamera, doğru IP'lerde, açık portlarıyla listede.",
+          "onFailure": "Eksik kamera varsa keşif adımlarına dönün.",
+          "action": {
+            "type": "startScan",
+            "label": "Son taramayı başlat",
+            "value": "extreme"
+          }
+        },
+        {
+          "id": "export_report",
+          "title": "Teslim raporunu oluşturun",
+          "body": "Metin raporu müşteriye, CSV kendi kayıtlarınıza uygundur. Rapor şunları içerir: cihaz listesi, IP/MAC, üretici, açık portlar, güvenlik bulguları ve verdiğiniz etiketler.",
+          "expectedResult": "Kaydedilmiş rapor dosyası.",
+          "action": {
+            "type": "exportReport",
+            "label": "Rapor oluştur"
+          }
+        }
+      ]
+    }
+  ]
+}

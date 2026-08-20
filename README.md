@@ -2,8 +2,8 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-blue.svg)](https://flutter.dev/)
 [![Dart](https://img.shields.io/badge/Dart-3.x-blue.svg)](https://dart.dev/)
-[![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey.svg)](https://flutter.dev/desktop)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey.svg)](https://flutter.dev/multi-platform)
+[![License](https://img.shields.io/badge/License-MIT%20(ticari%20kısıt)-green.svg)](LICENSE)
 
 <div align="center">
   <img src="assets/screenshots/01.png" alt="NetTara Main Interface" width="600"/>
@@ -80,7 +80,7 @@ NetTara is a powerful, modern network scanning application built with Flutter. I
 - **IP Address Tracking**: Monitor IP address changes over time
 - **Static vs Dynamic Detection**: Intelligently determine if devices use static or dynamic IP addresses
 - **Historical Analysis**: Track device behavior patterns
-- **Network Change Alerts**: Detect new devices joining the network
+- **Network Change Alerts**: Compares the last two scans and reports devices that joined, left, changed IP, or opened a new port
 
 #### 🎨 **Modern User Interface**
 
@@ -108,24 +108,24 @@ NetTara is a powerful, modern network scanning application built with Flutter. I
 - **Performance Optimization**: Configurable scanning parameters
 
 #### 🏗️ **Clean Architecture**
-- **Modular Codebase**: 23+ specialized widgets for maintainability
+- **Modular Codebase**: specialized widgets for maintainability
 - **Single Responsibility**: Each component has a focused purpose
 - **Reusable Components**: Widget-based architecture for scalability
-- **84% Code Reduction**: Massive refactoring for clean, readable code
+- **Tested**: 68 unit tests over the models, services and utilities
 
 ### 🚀 Getting Started
 
 #### Prerequisites
-- Flutter SDK (3.0 or higher)
-- Dart SDK (3.0 or higher)
-- Windows development environment
+- Flutter SDK 3.24 or higher (tested on 3.44)
+- Dart SDK 3.7 or higher
+- A desktop (Windows/Linux/macOS) or Android toolchain
 
 #### Installation
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/nettara.git
-cd nettara
+git clone https://github.com/kuru0777/flutter-NetTara.git
+cd flutter-NetTara
 ```
 
 2. **Install dependencies**
@@ -133,15 +133,13 @@ cd nettara
 flutter pub get
 ```
 
-3. **Generate code (if needed)**
+3. **Run the application**
 ```bash
-flutter packages pub run build_runner build
+flutter run -d windows   # or: linux / macos / <android-device-id>
 ```
 
-4. **Run the application**
-```bash
-flutter run -d windows
-```
+> No code generation step is required — the project has no `build_runner`
+> dependency.
 
 ### 📱 Usage Guide
 
@@ -212,31 +210,64 @@ The application follows a clean, modular architecture with specialized component
 #### Project Structure
 ```
 lib/
-├── models/           # Data models and types
-├── services/         # Business logic and API services
+├── models/           # Device, scan config, scan progress, IP history
+├── services/
+│   ├── arp/          # Platform-specific ARP table readers
+│   ├── network_scan_service.dart   # Cancellable streaming scan engine
+│   ├── network_interface_service.dart
+│   ├── scan_diff_service.dart      # Change detection between scans
+│   ├── export_service.dart         # CSV / JSON / text reports
+│   ├── history_service.dart        # Sembast storage + retention
+│   ├── mac_vendor_service.dart
+│   └── settings_service.dart
 ├── providers/        # Riverpod providers and state management
-├── theme/           # Centralized theme configuration
-├── utils/           # Utility functions and helpers
-└── ui/              # User interface components
-    ├── common/      # Shared UI components and styles
-    ├── screens/     # Main application screens (clean & focused)
-    └── widgets/     # Modular, reusable widget components
-        ├── settings/           # Settings-specific widgets
-        ├── history/            # History-specific widgets
-        └── network_observation/ # Network observation widgets
+├── theme/            # Centralized theme configuration
+├── utils/            # IP/CIDR math, port-to-service mapping, colors
+└── ui/
+    ├── common/       # Shared UI components and styles
+    ├── screens/      # Main application screens
+    └── widgets/      # Modular, reusable widget components
+        ├── settings/
+        ├── history/
+        └── network_observation/
+
+test/                 # 68 unit tests (models, services, utils)
 ```
 
-#### Code Quality Metrics
-- **84% Code Reduction**: From 2,532 to 409 lines in main screens
-- **23 Specialized Widgets**: Modular, single-responsibility components
-- **Single Responsibility Principle**: Each widget has one focused job
-- **High Maintainability**: Easy to debug, test, and extend
+#### Scan Pipeline
+
+The scan runs as a `Stream<ScanProgress>` so it can report progress and be
+cancelled at any point:
+
+1. **Discovery** — bounded-concurrency TCP probes across the target ranges
+   (`connection refused` also counts as a live host)
+2. **ARP resolution** — platform-specific ARP table read, MAC → vendor lookup
+3. **Hostname resolution** — reverse DNS (optional)
+4. **Port scan** — only in Extreme mode
+5. **Persist** — saved to Sembast, old records pruned
+
+#### Code Quality
+- **`flutter analyze`: 0 issues** (was 90, including 2 compile errors)
+- **68 unit tests** covering ARP parsing, IP/CIDR math, scan diffing,
+  risk scoring and model serialization
+- **Modular widget architecture**: single-responsibility components
+- **Platform abstraction**: scan engine has no OS-specific code paths in
+  its core; ARP handling is isolated behind `ArpTableReader`
 
 ### 🔧 Development
 
 #### Building for Release
 ```bash
 flutter build windows --release
+flutter build linux   --release
+flutter build macos   --release
+flutter build apk     --release
+```
+
+#### Running Tests
+```bash
+flutter test
+flutter analyze
 ```
 
 #### Contributing
@@ -248,24 +279,68 @@ flutter build windows --release
 
 ### 📋 Roadmap
 
-- [ ] Mobile platform support (Android/iOS)
-- [ ] Linux and macOS testing and support
-- [ ] Advanced security scanning features
+**Done in v1.1**
+- [x] Export functionality (CSV, JSON, printable text report)
+- [x] Network change detection and alerts
+- [x] Security assessment (per-device risk scoring)
+- [x] Cross-platform scan engine (Windows / Linux / macOS / Android)
+- [x] Cancellable scans with live progress
+- [x] Custom IP ranges (CIDR) and network interface selection
+- [x] Device labelling and notes
+
+**Planned**
+- [ ] Field testing on Linux, macOS and Android
 - [ ] Network topology visualization
-- [ ] Custom alert system
-- [ ] Export functionality (CSV, JSON)
-- [ ] Multi-language localization
+- [ ] Scheduled/background scanning with push alerts
+- [ ] Multi-language localization (UI is Turkish-only today)
+- [ ] Service banner grabbing and default-credential checks
+
+### 📱 Platform-Adaptive Behaviour
+
+NetTara detects its host platform at startup and adapts. The difference is
+functional, not cosmetic: on Android the OS does not expose the ARP table
+without root, so MAC addresses and vendor names cannot be obtained.
+
+| | Windows / Linux / macOS | Android |
+|---|---|---|
+| Device discovery | ✅ | ✅ |
+| Port scan + risk assessment | ✅ | ✅ |
+| MAC address + vendor | ✅ | ❌ |
+| Static/dynamic IP analysis | ✅ | ❌ (needs MAC) |
+| Device labelling | ✅ | ❌ (needs MAC) |
+| Report output | Save dialog | Share sheet |
+| Concurrent sockets | 256 | 64 (battery) |
+| Discovery timeout | 500 ms | 800 ms |
+| Scan common subnets | On | Off |
+
+The limitation is never swallowed silently — on mobile a dismissible notice
+explains it on the home screen. These are **defaults only**; every value can
+be overridden in Settings.
+
+The UI also adapts to width: on wide desktop windows the device list moves
+to two (≥900 px) or three (≥1500 px) columns.
 
 ### 🐛 Known Issues
 
-- Currently tested only on Windows platform
+- **MAC address and vendor are unavailable on Android** (see table above);
+  the Network Observation and labelling features depend on MAC and are
+  therefore unavailable on mobile
+- Android APK build verified; Linux and macOS are **not yet field-tested**
+- The UI is Turkish-only; there is no localization layer yet
+- Dart does not expose interface netmasks, so /24 is assumed — use the
+  custom CIDR setting in Settings for other subnet sizes
+- On Android, `arp` is generally not readable without root; devices are
+  listed from TCP responses only, without MAC/vendor information
 - MAC vendor database requires periodic updates
 - Some corporate networks may limit scanning capabilities
 - Port scanning may trigger security software alerts
 
 ### 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License **with a commercial-use notice**:
+the MIT terms cover personal use and small businesses (organizations with fewer
+than 10 employees). Larger organizations need a separate commercial license.
+See [LICENSE](LICENSE) for the full text and contact details.
 
 ### 🙏 Acknowledgments
 
@@ -339,7 +414,7 @@ NetTara, Flutter ile geliştirilen güçlü ve modern bir ağ tarama uygulaması
 - **IP Adresi Takibi**: Zaman içinde IP adresi değişikliklerini izleme
 - **Statik vs Dinamik Tespit**: Cihazların statik veya dinamik IP adresi kullanıp kullanmadığını akıllıca belirleme
 - **Geçmiş Analizi**: Cihaz davranış desenlerini takip etme
-- **Ağ Değişiklik Uyarıları**: Ağa katılan yeni cihazları tespit etme
+- **Ağ Değişiklik Uyarıları**: Son iki taramayı karşılaştırarak ağa katılan, ayrılan, IP'si değişen ve yeni port açan cihazları raporlar
 
 #### 🎨 **Modern Kullanıcı Arayüzü**
 
@@ -367,24 +442,24 @@ NetTara, Flutter ile geliştirilen güçlü ve modern bir ağ tarama uygulaması
 - **Performans Optimizasyonu**: Yapılandırılabilir tarama parametreleri
 
 #### 🏗️ **Temiz Mimari**
-- **Modüler Kod Tabanı**: Sürdürülebilirlik için 23+ özelleşmiş widget
+- **Modüler Kod Tabanı**: Sürdürülebilirlik için özelleşmiş widget'lar
 - **Tek Sorumluluk**: Her bileşenin odaklanmış bir amacı var
 - **Yeniden Kullanılabilir Bileşenler**: Ölçeklenebilirlik için widget tabanlı mimari
-- **%84 Kod Azaltması**: Temiz, okunabilir kod için büyük refactoring
+- **Test Edilmiş**: Model, servis ve yardımcılar üzerinde 68 birim testi
 
 ### 🚀 Başlangıç
 
 #### Ön Koşullar
-- Flutter SDK (3.0 veya üzeri)
-- Dart SDK (3.0 veya üzeri)
-- Windows geliştirme ortamı
+- Flutter SDK 3.24 veya üzeri (3.44 ile test edildi)
+- Dart SDK 3.7 veya üzeri
+- Masaüstü (Windows/Linux/macOS) veya Android geliştirme ortamı
 
 #### Kurulum
 
 1. **Repository'yi klonlayın**
 ```bash
-git clone https://github.com/yourusername/nettara.git
-cd nettara
+git clone https://github.com/kuru0777/flutter-NetTara.git
+cd flutter-NetTara
 ```
 
 2. **Bağımlılıkları yükleyin**
@@ -392,15 +467,12 @@ cd nettara
 flutter pub get
 ```
 
-3. **Kod oluşturun (gerekirse)**
+3. **Uygulamayı çalıştırın**
 ```bash
-flutter packages pub run build_runner build
+flutter run -d windows   # veya: linux / macos / <android-cihaz-id>
 ```
 
-4. **Uygulamayı çalıştırın**
-```bash
-flutter run -d windows
-```
+> Kod üretim adımı gerekmez — projede `build_runner` bağımlılığı yoktur.
 
 ### 📱 Kullanım Kılavuzu
 
@@ -471,31 +543,64 @@ Uygulama özelleşmiş bileşenlerle temiz, modüler bir mimari izler:
 #### Proje Yapısı
 ```
 lib/
-├── models/           # Veri modelleri ve türleri
-├── services/         # İş mantığı ve API servisleri
+├── models/           # Cihaz, tarama yapılandırması, ilerleme, IP geçmişi
+├── services/
+│   ├── arp/          # Platforma özel ARP tablosu okuyucuları
+│   ├── network_scan_service.dart   # Durdurulabilir akış tabanlı motor
+│   ├── network_interface_service.dart
+│   ├── scan_diff_service.dart      # Taramalar arası değişiklik tespiti
+│   ├── export_service.dart         # CSV / JSON / metin raporu
+│   ├── history_service.dart        # Sembast depolama + retention
+│   ├── mac_vendor_service.dart
+│   └── settings_service.dart
 ├── providers/        # Riverpod provider'ları ve durum yönetimi
-├── theme/           # Merkezi tema yapılandırması
-├── utils/           # Yardımcı fonksiyonlar ve helper'lar
-└── ui/              # Kullanıcı arayüzü bileşenleri
-    ├── common/      # Paylaşılan UI bileşenleri ve stiller
-    ├── screens/     # Ana uygulama ekranları (temiz ve odaklanmış)
-    └── widgets/     # Modüler, yeniden kullanılabilir widget bileşenleri
-        ├── settings/           # Ayarlara özel widget'lar
-        ├── history/            # Geçmişe özel widget'lar
-        └── network_observation/ # Ağ gözlem widget'ları
+├── theme/            # Merkezi tema yapılandırması
+├── utils/            # IP/CIDR hesaplama, port-servis eşleme, renkler
+└── ui/
+    ├── common/       # Paylaşılan UI bileşenleri ve stiller
+    ├── screens/      # Ana uygulama ekranları
+    └── widgets/      # Modüler, yeniden kullanılabilir bileşenler
+        ├── settings/
+        ├── history/
+        └── network_observation/
+
+test/                 # 68 birim testi (modeller, servisler, yardımcılar)
 ```
 
-#### Kod Kalitesi Metrikleri
-- **%84 Kod Azaltması**: Ana ekranlarda 2,532'den 409 satıra düştü
-- **23 Özelleşmiş Widget**: Modüler, tek sorumluluk bileşenleri
-- **Tek Sorumluluk Prensibi**: Her widget'ın bir odaklanmış görevi var
-- **Yüksek Sürdürülebilirlik**: Debug etmesi, test etmesi ve genişletmesi kolay
+#### Tarama Akışı
+
+Tarama bir `Stream<ScanProgress>` olarak yürür; böylece ilerleme
+raporlanabilir ve her an durdurulabilir:
+
+1. **Keşif** — hedef aralıklarda sınırlı eşzamanlılıkla TCP probe
+   (`bağlantı reddedildi` yanıtı da canlı host sayılır)
+2. **ARP çözümleme** — platforma özel ARP okuma, MAC → üretici eşleme
+3. **Ad çözümleme** — ters DNS (isteğe bağlı)
+4. **Port taraması** — yalnızca Ekstrem modda
+5. **Kayıt** — Sembast'a yazılır, eski kayıtlar budanır
+
+#### Kod Kalitesi
+- **`flutter analyze`: 0 sorun** (önceden 90, ikisi derleme hatasıydı)
+- **68 birim testi**: ARP ayrıştırma, IP/CIDR hesaplama, tarama
+  karşılaştırma, risk skorlama ve model serileştirme
+- **Modüler widget mimarisi**: tek sorumluluklu bileşenler
+- **Platform soyutlaması**: tarama motorunun çekirdeğinde işletim
+  sistemine özel kod yok; ARP işlemleri `ArpTableReader` arkasında izole
 
 ### 🔧 Geliştirme
 
 #### Release için Build Etme
 ```bash
 flutter build windows --release
+flutter build linux   --release
+flutter build macos   --release
+flutter build apk     --release
+```
+
+#### Testleri Çalıştırma
+```bash
+flutter test
+flutter analyze
 ```
 
 #### Katkıda Bulunma
@@ -507,24 +612,70 @@ flutter build windows --release
 
 ### 📋 Yol Haritası
 
-- [ ] Mobil platform desteği (Android/iOS)
-- [ ] Linux ve macOS test ve destek
-- [ ] Gelişmiş güvenlik tarama özellikleri
+**v1.1'de tamamlandı**
+- [x] Dışa aktarma (CSV, JSON, yazdırılabilir metin raporu)
+- [x] Ağ değişiklik tespiti ve uyarıları
+- [x] Güvenlik değerlendirmesi (cihaz başına risk skoru)
+- [x] Çapraz platform tarama motoru (Windows / Linux / macOS / Android)
+- [x] Durdurulabilir tarama ve canlı ilerleme göstergesi
+- [x] Özel IP aralığı (CIDR) ve ağ arayüzü seçimi
+- [x] Cihaz etiketleme ve not alma
+
+**Planlanan**
+- [ ] Linux, macOS ve Android'de saha testi
 - [ ] Ağ topolojisi görselleştirmesi
-- [ ] Özel uyarı sistemi
-- [ ] Dışa aktarma işlevselliği (CSV, JSON)
-- [ ] Çok dilli yerelleştirme
+- [ ] Zamanlanmış/arka plan taraması ve bildirim
+- [ ] Çok dilli yerelleştirme (arayüz şu an yalnızca Türkçe)
+- [ ] Servis banner okuma ve varsayılan parola kontrolü
+
+### 📱 Platforma Göre Davranış
+
+NetTara açılışta çalıştığı platformu tanır ve davranışını buna göre ayarlar.
+Fark kozmetik değil işlevseldir: Android'de işletim sistemi ARP tablosuna
+root olmadan erişim vermez, dolayısıyla MAC adresi ve üretici bilgisi elde
+edilemez.
+
+| | Windows / Linux / macOS | Android |
+|---|---|---|
+| Cihaz keşfi | ✅ | ✅ |
+| Port tarama + risk analizi | ✅ | ✅ |
+| MAC adresi + üretici | ✅ | ❌ |
+| Statik/dinamik IP analizi | ✅ | ❌ (MAC'e bağlı) |
+| Cihaz etiketleme | ✅ | ❌ (MAC'e bağlı) |
+| Rapor çıktısı | Kaydetme penceresi | Paylaşım sayfası |
+| Eşzamanlı bağlantı | 256 | 64 (pil) |
+| Keşif zaman aşımı | 500 ms | 800 ms |
+| Yaygın ağları tara | Açık | Kapalı |
+
+Mobilde bu kısıt sessizce geçilmez; ana ekranda nedenini açıklayan
+kapatılabilir bir bilgi şeridi gösterilir. Tablodaki değerler yalnızca
+**varsayılandır** — hepsi Ayarlar'dan değiştirilebilir.
+
+Arayüz genişliğe de uyum sağlar: geniş masaüstü pencerelerinde cihaz
+listesi iki (≥900 px) veya üç (≥1500 px) sütuna geçer.
 
 ### 🐛 Bilinen Sorunlar
 
-- Şu anda sadece Windows platformunda test edilmiştir
+- **Android'de MAC adresi ve üretici bilgisi gösterilemez** (yukarıdaki
+  tabloya bakın); buna bağlı Ağ Gözlemi ve etiketleme özellikleri de
+  mobilde kullanılamaz
+- Android APK derlemesi doğrulandı; Linux ve macOS **saha testi yapılmadı**
+- Arayüz yalnızca Türkçedir; yerelleştirme katmanı henüz yok
+- Dart ağ maskesini vermediği için /24 varsayılır — farklı subnet
+  boyutları için Ayarlar'dan özel CIDR girin
+- Android'de `arp` genellikle root olmadan okunamaz; cihazlar yalnızca
+  TCP yanıtlarıyla listelenir, MAC/üretici bilgisi gösterilemez
 - MAC vendor veritabanı periyodik güncellemeler gerektirir
 - Bazı kurumsal ağlar tarama yeteneklerini sınırlayabilir
 - Port tarama güvenlik yazılımı uyarılarını tetikleyebilir
 
 ### 📄 Lisans
 
-Bu proje MIT Lisansı altında lisanslanmıştır - detaylar için [LICENSE](LICENSE) dosyasına bakın.
+Bu proje MIT Lisansı altında, **ticari kullanım notuyla birlikte**
+lisanslanmıştır: MIT koşulları kişisel kullanımı ve küçük işletmeleri
+(10'dan az çalışanı olan kuruluşlar) kapsar. Daha büyük kuruluşlar için
+ayrı bir ticari lisans gerekir. Tam metin ve iletişim bilgisi için
+[LICENSE](LICENSE) dosyasına bakın.
 
 ### 🙏 Teşekkürler
 

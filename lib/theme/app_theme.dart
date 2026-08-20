@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   static const Color _seedColor = Color(0xFF3B82F6);
-  static const String _fontFamily = 'Inter';
+
+  // Not: Önceki sürüm `fontFamily: 'Inter'` tanımlıyordu ama Inter fontu
+  // pubspec'te bundle edilmemişti; Flutter sessizce platform varsayılanına
+  // düşüyordu. Font paketlenene kadar platform varsayılanı açıkça kullanılır.
 
   // Light Theme
   static ThemeData get lightTheme {
@@ -12,7 +15,6 @@ class AppTheme {
         brightness: Brightness.light,
       ),
       useMaterial3: true,
-      fontFamily: _fontFamily,
       textTheme: _textTheme,
       cardTheme: _lightCardTheme,
       appBarTheme: _appBarTheme,
@@ -29,7 +31,6 @@ class AppTheme {
         brightness: Brightness.dark,
       ),
       useMaterial3: true,
-      fontFamily: _fontFamily,
       textTheme: _textTheme,
       cardTheme: _darkCardTheme,
       appBarTheme: _appBarTheme,
@@ -56,13 +57,13 @@ class AppTheme {
   );
 
   // Card Themes
-  static final CardTheme _lightCardTheme = CardTheme(
+  static final CardThemeData _lightCardTheme = CardThemeData(
     elevation: 2,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
   );
 
-  static final CardTheme _darkCardTheme = CardTheme(
+  static final CardThemeData _darkCardTheme = CardThemeData(
     elevation: 4,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

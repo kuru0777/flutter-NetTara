@@ -30,8 +30,8 @@ class HistoryListItem extends StatelessWidget {
           BoxShadow(
             color:
                 isDark
-                    ? Colors.black.withOpacity(0.3)
-                    : Colors.grey.withOpacity(0.1),
+                    ? Colors.black.withValues(alpha: 0.3)
+                    : Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -105,8 +105,8 @@ class HistoryListItem extends StatelessWidget {
       decoration: BoxDecoration(
         color:
             isDark
-                ? Colors.white.withOpacity(0.1)
-                : const Color(0xFF3B82F6).withOpacity(0.1),
+                ? Colors.white.withValues(alpha: 0.1)
+                : const Color(0xFF3B82F6).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(

@@ -61,74 +61,77 @@ class ThemeSettingsCard extends ConsumerWidget {
     return CommonWidgets.modernCard(
       isDark: isDark,
       padding: const EdgeInsets.all(4),
-      child: Column(
-        children:
-            themes.map<Widget>((theme) {
-              final isSelected = themeMode == theme['value'];
-              return Container(
-                margin: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color:
-                      isSelected
-                          ? (theme['color'] as Color).withOpacity(0.1)
-                          : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                  border:
-                      isSelected
-                          ? Border.all(color: theme['color'] as Color, width: 2)
-                          : null,
-                ),
-                child: RadioListTile<ThemeMode>(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+      child: RadioGroup<ThemeMode>(
+        groupValue: themeMode,
+        onChanged: (ThemeMode? value) {
+          if (value != null) {
+            ref.read(themeModeControllerProvider.notifier).setThemeMode(value);
+          }
+        },
+        child: Column(
+          children:
+              themes.map<Widget>((theme) {
+                final isSelected = themeMode == theme['value'];
+                return Container(
+                  margin: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color:
+                        isSelected
+                            ? (theme['color'] as Color).withValues(alpha: 0.1)
+                            : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    border:
+                        isSelected
+                            ? Border.all(
+                              color: theme['color'] as Color,
+                              width: 2,
+                            )
+                            : null,
                   ),
-                  title: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: AppStyles.iconContainer(
-                          theme['color'] as Color,
+                  child: RadioListTile<ThemeMode>(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    title: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: AppStyles.iconContainer(
+                            theme['color'] as Color,
+                          ),
+                          child: Icon(
+                            theme['icon'] as IconData,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ),
-                        child: Icon(
-                          theme['icon'] as IconData,
-                          color: Colors.white,
-                          size: 20,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                theme['title'] as String,
+                                style: AppStyles.cardTitle(isDark),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                theme['subtitle'] as String,
+                                style: AppStyles.cardSubtitle(isDark),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              theme['title'] as String,
-                              style: AppStyles.cardTitle(isDark),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              theme['subtitle'] as String,
-                              style: AppStyles.cardSubtitle(isDark),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
+                    value: theme['value'] as ThemeMode,
+                    activeColor: theme['color'] as Color,
+                    visualDensity: VisualDensity.compact,
                   ),
-                  value: theme['value'] as ThemeMode,
-                  groupValue: themeMode,
-                  onChanged: (ThemeMode? value) {
-                    if (value != null) {
-                      ref
-                          .read(themeModeControllerProvider.notifier)
-                          .setThemeMode(value);
-                    }
-                  },
-                  activeColor: theme['color'] as Color,
-                  visualDensity: VisualDensity.compact,
-                ),
-              );
-            }).toList(),
+                );
+              }).toList(),
+        ),
       ),
     );
   }

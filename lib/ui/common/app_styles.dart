@@ -18,8 +18,8 @@ class AppStyles {
         BoxShadow(
           color:
               isDark
-                  ? Colors.black.withOpacity(0.3)
-                  : Colors.grey.withOpacity(0.1),
+                  ? Colors.black.withValues(alpha: 0.3)
+                  : Colors.grey.withValues(alpha: 0.1),
           blurRadius: 8,
           offset: const Offset(0, 2),
         ),
@@ -31,27 +31,30 @@ class AppStyles {
     return BoxDecoration(
       gradient: LinearGradient(
         colors: [
-          AppColors.primary.withOpacity(0.1),
-          AppColors.primaryDark.withOpacity(0.05),
+          AppColors.primary.withValues(alpha: 0.1),
+          AppColors.primaryDark.withValues(alpha: 0.05),
         ],
       ),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.primary.withOpacity(0.2), width: 1),
+      border: Border.all(
+        color: AppColors.primary.withValues(alpha: 0.2),
+        width: 1,
+      ),
     );
   }
 
   static BoxDecoration iconContainer(Color color) {
     return BoxDecoration(
-      gradient: LinearGradient(colors: [color, color.withOpacity(0.8)]),
+      gradient: LinearGradient(colors: [color, color.withValues(alpha: 0.8)]),
       borderRadius: BorderRadius.circular(12),
     );
   }
 
   static BoxDecoration glassContainer() {
     return BoxDecoration(
-      color: Colors.white.withOpacity(0.15),
+      color: Colors.white.withValues(alpha: 0.15),
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.2), width: 1),
     );
   }
 

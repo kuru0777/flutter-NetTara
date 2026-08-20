@@ -1,0 +1,231 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nettara/models/device_class.dart';
+import 'package:nettara/models/guide.dart';
+import 'package:nettara/services/fingerprint/fingerprint_catalog.dart';
+import 'package:nettara/services/guide_service.dart';
+
+/// Asset dosyalarının gerçek içeriğini doğrular.
+///
+/// Bu testler veri ile kod arasındaki sözleşmeyi korur: katalogda yazım
+/// hatası olan bir sınıf kimliği veya kılavuzda eksik alan, uygulamada
+/// sessiz bir davranış bozukluğuna dönüşür.
+void main() {
+  String readAsset(String path) => File(path).readAsStringSync();
+
+  group('Parmak izi kataloğu', () {
+    late FingerprintCatalog catalog;
+    late Map<String, dynamic> raw;
+
+    setUpAll(() {
+      final json = readAsset('assets/fingerprints.json');
+      raw = jsonDecode(json) as Map<String, dynamic>;
+      catalog = FingerprintCatalog.parse(json);
+    });
+
+    test('katalog boş değil ve sürüm taşır', () {
+      expect(catalog.isEmpty, isFalse);
+      expect(catalog.version, greaterThan(0));
+    });
+
+    test('her sınıf kimliği DeviceClass enum karşılığına sahip', () {
+      // Katalogda enum'da olmayan bir id yazılırsa o sınıf sessizce
+      // atlanır; bu test yazım hatalarını yakalar.
+      final rawIds =
+          (raw['classes'] as List)
+              .map((c) => (c as Map)['id'] as String)
+              .toList();
+
+      for (final id in rawIds) {
+        expect(
+          DeviceClassMeta.fromId(id),
+          isNot(DeviceClass.unknown),
+          reason: 'Katalogdaki "$id" DeviceClass enum\'unda tanımlı değil',
+        );
+      }
+
+      expect(catalog.classes.length, rawIds.length);
+    });
+
+    test('kamera ve switch sınıfları tanımlı', () {
+      // Ürünün ana kullanım senaryosu bunlara dayanıyor.
+      expect(catalog.definedClasses, contains(DeviceClass.ipCamera));
+      expect(catalog.definedClasses, contains(DeviceClass.managedSwitch));
+      expect(catalog.definedClasses, contains(DeviceClass.nvr));
+    });
+
+    test('her kuralın pozitif puanı ve gerekçesi var', () {
+      for (final entry in catalog.classes) {
+        for (final rule in entry.rules) {
+          expect(
+            rule.score,
+            greaterThan(0),
+            reason: '${entry.deviceClass.id} sınıfında puansız kural var',
+          );
+          expect(
+            rule.reason,
+            isNotEmpty,
+            reason:
+                '${entry.deviceClass.id} sınıfında gerekçesiz kural var — '
+                'kullanıcıya neden bu sınıfa atandığı gösterilemez',
+          );
+        }
+      }
+    });
+
+    test('protokol kuralları 100 puan verir', () {
+      // Protokol doğrulaması "kesin" anlamına gelir; daha düşük puan
+      // sonucu "olası" gösterir ve kanıtı zayıflatır.
+      for (final entry in catalog.classes) {
+        for (final rule in entry.rules) {
+          if (rule.type != FingerprintRuleType.protocol) continue;
+          expect(
+            rule.score,
+            100,
+            reason:
+                '${entry.deviceClass.id}: protokol doğrulaması kesin sonuç '
+                'vermeli',
+          );
+        }
+      }
+    });
+
+    test('portAll kuralları boş port listesi taşımaz', () {
+      // Boş liste her cihazla eşleşirdi.
+      for (final entry in catalog.classes) {
+        for (final rule in entry.rules) {
+          if (rule.type != FingerprintRuleType.portAll) continue;
+          expect(rule.ports, isNotEmpty);
+        }
+      }
+    });
+
+    test('regex desenleri derlenebilir', () {
+      // FingerprintRule.tryParse derlenemeyen deseni fırlatır;
+      // parse başarılıysa tüm desenler geçerlidir.
+      final patternCount = catalog.classes
+          .expand((c) => c.rules)
+          .fold<int>(0, (sum, r) => sum + r.patterns.length);
+
+      expect(patternCount, greaterThan(0));
+    });
+  });
+
+  group('Kılavuzlar', () {
+    late List<Guide> guides;
+
+    setUpAll(() {
+      guides =
+          GuideService.guideAssets
+              .map((path) => GuideService.parse(readAsset(path)))
+              .whereType<Guide>()
+              .toList();
+    });
+
+    test('tüm kılavuz dosyaları ayrıştırılabiliyor', () {
+      expect(guides.length, GuideService.guideAssets.length);
+    });
+
+    test('kamera ve switch kılavuzları mevcut', () {
+      final ids = guides.map((g) => g.id).toSet();
+      expect(ids, containsAll(['camera', 'switch']));
+    });
+
+    test('her kılavuzun başlığı, alt başlığı ve bölümü var', () {
+      for (final guide in guides) {
+        expect(guide.title, isNotEmpty, reason: '${guide.id}: başlık yok');
+        expect(
+          guide.subtitle,
+          isNotEmpty,
+          reason: '${guide.id}: alt başlık yok',
+        );
+        expect(guide.sections, isNotEmpty, reason: '${guide.id}: bölüm yok');
+        expect(guide.stepCount, greaterThan(0));
+      }
+    });
+
+    test('her adımın kimliği, başlığı ve gövdesi var', () {
+      for (final guide in guides) {
+        for (final section in guide.sections) {
+          for (final step in section.steps) {
+            expect(step.id, isNotEmpty, reason: '${guide.id}: kimliksiz adım');
+            expect(step.title, isNotEmpty, reason: '${guide.id}/${step.id}');
+            expect(step.body, isNotEmpty, reason: '${guide.id}/${step.id}');
+          }
+        }
+      }
+    });
+
+    test('adım kimlikleri kılavuz içinde benzersiz', () {
+      for (final guide in guides) {
+        final ids = <String>[];
+        for (final section in guide.sections) {
+          ids.addAll(section.steps.map((s) => s.id));
+        }
+        expect(
+          ids.toSet().length,
+          ids.length,
+          reason: '${guide.id}: yinelenen adım kimliği var',
+        );
+      }
+    });
+
+    test('switch kılavuzu yönetilemeyen switch gerçeğini vurguluyor', () {
+      // Bu bilgi olmadan teknisyen "program switch bulamıyor" diye
+      // yanlış sonuca varır.
+      final switchGuide = guides.firstWhere((g) => g.id == 'switch');
+
+      expect(switchGuide.keyFact, isNotNull);
+      expect(switchGuide.keyFact!.toLowerCase(), contains('bulunamaz'));
+    });
+
+    test('kamera kılavuzu fabrika adresi tuzağını anlatıyor', () {
+      final cameraGuide = guides.firstWhere((g) => g.id == 'camera');
+
+      expect(cameraGuide.keyFact, isNotNull);
+      expect(cameraGuide.keyFact, contains('192.168.1.64'));
+    });
+
+    test('kılavuzlar cihaz sınıflarıyla ilişkilendirilmiş', () {
+      // Cihaz detayından kılavuza atlama bu eşlemeye dayanıyor.
+      final cameraGuide = guides.firstWhere((g) => g.id == 'camera');
+      expect(cameraGuide.relatedClasses, contains(DeviceClass.ipCamera));
+
+      final switchGuide = guides.firstWhere((g) => g.id == 'switch');
+      expect(switchGuide.relatedClasses, contains(DeviceClass.managedSwitch));
+    });
+
+    test('eylem tanımlı adımlarda etiket var', () {
+      for (final guide in guides) {
+        for (final section in guide.sections) {
+          for (final step in section.steps) {
+            final action = step.action;
+            if (action == null) continue;
+            expect(
+              action.label,
+              isNotEmpty,
+              reason: '${guide.id}/${step.id}: etiketsiz eylem butonu',
+            );
+          }
+        }
+      }
+    });
+
+    test('tanınmayan eylem tipi none olarak ele alınır', () {
+      final guide = GuideService.parse('''
+{
+  "id": "t", "title": "T", "subtitle": "S",
+  "sections": [{"id": "s", "title": "S", "steps": [
+    {"id": "x", "title": "X", "body": "B",
+     "action": {"type": "uydurma_tip", "label": "L"}}
+  ]}]
+}
+''');
+
+      final action = guide!.sections.single.steps.single.action!;
+      expect(action.type, GuideActionType.none);
+    });
+  });
+}

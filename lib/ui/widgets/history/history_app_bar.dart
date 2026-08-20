@@ -5,11 +5,15 @@ class HistoryAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onBackPressed;
   final VoidCallback onClearPressed;
 
+  /// Karşılaştırma ekranını açar. Null ise buton gizlenir (ör. <2 tarama).
+  final VoidCallback? onComparePressed;
+
   const HistoryAppBar({
     super.key,
     required this.isDark,
     required this.onBackPressed,
     required this.onClearPressed,
+    this.onComparePressed,
   });
 
   @override
@@ -28,7 +32,15 @@ class HistoryAppBar extends StatelessWidget implements PreferredSizeWidget {
           letterSpacing: 0.5,
         ),
       ),
-      actions: [_buildActionButton()],
+      actions: [
+        if (onComparePressed != null)
+          _buildIconButton(
+            icon: Icons.compare_arrows_rounded,
+            tooltip: 'Taramaları Karşılaştır',
+            onPressed: onComparePressed!,
+          ),
+        _buildActionButton(),
+      ],
       flexibleSpace: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -48,9 +60,12 @@ class HistoryAppBar extends StatelessWidget implements PreferredSizeWidget {
     return Container(
       margin: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
+        color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.3),
+          width: 1,
+        ),
       ),
       child: IconButton(
         icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
@@ -60,17 +75,32 @@ class HistoryAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   Widget _buildActionButton() {
+    return _buildIconButton(
+      icon: Icons.delete_forever_rounded,
+      tooltip: 'Tüm Geçmişi Sil',
+      onPressed: onClearPressed,
+    );
+  }
+
+  Widget _buildIconButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) {
     return Container(
       margin: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
+        color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.3),
+          width: 1,
+        ),
       ),
       child: IconButton(
-        icon: const Icon(Icons.delete_forever_rounded, color: Colors.white),
-        tooltip: 'Tüm Geçmişi Sil',
-        onPressed: onClearPressed,
+        icon: Icon(icon, color: Colors.white),
+        tooltip: tooltip,
+        onPressed: onPressed,
       ),
     );
   }

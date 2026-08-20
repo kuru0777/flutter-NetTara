@@ -16,8 +16,8 @@ class HistoryDeviceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final openPortsText = PortServiceMapper.getPortsAsText(device.openPorts);
-    final deviceColor = DeviceColorUtils.getDeviceColor(device.vendor);
+    final openPortsText = PortServiceMapper.formatPorts(device.openPorts);
+    final deviceColor = DeviceColorUtils.colorForVendor(device.vendor);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -35,8 +35,8 @@ class HistoryDeviceCard extends StatelessWidget {
           BoxShadow(
             color:
                 isDark
-                    ? Colors.black.withOpacity(0.3)
-                    : Colors.grey.withOpacity(0.1),
+                    ? Colors.black.withValues(alpha: 0.3)
+                    : Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -60,7 +60,7 @@ class HistoryDeviceCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [deviceColor, deviceColor.withOpacity(0.8)],
+          colors: [deviceColor, deviceColor.withValues(alpha: 0.8)],
         ),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -139,11 +139,11 @@ class HistoryDeviceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color:
             isDark
-                ? Colors.blue.withOpacity(0.1)
-                : const Color(0xFF3B82F6).withOpacity(0.1),
+                ? Colors.blue.withValues(alpha: 0.1)
+                : const Color(0xFF3B82F6).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const Color(0xFF3B82F6).withOpacity(0.3),
+          color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
           width: 1,
         ),
       ),

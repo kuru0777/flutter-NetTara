@@ -18,7 +18,7 @@ class NetworkObservationInfoCard extends StatelessWidget {
         border: Border.all(color: Colors.blue.shade200, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.shade100.withOpacity(0.5),
+            color: Colors.blue.shade100.withValues(alpha: 0.5),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),

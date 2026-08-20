@@ -1,139 +1,166 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import '../../../models/ip_history_model.dart';
+import '../../common/app_colors.dart';
 
+/// Bir cihazın IP geçmişini ve statik/dinamik değerlendirmesini gösterir.
 class NetworkDeviceHistoryCard extends StatelessWidget {
-  final IpHistory deviceHistory;
-  final DateFormat formatter;
-
   const NetworkDeviceHistoryCard({
     super.key,
     required this.deviceHistory,
     required this.formatter,
   });
 
+  final IpHistory deviceHistory;
+  final DateFormat formatter;
+
   @override
   Widget build(BuildContext context) {
-    final isDynamic = deviceHistory.type == IpAddressType.dynamic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = _accentFor(deviceHistory.type);
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors:
-              isDynamic
-                  ? [Colors.orange.shade50, Colors.amber.shade50]
-                  : [Colors.green.shade50, Colors.green.shade50],
-        ),
-        border: Border.all(
-          color: isDynamic ? Colors.orange.shade200 : Colors.green.shade200,
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: (isDynamic ? Colors.orange.shade100 : Colors.green.shade100)
-                .withOpacity(0.5),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color:
+            isDark
+                ? Colors.white.withValues(alpha: 0.04)
+                : accent.withValues(alpha: 0.06),
+        border: Border.all(color: accent.withValues(alpha: 0.3)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(isDynamic),
-            const SizedBox(height: 16),
-            ..._buildIpRecords(),
+            _buildHeader(context, accent, isDark),
+            const SizedBox(height: 12),
+            _buildAssessment(isDark),
+            const SizedBox(height: 12),
+            ..._buildIpRecords(isDark),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader(bool isDynamic) {
+  Widget _buildHeader(BuildContext context, Color accent, bool isDark) {
     return Row(
       children: [
-        _buildIcon(isDynamic),
-        const SizedBox(width: 12),
-        Expanded(child: _buildDeviceInfo()),
-        _buildTypeBadge(isDynamic),
-      ],
-    );
-  }
-
-  Widget _buildIcon(bool isDynamic) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: isDynamic ? Colors.orange.shade100 : Colors.green.shade100,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Icon(
-        isDynamic ? Icons.shuffle_rounded : Icons.lock_rounded,
-        color: isDynamic ? Colors.orange.shade700 : Colors.green.shade700,
-        size: 20,
-      ),
-    );
-  }
-
-  Widget _buildDeviceInfo() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          deviceHistory.vendor,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          overflow: TextOverflow.ellipsis,
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(_iconFor(deviceHistory.type), color: accent, size: 20),
         ),
-        const SizedBox(height: 4),
-        Text(
-          deviceHistory.macAddress,
-          style: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 12,
-            fontFamily: 'monospace',
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                deviceHistory.displayName,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                deviceHistory.macAddress,
+                style: TextStyle(
+                  color: isDark ? AppColors.slate400 : AppColors.slate600,
+                  fontSize: 12,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: accent,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            deviceHistory.type.label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildTypeBadge(bool isDynamic) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: isDynamic ? Colors.orange.shade600 : Colors.green.shade600,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        isDynamic ? 'Dinamik' : 'Statik',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+  /// Değerlendirmenin güvenilirliğini ve dayandığı gözlem süresini gösterir.
+  ///
+  /// Eski sürüm yalnızca "Dinamik"/"Statik" yazıyordu; kullanıcı bu kararın
+  /// tek bir gözleme mi yoksa aylarca süren takibe mi dayandığını göremiyordu.
+  Widget _buildAssessment(bool isDark) {
+    final window = deviceHistory.observationWindow;
+    final windowText =
+        window.inDays >= 1 ? '${window.inDays} gün' : '${window.inHours} saat';
+
+    return Row(
+      children: [
+        Icon(
+          Icons.insights_rounded,
+          size: 14,
+          color: isDark ? AppColors.slate400 : AppColors.slate600,
         ),
-      ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            '${deviceHistory.confidence.label} · $windowText gözlem · '
+            '${deviceHistory.distinctIpCount} farklı IP',
+            style: TextStyle(
+              fontSize: 11,
+              color: isDark ? AppColors.slate400 : AppColors.slate600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  List<Widget> _buildIpRecords() {
+  List<Widget> _buildIpRecords(bool isDark) {
     return deviceHistory.ipRecords.map((record) {
+      final isCurrent = record.ip == deviceHistory.currentIp;
+
       return Container(
-        margin: const EdgeInsets.only(bottom: 8.0),
-        padding: const EdgeInsets.all(12.0),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.7),
+          color:
+              isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.white.withValues(alpha: 0.7),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade200, width: 1),
+          border: Border.all(
+            color:
+                isCurrent
+                    ? AppColors.emerald.withValues(alpha: 0.5)
+                    : (isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.grey.shade200),
+          ),
         ),
         child: Row(
           children: [
-            Icon(Icons.router_rounded, size: 16, color: Colors.grey.shade600),
+            Icon(
+              Icons.router_rounded,
+              size: 16,
+              color: isCurrent ? AppColors.emerald : AppColors.slate400,
+            ),
             const SizedBox(width: 8),
             Text(
               record.ip,
@@ -143,14 +170,48 @@ class NetworkDeviceHistoryCard extends StatelessWidget {
                 fontSize: 14,
               ),
             ),
+            if (isCurrent) ...[
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.check_circle_rounded,
+                size: 12,
+                color: AppColors.emerald,
+              ),
+            ],
             const Spacer(),
             Text(
-              'Son: ${formatter.format(record.lastSeen)}',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+              '${record.observationCount}× · '
+              '${formatter.format(record.lastSeen)}',
+              style: TextStyle(
+                fontSize: 11,
+                color: isDark ? AppColors.slate400 : AppColors.slate600,
+              ),
             ),
           ],
         ),
       );
     }).toList();
+  }
+
+  static Color _accentFor(IpAddressType type) {
+    switch (type) {
+      case IpAddressType.dynamic:
+        return AppColors.amber;
+      case IpAddressType.static:
+        return AppColors.emerald;
+      case IpAddressType.unknown:
+        return AppColors.slate600;
+    }
+  }
+
+  static IconData _iconFor(IpAddressType type) {
+    switch (type) {
+      case IpAddressType.dynamic:
+        return Icons.shuffle_rounded;
+      case IpAddressType.static:
+        return Icons.lock_rounded;
+      case IpAddressType.unknown:
+        return Icons.help_outline_rounded;
+    }
   }
 }

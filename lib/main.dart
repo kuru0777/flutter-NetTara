@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ip_scanner_app/providers/providers.dart';
+import 'package:nettara/providers/providers.dart';
 import 'theme/app_theme.dart';
 import 'ui/widgets/app_loading_states.dart';
 import 'ui/home_screen.dart';

@@ -12,10 +12,17 @@ class DeviceColorUtils {
     Color(0xFFEC4899), // Pink
   ];
 
-  /// Vendor adına göre tutarlı bir renk döndürür
-  static Color getDeviceColor(String vendor) {
-    final vendorHash = vendor.hashCode;
-    return _deviceColors[vendorHash.abs() % _deviceColors.length];
+  /// Vendor adına göre tutarlı bir renk döndürür.
+  ///
+  /// `String.hashCode` Dart'ta çalışmalar arasında sabit değildir; renklerin
+  /// her açılışta değişmemesi için karakter kodlarından deterministik bir
+  /// karma hesaplanır.
+  static Color colorForVendor(String vendor) {
+    var hash = 0;
+    for (final unit in vendor.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7FFFFFFF;
+    }
+    return _deviceColors[hash % _deviceColors.length];
   }
 
   /// Renk paletindeki tüm renkleri döndürür

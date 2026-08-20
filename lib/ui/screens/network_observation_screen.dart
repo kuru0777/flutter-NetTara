@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../models/ip_history_model.dart';
 import '../../providers/providers.dart';
 import '../widgets/network_observation/network_observation_header.dart';
 import '../widgets/network_observation/network_observation_info_card.dart';
@@ -33,7 +34,7 @@ class NetworkObservationScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildContent(List history, DateFormat formatter) {
+  Widget _buildContent(List<IpHistory> history, DateFormat formatter) {
     if (history.isEmpty) {
       return const NetworkObservationEmptyState();
     }

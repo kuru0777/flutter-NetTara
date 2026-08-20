@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "description": "NetTara cihaz parmak izi kataloğu. Kurallar toplamalı puanlanır: her eşleşen kural puanını ekler, toplam 100'de sınırlanır. 100 puan yalnızca cihazın kendini protokol düzeyinde tanıttığı durumlarda (ONVIF/RTSP/SNMP yanıtı) oluşur.",
+  "ruleTypes": {
+    "vendor": "Üretici adında geçen anahtar kelimeler (küçük harf, içerir)",
+    "oui": "MAC adresinin ilk 6 hanesi (ayraçsız, büyük harf)",
+    "portAny": "Listedeki portlardan en az biri açık",
+    "portAll": "Listedeki portların tamamı açık",
+    "hostname": "Cihaz adına uygulanan regex desenleri",
+    "banner": "Toplanan HTTP/RTSP/SNMP banner metnine uygulanan regex desenleri",
+    "protocol": "Bir keşif protokolünün cihazı doğruladığı durum"
+  },
+  "classes": [
+    {
+      "id": "ip_camera",
+      "rules": [
+        {
+          "type": "protocol",
+          "values": ["onvif"],
+          "score": 100,
+          "reason": "ONVIF keşfine yanıt verdi"
+        },
+        {
+          "type": "banner",
+          "patterns": ["rtsp/1\\.0", "onvif", "ipcam", "netsurveillance"],
+          "score": 90,
+          "reason": "RTSP/ONVIF banner'ı döndürdü"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "hikvision", "hangzhou hikvision", "dahua", "zhejiang dahua",
+            "uniview", "zhejiang uniview", "axis communications", "vivotek",
+            "hanwha", "samsung techwin", "bosch security", "avigilon",
+            "mobotix", "pelco", "arecont", "geovision", "acti", "brickcom",
+            "reolink", "amcrest", "ezviz", "imou", "annke", "lorex",
+            "swann", "foscam", "wyze", "tapo", "tp-link tapo", "xiongmai",
+            "tiandy", "milesight", "vikylin", "sunell", "honeywell video",
+            "digital watchdog", "speco", "vivint", "eufy", "arlo", "nest cam",
+            "ring", "ubiquiti unifi video", "verkada", "rhombus"
+          ],
+          "score": 55,
+          "reason": "Bilinen IP kamera üreticisi"
+        },
+        {
+          "type": "portAny",
+          "values": [554],
+          "score": 40,
+          "reason": "RTSP portu (554) açık"
+        },
+        {
+          "type": "portAny",
+          "values": [8899, 3702, 37777, 34567],
+          "score": 35,
+          "reason": "Kamera yönetim portu açık (ONVIF/özel protokol)"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^ipc", "^hik", "^cam", "kamera", "camera", "^ds-2", "^ipcam"],
+          "score": 30,
+          "reason": "Cihaz adı kamera desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "nvr",
+      "rules": [
+        {
+          "type": "banner",
+          "patterns": ["nvr", "dvr", "\\bxvr\\b", "recorder", "kayıt cihaz"],
+          "score": 85,
+          "reason": "Kayıt cihazı banner'ı döndürdü"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "hikvision", "dahua", "uniview", "xiongmai", "tiandy",
+            "milesight", "lorex", "swann", "annke", "qvis", "provision-isr"
+          ],
+          "score": 30,
+          "reason": "Kayıt cihazı üreticisi olabilir"
+        },
+        {
+          "type": "portAll",
+          "values": [554, 8000],
+          "score": 45,
+          "reason": "RTSP ve SDK portu birlikte açık (NVR imzası)"
+        },
+        {
+          "type": "portAny",
+          "values": [37777, 34567, 9000],
+          "score": 35,
+          "reason": "Kayıt cihazı özel portu açık"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^nvr", "^dvr", "^xvr", "recorder"],
+          "score": 45,
+          "reason": "Cihaz adı kayıt cihazı desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "managed_switch",
+      "rules": [
+        {
+          "type": "protocol",
+          "values": ["snmp_switch"],
+          "score": 100,
+          "reason": "SNMP sorgusu switch olduğunu doğruladı"
+        },
+        {
+          "type": "banner",
+          "patterns": [
+            "switch", "\\bios\\b", "procurve", "aruba", "routeros",
+            "swos", "edgeswitch", "unifi switch", "catalyst", "powerconnect"
+          ],
+          "score": 80,
+          "reason": "Switch banner'ı döndürdü"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "cisco", "cisco systems", "hewlett packard enterprise", "aruba",
+            "juniper", "extreme networks", "brocade", "arista", "dell emc",
+            "netgear", "d-link", "zyxel", "tp-link", "mikrotik", "ubiquiti",
+            "edge-core", "allied telesis", "huawei", "h3c", "ruijie",
+            "fs.com", "planet technology", "westermo", "moxa", "hirschmann"
+          ],
+          "score": 35,
+          "reason": "Ağ ekipmanı üreticisi"
+        },
+        {
+          "type": "portAny",
+          "values": [161],
+          "score": 40,
+          "reason": "SNMP portu (161) açık"
+        },
+        {
+          "type": "portAll",
+          "values": [22, 443],
+          "score": 20,
+          "reason": "SSH ve HTTPS yönetim arayüzü birlikte açık"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^sw", "switch", "^sw-", "-sw\\d"],
+          "score": 35,
+          "reason": "Cihaz adı switch desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "rules": [
+        {
+          "type": "banner",
+          "patterns": ["router", "gateway", "modem", "openwrt", "dd-wrt", "pfsense", "mikrotik"],
+          "score": 75,
+          "reason": "Router banner'ı döndürdü"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "tp-link", "asus", "asustek", "netgear", "d-link", "linksys",
+            "zyxel", "huawei", "zte", "mikrotik", "ubiquiti", "fritz",
+            "avm", "technicolor", "sagemcom", "arris", "cisco", "draytek",
+            "turk telekom", "airties", "tenda", "totolink"
+          ],
+          "score": 30,
+          "reason": "Router üreticisi"
+        },
+        {
+          "type": "gateway",
+          "score": 60,
+          "reason": "Ağ geçidi adresinde bulunuyor"
+        },
+        {
+          "type": "portAll",
+          "values": [53, 80],
+          "score": 30,
+          "reason": "DNS ve web arayüzü birlikte açık (ağ geçidi imzası)"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^gw", "gateway", "router", "^rt-", "modem"],
+          "score": 35,
+          "reason": "Cihaz adı router desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "access_point",
+      "rules": [
+        {
+          "type": "banner",
+          "patterns": ["access point", "\\bap\\b", "unifi ap", "wireless"],
+          "score": 70,
+          "reason": "Erişim noktası banner'ı döndürdü"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "ubiquiti", "aruba", "ruckus", "cambium", "mist", "extreme",
+            "engenius", "grandstream networks"
+          ],
+          "score": 35,
+          "reason": "Kablosuz erişim noktası üreticisi"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^ap-", "^ap\\d", "unifi", "access.?point"],
+          "score": 40,
+          "reason": "Cihaz adı erişim noktası desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "printer",
+      "rules": [
+        {
+          "type": "protocol",
+          "values": ["mdns_printer"],
+          "score": 100,
+          "reason": "mDNS yazıcı servisi yayınlıyor"
+        },
+        {
+          "type": "banner",
+          "patterns": ["printer", "jetdirect", "\\bipp\\b", "laserjet", "officejet", "ecosys"],
+          "score": 80,
+          "reason": "Yazıcı banner'ı döndürdü"
+        },
+        {
+          "type": "portAny",
+          "values": [9100, 631],
+          "score": 55,
+          "reason": "Yazdırma portu (9100/631) açık"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "hewlett packard", "hp inc", "canon", "epson", "seiko epson",
+            "brother", "xerox", "kyocera", "ricoh", "lexmark", "konica",
+            "minolta", "sharp", "oki", "toshiba tec", "zebra", "dymo",
+            "samsung electronics printer"
+          ],
+          "score": 35,
+          "reason": "Yazıcı üreticisi"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["print", "yazici", "yazıcı", "^npi", "laserjet"],
+          "score": 35,
+          "reason": "Cihaz adı yazıcı desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "nas",
+      "rules": [
+        {
+          "type": "banner",
+          "patterns": ["synology", "qnap", "truenas", "freenas", "openmediavault", "diskstation"],
+          "score": 85,
+          "reason": "NAS banner'ı döndürdü"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "synology", "qnap", "western digital", "wd", "seagate",
+            "buffalo", "netgear readynas", "asustor", "terramaster",
+            "drobo", "thecus"
+          ],
+          "score": 50,
+          "reason": "Depolama cihazı üreticisi"
+        },
+        {
+          "type": "portAll",
+          "values": [445, 5000],
+          "score": 40,
+          "reason": "SMB ve yönetim arayüzü birlikte açık"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["nas", "diskstation", "storage", "^ds\\d", "^ts-"],
+          "score": 35,
+          "reason": "Cihaz adı NAS desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "voip_phone",
+      "rules": [
+        {
+          "type": "banner",
+          "patterns": ["\\bsip\\b", "voip", "yealink", "grandstream", "polycom"],
+          "score": 80,
+          "reason": "VoIP banner'ı döndürdü"
+        },
+        {
+          "type": "portAny",
+          "values": [5060, 5061],
+          "score": 55,
+          "reason": "SIP portu (5060) açık"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "yealink", "grandstream", "polycom", "snom", "avaya",
+            "mitel", "alcatel-lucent", "fanvil", "htek", "karel",
+            "cisco ip phone"
+          ],
+          "score": 50,
+          "reason": "IP telefon üreticisi"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["phone", "telefon", "^sip", "voip"],
+          "score": 35,
+          "reason": "Cihaz adı IP telefon desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "rules": [
+        {
+          "type": "banner",
+          "patterns": ["windows", "microsoft-httpapi", "ubuntu", "debian"],
+          "score": 55,
+          "reason": "İşletim sistemi banner'ı döndürdü"
+        },
+        {
+          "type": "portAny",
+          "values": [3389],
+          "score": 50,
+          "reason": "Uzak masaüstü portu (3389) açık"
+        },
+        {
+          "type": "portAll",
+          "values": [139, 445],
+          "score": 35,
+          "reason": "Windows dosya paylaşım portları açık"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "dell", "lenovo", "hewlett packard", "intel corporate",
+            "micro-star", "asustek computer", "gigabyte", "acer",
+            "toshiba", "fujitsu", "supermicro", "apple"
+          ],
+          "score": 25,
+          "reason": "Bilgisayar üreticisi"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^pc-", "^desktop-", "^laptop", "^ws-", "-pc$"],
+          "score": 40,
+          "reason": "Cihaz adı bilgisayar desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "mobile_device",
+      "rules": [
+        {
+          "type": "vendor",
+          "values": [
+            "apple", "samsung electronics", "xiaomi", "huawei device",
+            "oppo", "vivo mobile", "oneplus", "realme", "motorola mobility",
+            "google", "nothing technology", "honor"
+          ],
+          "score": 40,
+          "reason": "Mobil cihaz üreticisi"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["iphone", "ipad", "android", "galaxy", "-phone$"],
+          "score": 55,
+          "reason": "Cihaz adı mobil cihaz desenine uyuyor"
+        },
+        {
+          "type": "noOpenPorts",
+          "score": 15,
+          "reason": "Hiç açık port yok (mobil cihazlarda tipik)"
+        }
+      ]
+    },
+    {
+      "id": "media_device",
+      "rules": [
+        {
+          "type": "protocol",
+          "values": ["mdns_airplay", "mdns_googlecast"],
+          "score": 100,
+          "reason": "Medya yayın servisi (AirPlay/Chromecast) yayınlıyor"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "roku", "amazon technologies", "sonos", "google", "apple tv",
+            "vestel", "arçelik", "beko", "lg electronics", "sony",
+            "philips", "hisense", "tcl", "sagem"
+          ],
+          "score": 30,
+          "reason": "Medya cihazı üreticisi"
+        },
+        {
+          "type": "portAny",
+          "values": [8008, 8009, 1400, 7000],
+          "score": 45,
+          "reason": "Medya yayın portu açık"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["\\btv\\b", "roku", "chromecast", "appletv", "sonos", "firestick"],
+          "score": 45,
+          "reason": "Cihaz adı medya cihazı desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "smart_home",
+      "rules": [
+        {
+          "type": "portAny",
+          "values": [1883, 8883],
+          "score": 45,
+          "reason": "MQTT portu açık (IoT imzası)"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "espressif", "tuya", "shelly", "sonoff", "itead", "philips hue",
+            "signify", "lifx", "aqara", "lumi united", "broadlink",
+            "tado", "netatmo", "ikea of sweden", "nanoleaf"
+          ],
+          "score": 55,
+          "reason": "Akıllı ev cihazı üreticisi"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["shelly", "tasmota", "esp-", "sonoff", "^hue", "tuya"],
+          "score": 55,
+          "reason": "Cihaz adı akıllı ev cihazı desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "ups",
+      "rules": [
+        {
+          "type": "banner",
+          "patterns": ["\\bups\\b", "apc ", "smart-ups", "powerchute"],
+          "score": 75,
+          "reason": "UPS banner'ı döndürdü"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "american power conversion", "apc", "eaton", "schneider electric",
+            "cyberpower", "tescom", "makelsan", "inform", "riello", "legrand"
+          ],
+          "score": 55,
+          "reason": "UPS üreticisi"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^ups", "-ups", "powerchute"],
+          "score": 45,
+          "reason": "Cihaz adı UPS desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "industrial",
+      "rules": [
+        {
+          "type": "portAny",
+          "values": [102, 502, 20000, 44818],
+          "score": 65,
+          "reason": "Endüstriyel protokol portu açık (Modbus/S7/DNP3)"
+        },
+        {
+          "type": "vendor",
+          "values": [
+            "siemens", "rockwell automation", "allen-bradley", "schneider electric",
+            "mitsubishi electric", "omron", "beckhoff", "wago", "phoenix contact",
+            "delta electronics", "moxa", "advantech"
+          ],
+          "score": 45,
+          "reason": "Endüstriyel otomasyon üreticisi"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^plc", "scada", "hmi"],
+          "score": 45,
+          "reason": "Cihaz adı endüstriyel cihaz desenine uyuyor"
+        }
+      ]
+    },
+    {
+      "id": "virtual_machine",
+      "rules": [
+        {
+          "type": "oui",
+          "values": [
+            "000569", "000C29", "001C14", "005056",
+            "0A0027", "080027",
+            "00155D",
+            "525400",
+            "001C42",
+            "0003FF"
+          ],
+          "score": 85,
+          "reason": "MAC adresi sanallaştırma platformuna ait"
+        },
+        {
+          "type": "vendor",
+          "values": ["vmware", "virtualbox", "parallels", "xensource", "qemu", "microsoft corporation"],
+          "score": 45,
+          "reason": "Sanallaştırma yazılımı üreticisi"
+        }
+      ]
+    }
+  ]
+}

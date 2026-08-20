@@ -1,125 +1,357 @@
 import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:sembast/sembast.dart';
 import 'package:sembast/sembast_io.dart';
 
 import '../models/device_model.dart';
 import '../models/ip_history_model.dart';
 import '../models/scan_history_model.dart';
 
+/// Tarama sonuçlarını ve cihaz IP geçmişini saklar.
 class HistoryService {
+  HistoryService({DatabaseFactory? databaseFactory, String? databasePath})
+    : _databaseFactory = databaseFactory ?? databaseFactoryIo,
+      _databasePathOverride = databasePath;
+
   static const String _dbName = 'scan_history.db';
   static const String _storeName = 'scans';
   static const String _ipHistoryStoreName = 'ip_history';
+
+  /// Varsayılan olarak saklanan maksimum tarama sayısı.
+  ///
+  /// Eski sürümde geçmiş sınırsız büyüyordu; her tarama tam cihaz listesiyle
+  /// ekleniyor ve hiç budanmıyordu.
+  static const int defaultMaxScans = 200;
+
+  /// Bu süreden eski IP kayıtları budanır.
+  static const Duration defaultIpRetention = Duration(days: 365);
+
+  final DatabaseFactory _databaseFactory;
+  final String? _databasePathOverride;
 
   Database? _db;
   final _store = intMapStoreFactory.store(_storeName);
   final _ipHistoryStore = stringMapStoreFactory.store(_ipHistoryStoreName);
 
   Future<Database> get _database async {
-    if (_db == null) {
-      final appDir = await getApplicationDocumentsDirectory();
-      final dbPath = join(appDir.path, _dbName);
-      _db = await databaseFactoryIo.openDatabase(dbPath);
-    }
+    if (_db != null) return _db!;
+    final path = _databasePathOverride ?? await _defaultDatabasePath();
+    _db = await _databaseFactory.openDatabase(path);
     return _db!;
   }
 
-  Future<void> saveScan(List<Device> devices) async {
-    final db = await _database;
-    final deviceListForDb =
-        devices.map((d) => SerializableDevice.toMap(d)).toList();
-    await _store.add(db, {
-      'scanDate': DateTime.now().toIso8601String(),
-      'devices': deviceListForDb,
-    });
-
-    await _updateIpHistory(db, devices);
+  Future<String> _defaultDatabasePath() async {
+    final appDir = await getApplicationDocumentsDirectory();
+    return join(appDir.path, _dbName);
   }
 
-  Future<void> _updateIpHistory(Database db, List<Device> devices) async {
+  Future<void> close() async {
+    await _db?.close();
+    _db = null;
+  }
+
+  /// Tarama sonucunu kaydeder ve cihazları geçmiş bilgisiyle zenginleştirip
+  /// geri döndürür (firstSeen, kullanıcı etiketi vb.).
+  Future<List<Device>> saveScan(
+    List<Device> devices, {
+    ScanType? scanType,
+    Duration? duration,
+    int maxScans = defaultMaxScans,
+  }) async {
+    final db = await _database;
     final now = DateTime.now();
+
+    // Geçmişten gelen kullanıcı etiketi ve ilk görülme bilgisini uygula.
+    final enriched = await _enrichFromHistory(db, devices);
+
+    await db.transaction((txn) async {
+      await _store.add(txn, {
+        'scanDate': now.toIso8601String(),
+        'scanType': scanType?.name,
+        'durationMs': duration?.inMilliseconds,
+        'devices': enriched.map(SerializableDevice.toMap).toList(),
+      });
+      await _updateIpHistory(txn, enriched, now);
+    });
+
+    await _pruneScans(maxScans: maxScans);
+    return enriched;
+  }
+
+  /// Kaydedilmiş etiket/not ve ilk görülme zamanını cihazlara yansıtır.
+  Future<List<Device>> _enrichFromHistory(
+    DatabaseClient db,
+    List<Device> devices,
+  ) async {
+    final result = <Device>[];
     for (final device in devices) {
-      // MAC adresi 'ff-ff-ff-ff-ff-ff' veya boş ise atla
-      if (device.mac.toLowerCase() == 'ff-ff-ff-ff-ff-ff' ||
-          device.mac.isEmpty) {
+      if (device.mac.isEmpty) {
+        result.add(device);
         continue;
       }
 
       final record = await _ipHistoryStore.record(device.mac).get(db);
       if (record == null) {
-        // Create new entry
+        result.add(device.copyWith(firstSeen: device.lastSeen));
+        continue;
+      }
+
+      final history = IpHistory.fromMap(
+        device.mac,
+        Map<String, dynamic>.from(record),
+      );
+
+      result.add(
+        device.copyWith(
+          firstSeen: history.firstSeen ?? device.lastSeen,
+          label: device.label ?? history.label,
+          hostname: device.hostname ?? history.hostname,
+        ),
+      );
+    }
+    return result;
+  }
+
+  Future<void> _updateIpHistory(
+    DatabaseClient db,
+    List<Device> devices,
+    DateTime now,
+  ) async {
+    for (final device in devices) {
+      if (!_isTrackableMac(device.mac)) continue;
+
+      final existing = await _ipHistoryStore.record(device.mac).get(db);
+
+      if (existing == null) {
         await _ipHistoryStore.record(device.mac).put(db, {
           'vendor': device.vendor,
+          'hostname': device.hostname,
+          'label': device.label,
           'records': [
-            {'ip': device.ip, 'lastSeen': now.toIso8601String()},
+            IpInfo(ip: device.ip, lastSeen: now, firstSeen: now).toMap(),
           ],
         });
-      } else {
-        // Update existing entry
-        final ipRecords =
-            (record['records'] as List)
-                .map((r) => IpInfo.fromMap(r as Map<String, dynamic>))
-                .toList();
-
-        // Check if IP already exists
-        final existingIp =
-            ipRecords.where((r) => r.ip == device.ip).firstOrNull;
-
-        if (existingIp != null) {
-          // IP exists, just update timestamp
-          final index = ipRecords.indexOf(existingIp);
-          ipRecords[index] = IpInfo(ip: existingIp.ip, lastSeen: now);
-        } else {
-          // New IP for this MAC, add it
-          ipRecords.add(IpInfo(ip: device.ip, lastSeen: now));
-        }
-
-        await _ipHistoryStore.record(device.mac).update(db, {
-          'vendor': device.vendor,
-          'records': ipRecords.map((r) => r.toMap()).toList(),
-        });
+        continue;
       }
+
+      final records =
+          (existing['records'] as List? ?? const [])
+              .map((r) => IpInfo.fromMap(Map<String, dynamic>.from(r as Map)))
+              .toList();
+
+      final index = records.indexWhere((r) => r.ip == device.ip);
+      if (index >= 0) {
+        final current = records[index];
+        records[index] = current.copyWith(
+          lastSeen: now,
+          observationCount: current.observationCount + 1,
+        );
+      } else {
+        records.add(IpInfo(ip: device.ip, lastSeen: now, firstSeen: now));
+      }
+
+      await _ipHistoryStore.record(device.mac).put(db, {
+        'vendor': device.vendor,
+        // Kullanıcı etiketi taramayla ezilmemeli.
+        'label': existing['label'] ?? device.label,
+        'hostname': device.hostname ?? existing['hostname'],
+        'records': records.map((r) => r.toMap()).toList(),
+      });
     }
   }
 
-  Future<List<ScanHistoryEntry>> getScanHistory() async {
+  /// Yayın/çok-noktaya-yayın MAC'leri gerçek cihaz değildir.
+  static bool _isTrackableMac(String mac) {
+    if (mac.isEmpty) return false;
+    final normalized = mac.replaceAll(RegExp(r'[:-]'), '').toUpperCase();
+    if (normalized.length != 12) return false;
+    if (normalized == 'FFFFFFFFFFFF') return false;
+    if (normalized == '000000000000') return false;
+    return true;
+  }
+
+  Future<List<ScanHistoryEntry>> getScanHistory({int? limit}) async {
     final db = await _database;
-    final finder = Finder(sortOrders: [SortOrder('scanDate', false)]);
+    final finder = Finder(
+      sortOrders: [SortOrder('scanDate', false)],
+      limit: limit,
+    );
     final records = await _store.find(db, finder: finder);
 
     return records.map((snapshot) {
-      final deviceListFromDb =
-          (snapshot.value['devices'] as List)
+      final value = snapshot.value;
+      final devices =
+          (value['devices'] as List? ?? const [])
               .map(
-                (map) =>
-                    SerializableDevice.fromMap(map as Map<String, dynamic>),
+                (map) => SerializableDevice.fromMap(
+                  Map<String, dynamic>.from(map as Map),
+                ),
               )
               .toList();
 
+      final durationMs = value['durationMs'] as int?;
+
       return ScanHistoryEntry(
         id: snapshot.key,
-        scanDate: DateTime.parse(snapshot.value['scanDate'] as String),
-        devices: deviceListFromDb,
+        scanDate: DateTime.parse(value['scanDate'] as String),
+        devices: devices,
+        scanType: _parseScanType(value['scanType'] as String?),
+        duration:
+            durationMs == null ? null : Duration(milliseconds: durationMs),
       );
     }).toList();
   }
+
+  static ScanType? _parseScanType(String? raw) {
+    if (raw == null) return null;
+    for (final type in ScanType.values) {
+      if (type.name == raw) return type;
+    }
+    return null;
+  }
+
+  /// En son iki taramayı döndürür (karşılaştırma için).
+  Future<List<ScanHistoryEntry>> getLastTwoScans() => getScanHistory(limit: 2);
 
   Future<List<IpHistory>> getIpHistory() async {
     final db = await _database;
     final records = await _ipHistoryStore.find(db);
-    return records.map((snapshot) {
-      return IpHistory.fromMap(
-        snapshot.key,
-        snapshot.value as Map<String, dynamic>,
-      );
-    }).toList();
+    return records
+        .map(
+          (snapshot) => IpHistory.fromMap(
+            snapshot.key,
+            Map<String, dynamic>.from(snapshot.value),
+          ),
+        )
+        .toList();
+  }
+
+  /// Bir cihaza kullanıcı etiketi ve notu atar.
+  Future<void> setDeviceLabel(String mac, {String? label, String? note}) async {
+    if (!_isTrackableMac(mac)) return;
+    final db = await _database;
+    final existing = await _ipHistoryStore.record(mac).get(db);
+    if (existing == null) return;
+
+    await _ipHistoryStore.record(mac).put(db, {
+      ...existing,
+      if (label != null) 'label': label.trim().isEmpty ? null : label.trim(),
+      if (note != null) 'note': note.trim().isEmpty ? null : note.trim(),
+    });
+  }
+
+  /// Tek bir tarama kaydını siler.
+  Future<void> deleteScan(int id) async {
+    final db = await _database;
+    await _store.record(id).delete(db);
+  }
+
+  /// Belirtilen tarihten eski tarama kayıtlarını siler.
+  Future<int> deleteScansBefore(DateTime cutoff) async {
+    final db = await _database;
+    return _store.delete(
+      db,
+      finder: Finder(
+        filter: Filter.lessThan('scanDate', cutoff.toIso8601String()),
+      ),
+    );
+  }
+
+  /// Tek bir cihazın IP geçmişini siler.
+  Future<void> deleteIpHistory(String mac) async {
+    final db = await _database;
+    await _ipHistoryStore.record(mac).delete(db);
+  }
+
+  /// En yeni [maxScans] kaydı bırakıp gerisini siler.
+  Future<void> _pruneScans({required int maxScans}) async {
+    if (maxScans <= 0) return;
+    final db = await _database;
+
+    final stale = await _store.find(
+      db,
+      finder: Finder(
+        sortOrders: [SortOrder('scanDate', false)],
+        offset: maxScans,
+      ),
+    );
+    if (stale.isEmpty) return;
+
+    await _store.records(stale.map((s) => s.key)).delete(db);
+    debugPrint('${stale.length} eski tarama kaydı budandı.');
+  }
+
+  /// Belirtilen süreden eski IP gözlemlerini temizler.
+  ///
+  /// Bir MAC'in tüm kayıtları eskiyse kayıt tamamen silinir.
+  Future<void> pruneIpHistory({Duration retention = defaultIpRetention}) async {
+    final db = await _database;
+    final cutoff = DateTime.now().subtract(retention);
+    final snapshots = await _ipHistoryStore.find(db);
+
+    for (final snapshot in snapshots) {
+      final map = Map<String, dynamic>.from(snapshot.value);
+      final records =
+          (map['records'] as List? ?? const [])
+              .map((r) => IpInfo.fromMap(Map<String, dynamic>.from(r as Map)))
+              .where((r) => r.lastSeen.isAfter(cutoff))
+              .toList();
+
+      if (records.isEmpty) {
+        await _ipHistoryStore.record(snapshot.key).delete(db);
+        continue;
+      }
+      if (records.length == (map['records'] as List? ?? const []).length) {
+        continue;
+      }
+
+      await _ipHistoryStore.record(snapshot.key).put(db, {
+        ...map,
+        'records': records.map((r) => r.toMap()).toList(),
+      });
+    }
+  }
+
+  /// Veritabanı istatistikleri (Ayarlar ekranında gösterilir).
+  Future<HistoryStats> getStats() async {
+    final db = await _database;
+    final scanCount = await _store.count(db);
+    final deviceCount = await _ipHistoryStore.count(db);
+    final oldest = await _store.find(
+      db,
+      finder: Finder(sortOrders: [SortOrder('scanDate', true)], limit: 1),
+    );
+
+    return HistoryStats(
+      scanCount: scanCount,
+      trackedDeviceCount: deviceCount,
+      oldestScan:
+          oldest.isEmpty
+              ? null
+              : DateTime.tryParse(oldest.first.value['scanDate'] as String),
+    );
   }
 
   Future<void> clearAllHistory() async {
     final db = await _database;
-    await _store.delete(db);
-    await _ipHistoryStore.delete(db);
+    await db.transaction((txn) async {
+      await _store.delete(txn);
+      await _ipHistoryStore.delete(txn);
+    });
   }
+}
+
+@immutable
+class HistoryStats {
+  const HistoryStats({
+    required this.scanCount,
+    required this.trackedDeviceCount,
+    this.oldestScan,
+  });
+
+  final int scanCount;
+  final int trackedDeviceCount;
+  final DateTime? oldestScan;
 }

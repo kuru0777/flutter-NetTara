@@ -6,6 +6,7 @@ import '../widgets/history/clear_history_dialog.dart';
 import '../widgets/history/history_list_empty_state.dart';
 import '../widgets/history/history_list_item.dart';
 import '../widgets/history/history_loading_error_states.dart';
+import 'comparison_screen.dart';
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
@@ -15,12 +16,24 @@ class HistoryScreen extends ConsumerWidget {
     final history = ref.watch(scanHistoryProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    // Karşılaştırma için en az iki tarama gerekir; yoksa buton gizlenir.
+    final canCompare = (history.valueOrNull?.length ?? 0) >= 2;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: HistoryAppBar(
         isDark: isDark,
         onBackPressed: () => Navigator.of(context).pop(),
         onClearPressed: () => ClearHistoryDialog.show(context, ref),
+        onComparePressed:
+            canCompare
+                ? () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ComparisonScreen(),
+                  ),
+                )
+                : null,
       ),
       body: Container(
         decoration: BoxDecoration(gradient: _buildBackgroundGradient(isDark)),

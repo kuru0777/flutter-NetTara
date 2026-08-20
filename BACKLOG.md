@@ -1,0 +1,164 @@
+# NetTara — Kapsama Alınabilecekler
+
+Bu dosya, **bilerek yapılmayan** ve **doğrulanamayan** işlerin kaydıdır.
+Amacı, "acaba şunu atlamış mıydık" sorusunu ortadan kaldırmak ve bir
+sonraki sürüm planlanırken elde hazır bir liste bulundurmak.
+
+Son güncelleme: 2026-08-20 · Mevcut sürüm: **v1.2.0** (yayınlanmamış değişiklikler için bkz. CHANGELOG)
+
+**Değer/Efor sütunları:** ⭐ düşük · ⭐⭐ orta · ⭐⭐⭐ yüksek
+
+---
+
+## 1. Bilinçli Olarak Ertelenenler
+
+Bu maddeler değerlendirildi ve bu turda kapsam dışı bırakıldı. Gerekçeleri
+kayıtlı; yeniden ele alınırken sıfırdan tartışmaya gerek yok.
+
+| # | İş | Değer | Efor | Neden ertelendi |
+|---|---|---|---|---|
+| 1.1 | **mDNS keşfi** (UDP 5353) | ⭐⭐ | ⭐⭐ | ONVIF+RTSP+HTTP üçlüsü kamera tarafını zaten kanıta çevirdi. mDNS'in ek getirisi yazıcı, NAS ve Apple cihazlarıyla sınırlı. |
+| 1.2 | **LLDP / CDP dinleme** | ⭐⭐⭐ | ⭐⭐⭐ | Switch adı, port numarası ve komşuluk bilgisi verir — topoloji için en değerli veri. Ancak ham soket erişimi ve yükseltilmiş yetki gerektiriyor; Flutter'dan platform kanalı yazmadan yapılamaz. |
+| 1.3 | **İngilizce dil desteği (i18n)** | ⭐⭐ | ⭐⭐ | Kullanıcı kararıyla ertelendi: "önce acilleri yapalım". Arayüz ve kılavuz metinleri şu an Türkçe hardcoded. |
+| 1.4 | **Ağ topolojisi görselleştirmesi** | ⭐⭐⭐ | ⭐⭐⭐ | Orijinal README roadmap'inde vardı. LLDP/CDP (1.2) olmadan çizilen şema tahmine dayanır; önce o yapılmalı. |
+
+### 1.1 Detay — mDNS keşfi
+
+Eklenecek servis tipleri ve karşılığı:
+
+```
+_ipp._tcp          → Yazıcı        (fingerprints.json: mdns_printer)
+_printer._tcp      → Yazıcı
+_airplay._tcp      → Medya cihazı  (mdns_airplay)
+_googlecast._tcp   → Medya cihazı  (mdns_googlecast)
+_smb._tcp          → NAS
+_rtsp._tcp         → Kamera (nadir)
+```
+
+**Not:** `fingerprints.json` içinde `mdns_printer`, `mdns_airplay` ve
+`mdns_googlecast` protokol kuralları **zaten tanımlı**. mDNS probe'u
+yazıldığında bu kurallar hiçbir katalog değişikliği olmadan devreye girer.
+Yani iş yalnızca probe tarafında.
+
+### 1.3 Detay — i18n için gereken
+
+- `flutter_localizations` + `intl` ARB altyapısı
+- ~200 hardcoded Türkçe string'in çıkarılması
+- `assets/guides/*.json` için dil başına ayrı dosya (`camera.en.json`)
+- `fingerprints.json` içindeki `reason` alanları da çevrilmeli — bunlar
+  kullanıcıya gösteriliyor
+
+---
+
+## 2. Doğrulanamayanlar
+
+Kod yazıldı ve derleniyor, ancak **gerçek koşullarda test edilmedi.**
+Bunlar "yapılacak iş" değil, "doğrulanacak iş".
+
+| # | Ne | Durum | Nasıl doğrulanır |
+|---|---|---|---|
+| 2.1 | **Linux derlemesi** | Kod hazır, derlenmedi | Linux makine veya CI (`.github/workflows/ci.yml` zaten derliyor) |
+| 2.2 | **macOS derlemesi** | Kod hazır, derlenmedi | Mac veya CI |
+| 2.3 | **Android saha testi** | APK derlendi, cihazda çalıştırılmadı | Telefonda gerçek ağ taraması |
+| 2.4 | **ONVIF gerçek kamerayla** | Ayrıştırma testli, canlı bağlantı yok | Hikvision/Dahua kamerası olan bir ağda tarama |
+| 2.5 | **SNMP gerçek switch'le** | BER kodlaması testli, canlı sorgu yok | Yönetilebilir switch'te SNMP açıkken test |
+| 2.6 | **Linux/macOS ARP ayrıştırma** | Birim testli, gerçek çıktı görülmedi | O platformlarda `ip neigh` / `arp -an` çıktısıyla karşılaştırma |
+
+**Öncelik:** 2.4 ve 2.5 en kritik. Parmak izi motorunun tüm değeri bu iki
+protokolün gerçekten çalışmasına bağlı.
+
+---
+
+## 3. Orijinal Roadmap'ten Kalanlar
+
+README'deki yol haritasında olup henüz yapılmayanlar.
+
+| # | İş | Değer | Efor | Not |
+|---|---|---|---|---|
+| 3.1 | **Zamanlanmış / arka plan taraması** | ⭐⭐⭐ | ⭐⭐⭐ | "Her gece 03:00'te tara, yeni cihaz çıkarsa bildir." Masaüstünde servis, mobilde WorkManager gerekir. Değişiklik tespiti (`ScanDiffService`) altyapısı zaten hazır. |
+| 3.2 | **Varsayılan parola kontrolü** | ⭐⭐⭐ | ⭐⭐ | Kameralarda fabrika parolası denemesi (admin/12345, admin/admin). **Hukuki dikkat:** yetkisiz ağda kimlik doğrulama denemesi suç olabilir. SNMP gibi varsayılan kapalı + onaylı olmalı. |
+| 3.3 | **PDF rapor** | ⭐⭐ | ⭐⭐ | Şu an CSV/JSON/metin var. Müşteri teslimi için PDF daha kurumsal durur. `pdf` paketi gerekir. |
+
+---
+
+## 4. Teknik Borç
+
+Çalışmayı engellemiyor ama ileride sorun çıkarabilecek konular.
+
+| # | Konu | Aciliyet | Not |
+|---|---|---|---|
+| 4.1 | **Play Store imzalama anahtarı** | Yüksek (yayına çıkılacaksa) | Release APK şu an **debug anahtarıyla** imzalı. Test için sorun değil, Play Store'a yüklenemez. Kendi keystore'u + `key.properties` gerekir. |
+| ~~4.2~~ | ~~**MAC vendor DB boyutu**~~ | ✅ **v1.2.0'da yapıldı** — 10 MB JSON → 1.6 MB kompakt (%84). **DÜZELTME:** "APK'nın 55 MB olmasının ana sebebi" tespiti YANLIŞTI — APK asset'leri sıkıştırdığı için JSON zaten ~0.86 MB'a düşüyordu; kompakt ~0.55 MB (APK'da net ~0.31 MB kazanç). Gerçek kazançlar: **açılış parse hızı** (10→1.6 MB), **60 günlük indirme boyutu** ve **MA-M/MA-S doğruluk hatası düzeltmesi** (kayıtların %31'i artık doğru çözülüyor). |
+| 4.7 | **APK boyutunu gerçekten küçültme: split-per-abi / app bundle** | ⭐⭐⭐ değer, ⭐ efor. APK'nın ~%96'sı native kütüphane (`libflutter.so` + `libapp.so`, 3 ABI). `flutter build apk --split-per-abi` → arm64 için **54.8 MB yerine 19.7 MB** (2026-08-20'de yerelde çalıştırıldı ve doğrulandı: arm64 19.7 / v7a 17.4 / x64 21.1 MB). Play Store için `flutter build appbundle` (otomatik ABI ayırma). **Kalan iş:** bu adımı CI/yayın akışına bağlamak — şu an elle çalıştırılıyor. Kod değişikliği yok. |
+| 4.3 | **Parmak izi kataloğu güncellemesi** | Orta | `fingerprints.json` pakete gömülü; yeni üretici eklemek yeni sürüm gerektiriyor. MAC vendor DB'si gibi uzaktan güncellenebilir yapılabilir. |
+| 4.4 | **Riverpod 3.x geçişi** | Düşük | Şu an 2.6.1. 3.x'te `StateProvider` deprecated; proje bunu yoğun kullanıyor. Geçiş tüm provider katmanını etkiler. |
+| 4.5 | **Ağ maskesi tahmini** | Düşük | Dart arayüzün netmask'ini vermiyor, /24 varsayılıyor. /16 veya /25 kullanan ağlarda kullanıcı elle CIDR girmeli. `network_info_plus` ile kısmen çözülebilir. |
+| 4.6 | **Inter fontu** | Düşük | Tema `fontFamily: 'Inter'` tanımlıyordu ama font paketlenmemişti; tanım kaldırıldı. İstenirse font eklenip geri konabilir. |
+
+---
+
+## 5. Kullanım Sırasında Fark Edilebilecek Eksikler
+
+Ürünü kullanırken "bu neden yok" dedirtebilecek küçük şeyler.
+
+| # | İş | Değer | Efor |
+|---|---|---|---|
+| ~~5.1~~ | ~~Kılavuz adımlarına **tamamlandı işareti**~~ | ✅ **v1.2.0'da yapıldı** — kalıcı, ilerleme çubuğu + sıfırla |
+| ~~5.2~~ | ~~Kılavuz içinde **arama**~~ | ✅ **v1.2.0'da yapıldı** — başlık/gövde/ipucu üzerinde canlı filtre |
+| ~~5.3~~ | ~~Cihaz listesinde **sınıfa göre filtre**~~ | ✅ **v1.2.0'da yapıldı** — araç çubuğunda kaydırılabilir sınıf çipleri |
+| ~~5.4~~ | ~~Tarama sonunda **özet**~~ | ✅ **v1.2.0'da yapıldı** — `ScanSummaryCard` |
+| ~~5.5~~ | ~~Geçmiş taramaları **yan yana karşılaştırma** ekranı~~ | ✅ **v1.2.0'da yapıldı** — iki tarama seçici + diff, geçmiş app bar'ından açılır |
+| 5.6 | Cihaz notlarına **fotoğraf ekleme** (kameranın montaj konumu) | ⭐⭐ | ⭐⭐ |
+| ~~5.7~~ | ~~**PoE bütçe hesaplayıcı**~~ | ✅ **v1.2.0'da yapıldı** — kamera kılavuzu PoE adımından açılıyor |
+| 5.8 | Yeni ekranların **koyu tema** gözden geçirmesi (kılavuz/PoE ekranı yalnızca kodda kontrol edildi) | ⭐ | ⭐ |
+
+---
+
+## 6. Önerilen Sıra
+
+Sınırlı zaman varsa şu sırayla ilerlemek en çok değer üretir:
+
+**Önce (doğrulama):**
+1. `2.4` ONVIF'i gerçek kamerayla test et → parmak izi motorunun tüm değeri buna bağlı
+2. `2.3` Android'i sahada dene
+3. `2.5` SNMP'yi gerçek switch'le test et
+
+**Sonra (hızlı kazanç — hepsi ⭐ efor):**
+- ~~`5.4` tarama sonu özeti~~ ✅ yapıldı
+- ~~`5.3` sınıfa göre filtre~~ ✅ yapıldı
+- ~~`5.1` kılavuz adım işaretleme~~ ✅ yapıldı
+- `5.2` kılavuz içi arama · `5.7` PoE hesaplayıcı — kalan ⭐ efor işleri
+
+**Ardından (yayın hazırlığı):**
+1. `4.1` imzalama anahtarı — Play Store planı varsa
+2. ~~`4.2` MAC DB küçültme~~ ✅ yapıldı (ama APK'yı küçültmedi — bkz. düzeltme)
+3. `4.7` split-per-abi / app bundle — APK'yı gerçekten küçülten adım (54.8→19.6 MB)
+
+**Uzun vadeli:**
+3. `1.2` LLDP/CDP → `1.4` topoloji görselleştirme (ikisi bir paket)
+4. `3.1` zamanlanmış tarama
+5. `1.3` i18n
+
+---
+
+## 7. Yapılmayacaklar
+
+Kayıt için: bunlar değerlendirildi ve **kapsam dışı** kabul edildi.
+
+- **Aktif zafiyet taraması / exploit denemesi** — NetTara bir keşif ve
+  envanter aracı; saldırı aracı değil. Açık portları listelemek ve riskli
+  servisleri işaretlemek sınırdır.
+- **Paket yakalama (pcap)** — sürücü seviyesi erişim gerektirir, Flutter'ın
+  doğal kapsamı dışında.
+- **Web sürümü** — tarayıcıda ham TCP/UDP soketi açılamaz; uygulamanın
+  çekirdek işlevi web'de teknik olarak imkânsız. `PlatformCapabilities`
+  içinde web zaten "tarama yapamaz" olarak işaretli.
+
+---
+
+## Not
+
+Ekran görüntüsünde gönderdiğiniz `site:lastikciomer.com.tr` Google araması
+NetTara ile ilgili görünmüyor — farklı bir proje (SEO/indeksleme kontrolü)
+gibi duruyor. Bu backlog'a dahil etmedim. Onunla ilgili bir isteğiniz varsa
+ayrıca söyleyin.

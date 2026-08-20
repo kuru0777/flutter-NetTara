@@ -1,36 +1,26 @@
-import 'package:ip_scanner_app/models/device_model.dart';
+import 'device_model.dart';
 
-/// Represents a single scan session stored in the database.
+/// Veritabanında saklanan tek bir tarama oturumu.
 class ScanHistoryEntry {
   final int id;
   final DateTime scanDate;
   final List<Device> devices;
 
-  ScanHistoryEntry({
+  /// Taramanın hangi modda yapıldığı. Eski kayıtlarda bulunmayabilir.
+  final ScanType? scanType;
+
+  /// Taramanın sürdüğü süre. Eski kayıtlarda bulunmayabilir.
+  final Duration? duration;
+
+  const ScanHistoryEntry({
     required this.id,
     required this.scanDate,
     required this.devices,
+    this.scanType,
+    this.duration,
   });
-}
 
-class SerializableDevice {
-  static Map<String, dynamic> toMap(Device device) {
-    return {
-      'ip': device.ip,
-      'mac': device.mac,
-      'vendor': device.vendor,
-      'type': device.type,
-      'openPorts': device.openPorts,
-    };
-  }
+  int get deviceCount => devices.length;
 
-  static Device fromMap(Map<String, dynamic> map) {
-    return Device(
-      ip: map['ip'] as String,
-      mac: map['mac'] as String,
-      vendor: map['vendor'] as String,
-      type: map['type'] as String,
-      openPorts: (map['openPorts'] as List).cast<int>(),
-    );
-  }
+  int get onlineCount => devices.where((d) => d.isOnline).length;
 }

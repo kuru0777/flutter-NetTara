@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/device_model.dart';
 import '../providers/providers.dart';
+import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/network_observation_screen.dart';
 import 'screens/settings_screen.dart';
 import 'widgets/device_list_view.dart';
+import 'widgets/export_button.dart';
+import 'widgets/network_change_banner.dart';
+import 'widgets/platform_notice_banner.dart';
 import 'widgets/scan_controls.dart';
+import 'widgets/scan_summary_card.dart';
 import 'widgets/network_stats_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -78,7 +83,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             controller: _scrollController,
             slivers: [
               SliverAppBar(
-                expandedHeight: 130,
+                // Daraltılmış yükseklik = toolbar (56) + TabBar bottom (75) =
+                // 131. expandedHeight bundan küçük olursa başlık daraltılınca
+                // TabBar'ın üstüne biner; üstte biraz boşluk için 150.
+                expandedHeight: 150,
                 floating: true,
                 pinned: true,
                 snap: true,
@@ -115,10 +123,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: IconButton(
+                      iconSize: 20,
+                      tooltip: 'Kılavuz',
+                      icon: const Icon(
+                        Icons.menu_book_rounded,
+                        color: Colors.white,
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const GuideScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: IconButton(
+                      iconSize: 20,
+                      tooltip: 'Raporu Dışa Aktar',
+                      icon: const Icon(
+                        Icons.ios_share_rounded,
+                        color: Colors.white,
+                      ),
+                      onPressed: () {
+                        showExportSheet(
+                          context,
+                          ref,
+                          devices: ref.read(scannedDevicesProvider),
+                          scanType: ref.read(scanTypeProvider),
+                          networkLabel: ref.read(activeInterfaceProvider)?.cidr,
+                        );
+                      },
+                    ),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -142,10 +205,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -170,10 +233,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   Container(
                     margin: const EdgeInsets.only(left: 2, right: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -203,10 +266,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
+                      color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         width: 1,
                       ),
                     ),
@@ -218,14 +281,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
+                            color: Colors.black.withValues(alpha: 0.1),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
                         ],
                       ),
                       labelColor: const Color(0xFF1D4ED8),
-                      unselectedLabelColor: Colors.white.withOpacity(0.9),
+                      unselectedLabelColor: Colors.white.withValues(alpha: 0.9),
                       labelStyle: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 12,
@@ -253,8 +316,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                 ),
               ),
-              SliverToBoxAdapter(child: NetworkStatsCard()),
-              SliverToBoxAdapter(child: ScanControls()),
+              const SliverToBoxAdapter(child: NetworkStatsCard()),
+              const SliverToBoxAdapter(child: PlatformNoticeBanner()),
+              const SliverToBoxAdapter(child: ScanSummaryCard()),
+              const SliverToBoxAdapter(child: NetworkChangeBanner()),
+              const SliverToBoxAdapter(child: ScanControls()),
               const DeviceListView(),
             ],
           ),

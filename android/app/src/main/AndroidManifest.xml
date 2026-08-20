@@ -1,6 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Ağ taraması ve MAC üretici listesinin indirilmesi için gerekli. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+
+    <!-- Android 8.0+ sürümlerinde bağlı olunan Wi-Fi ağının bilgisini
+         (SSID, gateway) okuyabilmek için konum izni zorunludur. Reddedilirse
+         uygulama yalnızca otomatik tespit edilen IP aralığını tarar. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+
     <application
-        android:label="ip_scanner_app"
+        android:label="NetTara"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -40,6 +50,25 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+
+        <!-- Android 11 (API 30) ve üzerinde uygulamalar, başka uygulamaların
+             hangi intent'leri karşılayabildiğini varsayılan olarak göremez.
+             Bu girdi olmadan url_launcher web sitesini açamaz ve
+             canLaunchUrl her zaman false döner. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="http"/>
+        </intent>
+
+        <!-- E-posta uygulamasına yönlendirme için. -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="mailto"/>
         </intent>
     </queries>
 </manifest>

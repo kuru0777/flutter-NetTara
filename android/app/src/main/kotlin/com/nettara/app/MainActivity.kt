@@ -1,4 +1,4 @@
-package com.example.ip_scanner_app
+package com.nettara.app
 
 import io.flutter.embedding.android.FlutterActivity
 

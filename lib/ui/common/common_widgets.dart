@@ -19,10 +19,10 @@ class CommonWidgets {
               ? Container(
                 margin: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.3),
+                    color: Colors.white.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -173,13 +173,13 @@ class CommonWidgets {
         gradient: LinearGradient(
           colors: [
             color ?? AppColors.primary,
-            (color ?? AppColors.primary).withOpacity(0.8),
+            (color ?? AppColors.primary).withValues(alpha: 0.8),
           ],
         ),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: (color ?? AppColors.primary).withOpacity(0.3),
+            color: (color ?? AppColors.primary).withValues(alpha: 0.3),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
