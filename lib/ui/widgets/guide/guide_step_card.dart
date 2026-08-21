@@ -351,7 +351,13 @@ class _RichBody extends StatelessWidget {
           ),
           child: Text(
             codeBuffer.join('\n'),
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 12,
+              // Kod bloğu arka planı temaya göre değişiyor; metin de açıkça
+              // temaya bağlanır, ambient varsayılana güvenilmez.
+              color: isDark ? Colors.white : AppColors.slate900,
+            ),
           ),
         ),
       );
@@ -475,7 +481,14 @@ class _DetailRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(text, style: const TextStyle(fontSize: 12, height: 1.4)),
+                Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: isDark ? Colors.white : AppColors.slate900,
+                  ),
+                ),
               ],
             ),
           ),

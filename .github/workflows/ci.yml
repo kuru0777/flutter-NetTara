@@ -46,15 +46,24 @@ jobs:
           - os: windows-latest
             target: windows
             build: flutter build windows --release
+            artifact: build/windows/x64/runner/Release
           - os: ubuntu-latest
             target: linux
             build: flutter build linux --release
+            artifact: build/linux/x64/release/bundle
           - os: macos-latest
             target: macos
             build: flutter build macos --release
+            artifact: build/macos/Build/Products/Release
+          # Android: universal APK yerine ABI'ye bölünmüş APK'lar (arm64 ~20 MB,
+          # 54.8 MB'lık universal yerine) ve Play Store için app bundle. APK'nın
+          # ~%96'sı native kütüphane olduğundan boyutun gerçek kaldıracı budur.
           - os: ubuntu-latest
             target: android
-            build: flutter build apk --release
+            build: flutter build apk --release --split-per-abi && flutter build appbundle --release
+            artifact: |
+              build/app/outputs/flutter-apk/*-release.apk
+              build/app/outputs/bundle/release/*.aab
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -77,4 +86,17 @@ jobs:
           cache: true
 
       - run: flutter pub get
-      - run: ${{ matrix.build }}
+      - name: Derle
+        run: ${{ matrix.build }}
+
+      # Derleme çıktısını indirilebilir yapıt olarak yükle. PR'larda atlanır
+      # (yalnızca derlemenin geçtiğini doğrulamak yeter); main push ve manuel
+      # çalıştırmada indirilebilir sürümler üretilir.
+      - name: Yapıtları yükle
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nettara-${{ matrix.target }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          retention-days: 14

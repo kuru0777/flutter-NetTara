@@ -64,7 +64,13 @@ class DiffChangeTile extends StatelessWidget {
             Icon(iconForChangeKind(change.kind), size: 14, color: color),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(change.summary, style: const TextStyle(fontSize: 12)),
+              child: Text(
+                change.summary,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? Colors.white : AppColors.slate900,
+                ),
+              ),
             ),
           ],
         ),

@@ -90,7 +90,7 @@ README'deki yol haritasında olup henüz yapılmayanlar.
 |---|---|---|---|
 | 4.1 | **Play Store imzalama anahtarı** | Yüksek (yayına çıkılacaksa) | Release APK şu an **debug anahtarıyla** imzalı. Test için sorun değil, Play Store'a yüklenemez. Kendi keystore'u + `key.properties` gerekir. |
 | ~~4.2~~ | ~~**MAC vendor DB boyutu**~~ | ✅ **v1.2.0'da yapıldı** — 10 MB JSON → 1.6 MB kompakt (%84). **DÜZELTME:** "APK'nın 55 MB olmasının ana sebebi" tespiti YANLIŞTI — APK asset'leri sıkıştırdığı için JSON zaten ~0.86 MB'a düşüyordu; kompakt ~0.55 MB (APK'da net ~0.31 MB kazanç). Gerçek kazançlar: **açılış parse hızı** (10→1.6 MB), **60 günlük indirme boyutu** ve **MA-M/MA-S doğruluk hatası düzeltmesi** (kayıtların %31'i artık doğru çözülüyor). |
-| 4.7 | **APK boyutunu gerçekten küçültme: split-per-abi / app bundle** | ⭐⭐⭐ değer, ⭐ efor. APK'nın ~%96'sı native kütüphane (`libflutter.so` + `libapp.so`, 3 ABI). `flutter build apk --split-per-abi` → arm64 için **54.8 MB yerine 19.7 MB** (2026-08-20'de yerelde çalıştırıldı ve doğrulandı: arm64 19.7 / v7a 17.4 / x64 21.1 MB). Play Store için `flutter build appbundle` (otomatik ABI ayırma). **Kalan iş:** bu adımı CI/yayın akışına bağlamak — şu an elle çalıştırılıyor. Kod değişikliği yok. |
+| ~~4.7~~ | ~~**APK boyutunu gerçekten küçültme: split-per-abi / app bundle**~~ | ✅ **Yapıldı** (yayınlanmamış) — ⭐⭐⭐ değer, ⭐ efor. APK'nın ~%96'sı native kütüphane (`libflutter.so` + `libapp.so`, 3 ABI). `flutter build apk --split-per-abi` → arm64 için **54.8 MB yerine 19.7 MB** (2026-08-20'de yerelde doğrulandı: arm64 19.7 / v7a 17.4 / x64 21.1 MB). CI'a bağlandı (`.github/workflows/ci.yml`): Android işi artık ABI'ye bölünmüş APK'ları **ve** Play Store için app bundle üretip yapıt olarak yüklüyor (main push / manuel çalıştırmada). **Doğrulanacak:** ilk gerçek CI çalıştırmasında yapıtların üretildiğini görmek. |
 | ~~4.3~~ | ~~**Parmak izi kataloğu güncellemesi**~~ | Orta | ✅ **Yapıldı** (yayınlanmamış) — `fingerprint_catalog_service.dart`: MAC DB deseniyle depodan uzaktan güncelleme, 14 günlük aralık, **sürüm kapısı** (yalnızca daha yüksek sürüm kabul edilir; `max(cache, bundled)`), atomik yazma, bozuksa pakete gömülüye geri düşme. **Kalan iş:** katalog `version`'ı bump edip depoya push edildiğinde gerçek indirmenin test edilmesi. |
 | 4.4 | **Riverpod 3.x geçişi** | Düşük | Şu an 2.6.1. 3.x'te `StateProvider` deprecated; proje bunu yoğun kullanıyor. Geçiş tüm provider katmanını etkiler. |
 | 4.5 | **Ağ maskesi tahmini** | Düşük | Dart arayüzün netmask'ini vermiyor, /24 varsayılıyor. /16 veya /25 kullanan ağlarda kullanıcı elle CIDR girmeli. `network_info_plus` ile kısmen çözülebilir. |
@@ -111,7 +111,7 @@ README'deki yol haritasında olup henüz yapılmayanlar.
 | ~~5.5~~ | ~~Geçmiş taramaları **yan yana karşılaştırma** ekranı~~ | ✅ **v1.2.0'da yapıldı** — iki tarama seçici + diff, geçmiş app bar'ından açılır |
 | 5.6 | Cihaz notlarına **fotoğraf ekleme** (kameranın montaj konumu) | ⭐⭐ | ⭐⭐ |
 | ~~5.7~~ | ~~**PoE bütçe hesaplayıcı**~~ | ✅ **v1.2.0'da yapıldı** — kamera kılavuzu PoE adımından açılıyor |
-| 5.8 | Yeni ekranların **koyu tema** gözden geçirmesi (kılavuz/PoE ekranı yalnızca kodda kontrol edildi) | ⭐ | ⭐ |
+| ~~5.8~~ | ~~Yeni ekranların **koyu tema** gözden geçirmesi~~ | ✅ **Yapıldı** (yayınlanmamış) — ekranlar zaten `isDark` ile korunuyordu; ambient tema varsayılanına bağlı kalan 4 metin (kılavuz kod bloğu, kılavuz detay/keyFact, diff şerit satırı) açıkça temaya bağlandı. Koyu-tema render regresyon testi eklendi. |
 
 ---
 

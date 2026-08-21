@@ -401,7 +401,17 @@ class _KeyFactCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(fact, style: const TextStyle(fontSize: 13, height: 1.4)),
+                Text(
+                  fact,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color:
+                        Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : AppColors.slate900,
+                  ),
+                ),
               ],
             ),
           ),

@@ -148,4 +148,35 @@ void main() {
     expect(find.text('Port açılan'), findsOneWidget);
     expect(find.textContaining('portu açıldı'), findsOneWidget);
   });
+
+  testWidgets('koyu temada değişiklikler istisnasız render edilir', (
+    tester,
+  ) async {
+    final previous = entry(1, t1, [
+      device('192.168.1.10', 'aa:bb:cc:dd:ee:01', ports: [80]),
+    ]);
+    final current = entry(2, t2, [
+      device('192.168.1.10', 'aa:bb:cc:dd:ee:01', ports: [80, 554]),
+      device('192.168.1.20', 'aa:bb:cc:dd:ee:02'),
+    ]);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          scanHistoryProvider.overrideWith((ref) async => [current, previous]),
+        ],
+        child: MaterialApp(
+          theme: ThemeData(brightness: Brightness.dark),
+          home: const ComparisonScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Koyu temada diff satırları (DiffChangeTile) ve özet kartı, açık renk
+    // metinlerin ambient varsayılana bağlı kalmadan render edilmesiyle
+    // sorunsuz görünmeli.
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DiffChangeTile), findsWidgets);
+  });
 }

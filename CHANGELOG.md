@@ -41,6 +41,13 @@ kurallarına dayanır.
 
 ### Değiştirildi
 
+- **CI Android'i ABI'ye bölerek derliyor.** Sürekli entegrasyon iş akışı
+  (`.github/workflows/ci.yml`) artık tek 54.8 MB'lık universal APK yerine
+  ABI'ye bölünmüş APK'lar (arm64 ~20 MB) **ve** Play Store için app bundle
+  üretip indirilebilir yapıt olarak yüklüyor (main push / manuel çalıştırmada;
+  PR'larda yalnızca derleme doğrulanır). APK boyutunun asıl kaldıracı, native
+  kütüphanelerin 3 ABI için tekrarlanmasını önleyen bu adımdır. (BACKLOG 4.7)
+
 - **MAC üretici veritabanı kompaktlaştırıldı.** Pakete gömülü ~10 MB IEEE
   JSON'u, yalnızca kullanılan iki alanı (`macPrefix`, `vendorName`) taşıyan
   ~1.6 MB satır tabanlı biçime (`assets/mac-vendors.compact`, %84 küçük)
@@ -64,6 +71,9 @@ kurallarına dayanır.
 
 ### Düzeltildi
 
+- **Koyu temada bazı metinler açık renge sabitlendi.** Kılavuz kod blokları,
+  kılavuz detay/uyarı metinleri ve değişiklik şeridi satırları rengi ambient
+  tema varsayılanından alıyordu; artık açıkça temaya bağlı (koyu/açık). (BACKLOG 5.8)
 - **Keşif iptali hızlandırıldı.** ONVIF ve mDNS çok noktaya yayın keşifleri,
   tarama iptal edildiğinde tam zaman aşımı (~4.5 sn) boyunca beklemek yerine
   erken çıkıyor; "iptal ediliyor" durumunda takılma kalktı. (Çok açılı
