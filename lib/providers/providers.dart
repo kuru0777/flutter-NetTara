@@ -252,6 +252,7 @@ final scanConfigProvider = Provider<ScanConfig?>((ref) {
     maxStoredScans: settings.getMaxScans(),
     identifyDevices: settings.getIdentifyDevices(),
     discoverOnvif: settings.getDiscoverOnvif(),
+    discoverMdns: settings.getDiscoverMdns(),
     querySnmp: settings.getQuerySnmp(),
     snmpCommunity: settings.getSnmpCommunity(),
     gatewayIp: iface?.probableGateway,

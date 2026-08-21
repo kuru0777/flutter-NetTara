@@ -3,9 +3,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nettara/models/device_class.dart';
+import 'package:nettara/models/device_model.dart';
 import 'package:nettara/models/guide.dart';
+import 'package:nettara/services/fingerprint/device_classifier.dart';
 import 'package:nettara/services/fingerprint/fingerprint_catalog.dart';
 import 'package:nettara/services/guide_service.dart';
+import 'package:nettara/services/probes/mdns_discovery.dart';
 
 /// Asset dosyalarının gerçek içeriğini doğrular.
 ///
@@ -100,6 +103,47 @@ void main() {
           expect(rule.ports, isNotEmpty);
         }
       }
+    });
+
+    test('mDNS probe protokol etiketleri katalogda tanımlı', () {
+      // Sözleşme testi: mDNS probe'unun ürettiği her protokol etiketi
+      // (`mdns_printer` vb.) kataloğun bir protokol kuralında karşılık
+      // bulmalı. Biri diğerinden kayarsa keşif sessizce sınıflandırma
+      // üretmez — cihaz "Bilinmiyor" kalır.
+      final catalogProtocols =
+          catalog.classes
+              .expand((c) => c.rules)
+              .where((r) => r.type == FingerprintRuleType.protocol)
+              .expand((r) => r.values)
+              .toSet();
+
+      expect(
+        catalogProtocols,
+        containsAll(MdnsDiscovery.serviceProtocols.values.toSet()),
+        reason: 'mDNS protokol etiketi katalogda tanımsız',
+      );
+    });
+
+    test('mDNS sinyalleri gerçek katalogla doğru sınıflandırılır', () {
+      final classifier = DeviceClassifier(catalog);
+      Device device(String ip) => Device(
+        ip: ip,
+        mac: '',
+        vendor: 'Bilinmiyor',
+        arpType: ArpEntryType.dynamic,
+      );
+
+      final printer = classifier.classify(
+        device('192.168.1.50'),
+        signals: const DeviceSignals(confirmedProtocols: {'mdns_printer'}),
+      );
+      expect(printer.deviceClass, DeviceClass.printer);
+
+      final media = classifier.classify(
+        device('192.168.1.60'),
+        signals: const DeviceSignals(confirmedProtocols: {'mdns_googlecast'}),
+      );
+      expect(media.deviceClass, DeviceClass.mediaDevice);
     });
 
     test('regex desenleri derlenebilir', () {

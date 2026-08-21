@@ -20,6 +20,7 @@ class ScanConfig {
     this.maxStoredScans = 200,
     this.identifyDevices = true,
     this.discoverOnvif = true,
+    this.discoverMdns = true,
     this.querySnmp = false,
     this.snmpCommunity = 'public',
     this.gatewayIp,
@@ -59,6 +60,9 @@ class ScanConfig {
 
   /// ONVIF WS-Discovery ile kamera aransın mı.
   final bool discoverOnvif;
+
+  /// mDNS (Bonjour) ile yazıcı/medya cihazı aransın mı. ONVIF gibi pasif.
+  final bool discoverMdns;
 
   /// SNMP sorgusu yapılsın mı.
   ///
@@ -122,6 +126,7 @@ class ScanConfig {
     int? maxStoredScans,
     bool? identifyDevices,
     bool? discoverOnvif,
+    bool? discoverMdns,
     bool? querySnmp,
     String? snmpCommunity,
     String? gatewayIp,
@@ -137,6 +142,7 @@ class ScanConfig {
       maxStoredScans: maxStoredScans ?? this.maxStoredScans,
       identifyDevices: identifyDevices ?? this.identifyDevices,
       discoverOnvif: discoverOnvif ?? this.discoverOnvif,
+      discoverMdns: discoverMdns ?? this.discoverMdns,
       querySnmp: querySnmp ?? this.querySnmp,
       snmpCommunity: snmpCommunity ?? this.snmpCommunity,
       gatewayIp: gatewayIp ?? this.gatewayIp,

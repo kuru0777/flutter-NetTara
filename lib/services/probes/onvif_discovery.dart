@@ -90,7 +90,13 @@ class OnvifDiscovery {
   ///
   /// Multicast engellenmişse veya soket açılamazsa boş liste döner —
   /// keşif tamamlayıcıdır, taramayı çökertmemelidir.
-  Future<List<OnvifDevice>> discover({String? bindAddress}) async {
+  ///
+  /// [isCancelled] verilirse tarama iptal edildiğinde bekleme erken biter;
+  /// aksi halde her çağrı tam [timeout] süresi kadar bloke eder.
+  Future<List<OnvifDevice>> discover({
+    String? bindAddress,
+    bool Function()? isCancelled,
+  }) async {
     RawDatagramSocket? socket;
     final found = <String, OnvifDevice>{};
 
@@ -117,16 +123,26 @@ class OnvifDiscovery {
       });
 
       for (var attempt = 0; attempt < retries; attempt++) {
+        if (isCancelled?.call() ?? false) break;
         final message = _probeMessage('nettara-$attempt-${found.length}');
         socket.send(utf8.encode(message), _multicastAddress, _multicastPort);
         await Future<void>.delayed(const Duration(milliseconds: 250));
       }
 
-      // Yanıtları toplamak için bekle.
-      Timer(timeout, () {
+      // Bekleme süre dolunca ya da tarama iptal edilince biter.
+      final deadline = Timer(timeout, () {
         if (!completer.isCompleted) completer.complete();
       });
+      Timer? cancelPoll;
+      if (isCancelled != null) {
+        cancelPoll = Timer.periodic(const Duration(milliseconds: 200), (_) {
+          if (isCancelled() && !completer.isCompleted) completer.complete();
+        });
+      }
+
       await completer.future;
+      deadline.cancel();
+      cancelPoll?.cancel();
       await subscription.cancel();
     } on SocketException catch (e) {
       // Kurumsal ağlarda multicast sık sık engellenir; Android'de

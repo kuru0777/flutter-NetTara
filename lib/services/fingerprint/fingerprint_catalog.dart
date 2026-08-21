@@ -138,10 +138,20 @@ class FingerprintCatalog {
     }
   }
 
-  /// JSON metnini kataloğa çevirir. Test edilebilirlik için public.
-  @visibleForTesting
+  /// JSON metnini kataloğa çevirir.
+  ///
+  /// Pakete gömülü asset, uzaktan indirilen içerik ve yerel önbellek bu
+  /// yöntemle ayrıştırılır. Bozuk/geçersiz JSON'da (ör. sunucu hata sayfası)
+  /// istisna fırlatmak yerine boş katalog döner; çağıranlar [isEmpty] ile
+  /// kontrol eder.
   static FingerprintCatalog parse(String jsonString) {
-    final decoded = jsonDecode(jsonString);
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(jsonString);
+    } catch (e) {
+      debugPrint('Parmak izi kataloğu ayrıştırılamadı: $e');
+      return empty;
+    }
     if (decoded is! Map<String, dynamic>) return empty;
 
     final classes = <FingerprintClass>[];
@@ -171,8 +181,21 @@ class FingerprintCatalog {
     }
 
     return FingerprintCatalog(
-      version: decoded['version'] as int? ?? 0,
+      version: _readVersion(decoded['version']),
       classes: classes,
     );
+  }
+
+  /// Sürüm alanını türden bağımsız okur.
+  ///
+  /// JSON `version` alanı int (`10`), ondalık (`10.0`, `1e1`) ya da string
+  /// (`"10"`) gelebilir; `as int` cast'i son ikisinde `TypeError` fırlatır ve
+  /// bu, jsonDecode try/catch'inin dışında olduğu için tüm güncellemeyi
+  /// bloklardı. Tanınmayan bir değer 0 kabul edilir.
+  static int _readVersion(Object? raw) {
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    if (raw is String) return int.tryParse(raw.trim()) ?? 0;
+    return 0;
   }
 }

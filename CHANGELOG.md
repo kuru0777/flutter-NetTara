@@ -10,6 +10,23 @@ kurallarına dayanır.
 
 ### Eklendi
 
+- **Parmak izi kataloğu uzaktan güncelleme.** `fingerprints.json` artık MAC
+  üretici veritabanıyla aynı desende depodan uzaktan güncelleniyor: yeni cihaz
+  imzaları (üretici/port/protokol) eklemek için mağaza güncellemesi beklemek
+  gerekmiyor. 14 günde bir kontrol edilir; yalnızca **daha yüksek sürümlü**
+  bir katalog kabul edilir (`max(önbellek, pakete gömülü)` sürümünü geçmeli),
+  atomik yazılır ve bozuk/eski indirme pakete gömülü kataloğun yerine geçemez.
+  (BACKLOG 4.3)
+
+- **mDNS (Bonjour) keşfi.** UDP 5353 çok noktaya yayınla yazıcı, AirPlay ve
+  Chromecast cihazlarını kendi servis ilanlarından bulur. Cihaz "`_ipp._tcp`
+  servisi yayınlıyorum" diye yanıt verir; bu, ONVIF'in kamera tarafında
+  yaptığının aynısını yazıcı/medya tarafında yapar — tahmin yerine kanıt.
+  Katalogdaki hazır `mdns_printer` / `mdns_airplay` / `mdns_googlecast`
+  kuralları hiçbir değişiklik olmadan devreye girer. ONVIF gibi pasif ve
+  güvenlidir; Ayarlar → Cihaz Tanımlama altından açılıp kapatılabilir,
+  varsayılan açık. (BACKLOG 1.1)
+
 - **Tarama karşılaştırma ekranı.** Geçmiş app bar'ındaki "Karşılaştır"
   butonu (en az iki tarama varsa görünür) herhangi iki taramayı yan yana
   koyar: iki açılır seçici, özet sayaçları (yeni / ayrılan / IP-değişen /
@@ -47,6 +64,10 @@ kurallarına dayanır.
 
 ### Düzeltildi
 
+- **Keşif iptali hızlandırıldı.** ONVIF ve mDNS çok noktaya yayın keşifleri,
+  tarama iptal edildiğinde tam zaman aşımı (~4.5 sn) boyunca beklemek yerine
+  erken çıkıyor; "iptal ediliyor" durumunda takılma kalktı. (Çok açılı
+  incelemede yakalandı.)
 - **Masaüstünde cihaz kartlarında taşma.** Çok sütunlu masaüstü yerleşimi
   sabit yükseklikli grid hücreleri (148px) kullanıyordu; MAC satırı,
   "yanıt vermiyor" çipi ve iki satıra taşan portları olan yüksek kartlar

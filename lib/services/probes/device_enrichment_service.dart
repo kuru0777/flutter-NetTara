@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../models/device_model.dart';
 import '../fingerprint/device_classifier.dart';
 import 'banner_probe.dart';
+import 'mdns_discovery.dart';
 import 'onvif_discovery.dart';
 import 'snmp_probe.dart';
 
@@ -14,6 +15,7 @@ class EnrichmentOptions {
   const EnrichmentOptions({
     this.collectBanners = true,
     this.discoverOnvif = true,
+    this.discoverMdns = true,
     this.querySnmp = false,
     this.snmpCommunity = 'public',
     this.gatewayIp,
@@ -25,6 +27,10 @@ class EnrichmentOptions {
   /// ONVIF WS-Discovery ile kamera arama.
   final bool discoverOnvif;
 
+  /// mDNS (Bonjour) ile yazıcı ve medya cihazı arama. ONVIF gibi pasif ve
+  /// güvenlidir; varsayılan açık.
+  final bool discoverMdns;
+
   /// SNMP sorgusu. **Varsayılan kapalı** — kurumsal ağlarda güvenlik
   /// alarmı üretebilir, kullanıcı bilinçli olarak açmalıdır.
   final bool querySnmp;
@@ -34,11 +40,13 @@ class EnrichmentOptions {
   /// Ağ geçidi adresi; router sınıflandırmasında kullanılır.
   final String? gatewayIp;
 
-  bool get isAnyEnabled => collectBanners || discoverOnvif || querySnmp;
+  bool get isAnyEnabled =>
+      collectBanners || discoverOnvif || discoverMdns || querySnmp;
 
   EnrichmentOptions copyWith({
     bool? collectBanners,
     bool? discoverOnvif,
+    bool? discoverMdns,
     bool? querySnmp,
     String? snmpCommunity,
     String? gatewayIp,
@@ -46,6 +54,7 @@ class EnrichmentOptions {
     return EnrichmentOptions(
       collectBanners: collectBanners ?? this.collectBanners,
       discoverOnvif: discoverOnvif ?? this.discoverOnvif,
+      discoverMdns: discoverMdns ?? this.discoverMdns,
       querySnmp: querySnmp ?? this.querySnmp,
       snmpCommunity: snmpCommunity ?? this.snmpCommunity,
       gatewayIp: gatewayIp ?? this.gatewayIp,
@@ -62,13 +71,16 @@ class DeviceEnrichmentService {
   const DeviceEnrichmentService({
     BannerProbe bannerProbe = const BannerProbe(),
     OnvifDiscovery onvifDiscovery = const OnvifDiscovery(),
+    MdnsDiscovery mdnsDiscovery = const MdnsDiscovery(),
     SnmpProbe? snmpProbe,
   }) : _bannerProbe = bannerProbe,
        _onvifDiscovery = onvifDiscovery,
+       _mdnsDiscovery = mdnsDiscovery,
        _snmpProbe = snmpProbe;
 
   final BannerProbe _bannerProbe;
   final OnvifDiscovery _onvifDiscovery;
+  final MdnsDiscovery _mdnsDiscovery;
   final SnmpProbe? _snmpProbe;
 
   /// Aynı anda çalışacak probe sayısı.
@@ -96,7 +108,7 @@ class DeviceEnrichmentService {
 
     // --- ONVIF: tüm ağa tek multicast, cihaz başına maliyet yok ---------
     if (options.discoverOnvif && !(isCancelled?.call() ?? false)) {
-      final cameras = await _onvifDiscovery.discover();
+      final cameras = await _onvifDiscovery.discover(isCancelled: isCancelled);
       for (final camera in cameras) {
         add(
           camera.ip,
@@ -108,6 +120,21 @@ class DeviceEnrichmentService {
         );
       }
       debugPrint('ONVIF keşfi ${cameras.length} kamera buldu.');
+    }
+
+    // --- mDNS: tüm ağa tek multicast, cihaz başına maliyet yok ----------
+    if (options.discoverMdns && !(isCancelled?.call() ?? false)) {
+      final services = await _mdnsDiscovery.discover(isCancelled: isCancelled);
+      for (final service in services) {
+        add(
+          service.ip,
+          DeviceSignals(
+            banners: [service.bannerText],
+            confirmedProtocols: service.protocols,
+          ),
+        );
+      }
+      debugPrint('mDNS keşfi ${services.length} cihaz buldu.');
     }
 
     // --- Ağ geçidi işareti ----------------------------------------------

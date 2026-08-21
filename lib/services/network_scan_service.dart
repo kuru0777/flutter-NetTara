@@ -10,7 +10,7 @@ import '../utils/ip_utils.dart';
 import 'arp/arp_entry.dart';
 import 'arp/arp_table_reader.dart';
 import 'fingerprint/device_classifier.dart';
-import 'fingerprint/fingerprint_catalog.dart';
+import 'fingerprint/fingerprint_catalog_service.dart';
 import 'history_service.dart';
 import 'mac_vendor_service.dart';
 import 'probes/device_enrichment_service.dart';
@@ -30,15 +30,21 @@ class NetworkScanService {
     required HistoryService historyService,
     ArpTableReader? arpTableReader,
     DeviceEnrichmentService? enrichmentService,
+    FingerprintCatalogService? catalogService,
   }) : _macVendorService = macVendorService,
        _historyService = historyService,
        _arpReader = arpTableReader ?? ArpTableReader.forCurrentPlatform(),
-       _enrichmentService = enrichmentService;
+       _enrichmentService = enrichmentService,
+       _catalogService = catalogService;
 
   final MacVendorService _macVendorService;
   final HistoryService _historyService;
   final ArpTableReader _arpReader;
   final DeviceEnrichmentService? _enrichmentService;
+
+  /// Katalog kaynağı. Test için enjekte edilebilir; null ise ilk yüklemede
+  /// yerel bir örnek oluşturulup kullanıldıktan sonra kapatılır.
+  final FingerprintCatalogService? _catalogService;
 
   /// Parmak izi kataloğu ilk taramada yüklenip saklanır.
   DeviceClassifier? _classifier;
@@ -277,6 +283,7 @@ class NetworkScanService {
       devices,
       options: EnrichmentOptions(
         discoverOnvif: config.discoverOnvif,
+        discoverMdns: config.discoverMdns,
         querySnmp: config.querySnmp,
         snmpCommunity: config.snmpCommunity,
         gatewayIp: config.gatewayIp,
@@ -288,16 +295,26 @@ class NetworkScanService {
   }
 
   /// Parmak izi kataloğunu bir kez yükleyip saklar.
+  ///
+  /// Katalog kaynağı uzaktan güncellenebilir; enjekte edilmemişse yerel bir
+  /// örnek oluşturulur ve tek kullanımdan sonra http istemcisi kapatılır.
   Future<DeviceClassifier?> _ensureClassifier() async {
     if (_classifier != null) return _classifier;
 
-    final catalog = await FingerprintCatalog.load();
-    if (catalog.isEmpty) {
-      debugPrint('Parmak izi kataloğu boş; cihaz türü tespiti atlanıyor.');
-      return null;
+    final injected = _catalogService;
+    final service = injected ?? FingerprintCatalogService();
+    try {
+      final catalog = await service.load();
+      if (catalog.isEmpty) {
+        debugPrint('Parmak izi kataloğu boş; cihaz türü tespiti atlanıyor.');
+        return null;
+      }
+      _classifier = DeviceClassifier(catalog);
+      return _classifier;
+    } finally {
+      // Yalnızca kendi oluşturduğumuz örneği kapat; enjekte edileni sahibi yönetir.
+      if (injected == null) service.dispose();
     }
-    _classifier = DeviceClassifier(catalog);
-    return _classifier;
   }
 
   ScanProgress _cancelled(

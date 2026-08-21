@@ -17,7 +17,7 @@ kayıtlı; yeniden ele alınırken sıfırdan tartışmaya gerek yok.
 
 | # | İş | Değer | Efor | Neden ertelendi |
 |---|---|---|---|---|
-| 1.1 | **mDNS keşfi** (UDP 5353) | ⭐⭐ | ⭐⭐ | ONVIF+RTSP+HTTP üçlüsü kamera tarafını zaten kanıta çevirdi. mDNS'in ek getirisi yazıcı, NAS ve Apple cihazlarıyla sınırlı. |
+| ~~1.1~~ | ~~**mDNS keşfi** (UDP 5353)~~ | ⭐⭐ | ⭐⭐ | ✅ **Yapıldı** (yayınlanmamış) — `mdns_discovery.dart`: yazıcı/AirPlay/Chromecast keşfi, katalogla eşleşen protokol etiketleri, ayarlardan aç/kapa. **Doğrulama bekliyor:** gerçek ağda yazıcı/Chromecast ile test edilmedi (bkz. §2). |
 | 1.2 | **LLDP / CDP dinleme** | ⭐⭐⭐ | ⭐⭐⭐ | Switch adı, port numarası ve komşuluk bilgisi verir — topoloji için en değerli veri. Ancak ham soket erişimi ve yükseltilmiş yetki gerektiriyor; Flutter'dan platform kanalı yazmadan yapılamaz. |
 | 1.3 | **İngilizce dil desteği (i18n)** | ⭐⭐ | ⭐⭐ | Kullanıcı kararıyla ertelendi: "önce acilleri yapalım". Arayüz ve kılavuz metinleri şu an Türkçe hardcoded. |
 | 1.4 | **Ağ topolojisi görselleştirmesi** | ⭐⭐⭐ | ⭐⭐⭐ | Orijinal README roadmap'inde vardı. LLDP/CDP (1.2) olmadan çizilen şema tahmine dayanır; önce o yapılmalı. |
@@ -36,9 +36,10 @@ _rtsp._tcp         → Kamera (nadir)
 ```
 
 **Not:** `fingerprints.json` içinde `mdns_printer`, `mdns_airplay` ve
-`mdns_googlecast` protokol kuralları **zaten tanımlı**. mDNS probe'u
-yazıldığında bu kurallar hiçbir katalog değişikliği olmadan devreye girer.
-Yani iş yalnızca probe tarafında.
+`mdns_googlecast` protokol kuralları **zaten tanımlıydı**. mDNS probe'u
+yazıldı (`lib/services/probes/mdns_discovery.dart`) ve bu kurallar hiçbir
+katalog değişikliği olmadan devreye girdi. NAS (`_smb._tcp`) için ayrı bir
+katalog kuralı yok; istenirse eklenebilir.
 
 ### 1.3 Detay — i18n için gereken
 
@@ -77,7 +78,7 @@ README'deki yol haritasında olup henüz yapılmayanlar.
 |---|---|---|---|---|
 | 3.1 | **Zamanlanmış / arka plan taraması** | ⭐⭐⭐ | ⭐⭐⭐ | "Her gece 03:00'te tara, yeni cihaz çıkarsa bildir." Masaüstünde servis, mobilde WorkManager gerekir. Değişiklik tespiti (`ScanDiffService`) altyapısı zaten hazır. |
 | 3.2 | **Varsayılan parola kontrolü** | ⭐⭐⭐ | ⭐⭐ | Kameralarda fabrika parolası denemesi (admin/12345, admin/admin). **Hukuki dikkat:** yetkisiz ağda kimlik doğrulama denemesi suç olabilir. SNMP gibi varsayılan kapalı + onaylı olmalı. |
-| 3.3 | **PDF rapor** | ⭐⭐ | ⭐⭐ | Şu an CSV/JSON/metin var. Müşteri teslimi için PDF daha kurumsal durur. `pdf` paketi gerekir. |
+| 3.3 | **PDF rapor** | ⭐⭐ | ⭐⭐ | Şu an CSV/JSON/metin var. Müşteri teslimi için PDF daha kurumsal durur. `pdf` paketi gerekir. **Engel:** `pdf` paketinin dahili Helvetica'sı (CP1252) Türkçe ş/ğ/ı/İ karakterlerini render edemez; düzgün rapor için **Türkçe glyph'li bir TTF font** paketlenmeli (ör. Roboto/NotoSans, ~150-500 KB asset). Font eklendiğinde iş küçük. |
 
 ---
 
@@ -90,7 +91,7 @@ README'deki yol haritasında olup henüz yapılmayanlar.
 | 4.1 | **Play Store imzalama anahtarı** | Yüksek (yayına çıkılacaksa) | Release APK şu an **debug anahtarıyla** imzalı. Test için sorun değil, Play Store'a yüklenemez. Kendi keystore'u + `key.properties` gerekir. |
 | ~~4.2~~ | ~~**MAC vendor DB boyutu**~~ | ✅ **v1.2.0'da yapıldı** — 10 MB JSON → 1.6 MB kompakt (%84). **DÜZELTME:** "APK'nın 55 MB olmasının ana sebebi" tespiti YANLIŞTI — APK asset'leri sıkıştırdığı için JSON zaten ~0.86 MB'a düşüyordu; kompakt ~0.55 MB (APK'da net ~0.31 MB kazanç). Gerçek kazançlar: **açılış parse hızı** (10→1.6 MB), **60 günlük indirme boyutu** ve **MA-M/MA-S doğruluk hatası düzeltmesi** (kayıtların %31'i artık doğru çözülüyor). |
 | 4.7 | **APK boyutunu gerçekten küçültme: split-per-abi / app bundle** | ⭐⭐⭐ değer, ⭐ efor. APK'nın ~%96'sı native kütüphane (`libflutter.so` + `libapp.so`, 3 ABI). `flutter build apk --split-per-abi` → arm64 için **54.8 MB yerine 19.7 MB** (2026-08-20'de yerelde çalıştırıldı ve doğrulandı: arm64 19.7 / v7a 17.4 / x64 21.1 MB). Play Store için `flutter build appbundle` (otomatik ABI ayırma). **Kalan iş:** bu adımı CI/yayın akışına bağlamak — şu an elle çalıştırılıyor. Kod değişikliği yok. |
-| 4.3 | **Parmak izi kataloğu güncellemesi** | Orta | `fingerprints.json` pakete gömülü; yeni üretici eklemek yeni sürüm gerektiriyor. MAC vendor DB'si gibi uzaktan güncellenebilir yapılabilir. |
+| ~~4.3~~ | ~~**Parmak izi kataloğu güncellemesi**~~ | Orta | ✅ **Yapıldı** (yayınlanmamış) — `fingerprint_catalog_service.dart`: MAC DB deseniyle depodan uzaktan güncelleme, 14 günlük aralık, **sürüm kapısı** (yalnızca daha yüksek sürüm kabul edilir; `max(cache, bundled)`), atomik yazma, bozuksa pakete gömülüye geri düşme. **Kalan iş:** katalog `version`'ı bump edip depoya push edildiğinde gerçek indirmenin test edilmesi. |
 | 4.4 | **Riverpod 3.x geçişi** | Düşük | Şu an 2.6.1. 3.x'te `StateProvider` deprecated; proje bunu yoğun kullanıyor. Geçiş tüm provider katmanını etkiler. |
 | 4.5 | **Ağ maskesi tahmini** | Düşük | Dart arayüzün netmask'ini vermiyor, /24 varsayılıyor. /16 veya /25 kullanan ağlarda kullanıcı elle CIDR girmeli. `network_info_plus` ile kısmen çözülebilir. |
 | 4.6 | **Inter fontu** | Düşük | Tema `fontFamily: 'Inter'` tanımlıyordu ama font paketlenmemişti; tanım kaldırıldı. İstenirse font eklenip geri konabilir. |

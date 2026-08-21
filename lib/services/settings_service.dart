@@ -29,6 +29,7 @@ class SettingsService {
   static const String _scanCommonSubnetsKey = 'scan_common_subnets';
   static const String _identifyDevicesKey = 'identify_devices';
   static const String _discoverOnvifKey = 'discover_onvif';
+  static const String _discoverMdnsKey = 'discover_mdns';
   static const String _querySnmpKey = 'query_snmp';
   static const String _snmpCommunityKey = 'snmp_community';
   static const String _completedStepsKey = 'completed_guide_steps';
@@ -183,6 +184,13 @@ class SettingsService {
 
   Future<void> setDiscoverOnvif(bool value) =>
       _prefs.setBool(_discoverOnvifKey, value);
+
+  /// mDNS (Bonjour) keşfi açık mı. Yazıcı ve medya cihazlarını (AirPlay/
+  /// Chromecast) kendi ilanlarından bulur; ONVIF gibi pasif, varsayılan açık.
+  bool getDiscoverMdns() => _prefs.getBool(_discoverMdnsKey) ?? true;
+
+  Future<void> setDiscoverMdns(bool value) =>
+      _prefs.setBool(_discoverMdnsKey, value);
 
   /// SNMP sorgusu açık mı.
   ///

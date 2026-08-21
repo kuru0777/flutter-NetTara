@@ -29,6 +29,7 @@ class IdentificationCard extends ConsumerStatefulWidget {
 class _IdentificationCardState extends ConsumerState<IdentificationCard> {
   late bool _identify;
   late bool _onvif;
+  late bool _mdns;
   late bool _snmp;
 
   @override
@@ -36,6 +37,7 @@ class _IdentificationCardState extends ConsumerState<IdentificationCard> {
     super.initState();
     _identify = widget.settingsService.getIdentifyDevices();
     _onvif = widget.settingsService.getDiscoverOnvif();
+    _mdns = widget.settingsService.getDiscoverMdns();
     _snmp = widget.settingsService.getQuerySnmp();
   }
 
@@ -97,6 +99,30 @@ class _IdentificationCardState extends ConsumerState<IdentificationCard> {
                         ? (value) {
                           setState(() => _onvif = value);
                           widget.settingsService.setDiscoverOnvif(value);
+                          ref.invalidate(scanConfigProvider);
+                        }
+                        : null,
+              ),
+
+              const Divider(height: 24),
+
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  'mDNS (Bonjour) Keşfi',
+                  style: AppStyles.cardTitle(isDark),
+                ),
+                subtitle: Text(
+                  'Yazıcı, AirPlay ve Chromecast gibi cihazların kendi '
+                  'ilanlarını dinler. ONVIF gibi pasif ve güvenlidir.',
+                  style: AppStyles.cardSubtitle(isDark),
+                ),
+                value: _mdns,
+                onChanged:
+                    _identify
+                        ? (value) {
+                          setState(() => _mdns = value);
+                          widget.settingsService.setDiscoverMdns(value);
                           ref.invalidate(scanConfigProvider);
                         }
                         : null,
