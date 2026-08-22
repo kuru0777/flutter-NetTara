@@ -71,6 +71,13 @@ kurallarına dayanır.
 
 ### Düzeltildi
 
+- **Gerçek ağ maskesi kullanılıyor (yalnızca /24 varsaymak yerine).** Dart
+  arayüz maskesini vermediği için tüm ağlar /24 taranıyordu; /23, /25, /26
+  gibi ağlarda yanlış aralık taranıyordu. Artık gerçek maske işletim
+  sisteminden okunuyor (Linux `ip`, macOS `ifconfig`, Windows `ipconfig`).
+  Yanlış/büyük maske tespitinin kaçak taramaya (/16 = 65k adres) yol açmaması
+  için güvenlik üst sınırı var: /22'den geniş ağlar güvenli /24'e düşer,
+  maske okunamazsa /24 varsayılır. (BACKLOG 4.5)
 - **Koyu temada bazı metinler açık renge sabitlendi.** Kılavuz kod blokları,
   kılavuz detay/uyarı metinleri ve değişiklik şeridi satırları rengi ambient
   tema varsayılanından alıyordu; artık açıkça temaya bağlı (koyu/açık). (BACKLOG 5.8)

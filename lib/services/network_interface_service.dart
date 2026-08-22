@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../utils/ip_utils.dart';
+import 'netmask_reader.dart';
 
 /// Taranabilir bir yerel ağ arayüzü.
 @immutable
@@ -59,6 +60,12 @@ class LocalNetworkInterface {
 /// subnet'in taranmasına yol açıyordu. Burada sanal adaptörler ayıklanır
 /// ve gerçek ağ arayüzü önceliklendirilir.
 class NetworkInterfaceService {
+  NetworkInterfaceService({NetmaskReader? netmaskReader})
+    : _netmaskReader = netmaskReader ?? NetmaskReader.forCurrentPlatform();
+
+  /// Arayüzlerin gerçek ağ maskesini okuyan platform-özel okuyucu.
+  final NetmaskReader _netmaskReader;
+
   /// İsminde bu ifadelerden biri geçen arayüzler sanal kabul edilir.
   static const _virtualNameHints = <String>[
     'vmware',
@@ -107,6 +114,11 @@ class NetworkInterfaceService {
       return const [];
     }
 
+    // Dart arayüz maskesini vermediği için gerçek prefix uzunlukları işletim
+    // sisteminden okunur. Okunamazsa (izin yok, komut yok) harita boştur ve
+    // güvenli /24 varsayımına düşülür.
+    final prefixByIp = await _netmaskReader.read();
+
     final interfaces = <LocalNetworkInterface>[];
     for (final iface in raw) {
       for (final addr in iface.addresses) {
@@ -119,10 +131,7 @@ class NetworkInterfaceService {
           LocalNetworkInterface(
             name: iface.name,
             address: ip,
-            // Dart, arayüzün ağ maskesini vermiyor. Özel ağ sınıfına göre
-            // en olası prefix tahmin edilir; kullanıcı Ayarlar'dan
-            // özel CIDR girerek bunu geçersiz kılabilir.
-            prefixLength: _guessPrefixLength(ip),
+            prefixLength: safePrefixLength(prefixByIp[ip]),
             isVirtual: _looksVirtual(iface.name),
           ),
         );
@@ -163,10 +172,28 @@ class NetworkInterfaceService {
     return _virtualNameHints.any(lower.contains);
   }
 
-  /// Adres sınıfına göre en olası ağ maskesi uzunluğu.
+  /// İşletim sisteminden bir maske okunamadığında kullanılan varsayılan.
   ///
   /// Ev ve küçük işletme ağlarının neredeyse tamamı /24 kullanır.
-  /// 10.x.x.x kurumsal ağlarda da /24 segmentleme yaygındır; /8'in tamamını
-  /// taramak (16M adres) pratik değildir.
-  static int _guessPrefixLength(String ip) => 24;
+  static const int fallbackPrefix = 24;
+
+  /// Otomatik taranacak en geniş ağ: /22 (1024 adres). Daha büyük ağlarda
+  /// (daha küçük prefix) kaçak taramayı (ör. /16 = 65k adres) önlemek için
+  /// varsayılana düşülür; kullanıcı Ayarlar'dan elle daha geniş CIDR girebilir.
+  static const int minAutoPrefix = 22;
+
+  /// Tespit edilen prefix uzunluğunu güvenli sınırlara oturtur.
+  ///
+  /// Tespit yoksa ya da geçersizse [fallbackPrefix] döner. Tespit edilen ağ
+  /// [minAutoPrefix]'ten genişse (daha küçük prefix) otomatik olarak o kadar
+  /// büyük bir aralık taranmaz; [fallbackPrefix]'e düşülür. Test edilebilirlik
+  /// için public.
+  @visibleForTesting
+  static int safePrefixLength(int? detected) {
+    if (detected == null || detected < 1 || detected > 32) {
+      return fallbackPrefix;
+    }
+    if (detected < minAutoPrefix) return fallbackPrefix;
+    return detected;
+  }
 }
