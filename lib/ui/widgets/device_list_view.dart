@@ -239,9 +239,9 @@ class _DeviceListToolbarState extends ConsumerState<DeviceListToolbar> {
                 child: TextField(
                   controller: _controller,
                   onChanged:
-                      (value) =>
-                          ref.read(deviceSearchQueryProvider.notifier).state =
-                              value,
+                      (value) => ref
+                          .read(deviceSearchQueryProvider.notifier)
+                          .set(value),
                   decoration: InputDecoration(
                     isDense: true,
                     hintText: 'IP, MAC, üretici veya port ara',
@@ -255,7 +255,7 @@ class _DeviceListToolbarState extends ConsumerState<DeviceListToolbar> {
                                 _controller.clear();
                                 ref
                                     .read(deviceSearchQueryProvider.notifier)
-                                    .state = '';
+                                    .set('');
                               },
                             ),
                   ),
@@ -268,7 +268,7 @@ class _DeviceListToolbarState extends ConsumerState<DeviceListToolbar> {
                 icon: const Icon(Icons.sort_rounded),
                 onSelected:
                     (mode) =>
-                        ref.read(deviceSortModeProvider.notifier).state = mode,
+                        ref.read(deviceSortModeProvider.notifier).set(mode),
                 itemBuilder:
                     (context) =>
                         DeviceSortMode.values
@@ -299,19 +299,18 @@ class _DeviceListToolbarState extends ConsumerState<DeviceListToolbar> {
                       icon: Icons.lan_rounded,
                       selected: onlyWithPorts,
                       onSelected:
-                          (value) =>
-                              ref
-                                  .read(showOnlyWithPortsProvider.notifier)
-                                  .state = value,
+                          (value) => ref
+                              .read(showOnlyWithPortsProvider.notifier)
+                              .set(value),
                     ),
                     _FilterChip(
                       label: 'Sadece çevrimiçi',
                       icon: Icons.wifi_rounded,
                       selected: onlyOnline,
                       onSelected:
-                          (value) =>
-                              ref.read(showOnlyOnlineProvider.notifier).state =
-                                  value,
+                          (value) => ref
+                              .read(showOnlyOnlineProvider.notifier)
+                              .set(value),
                     ),
                   ],
                 ),
@@ -363,8 +362,9 @@ class _ClassFilterRow extends ConsumerWidget {
                 deviceClass: deviceClass,
                 selected: selected == deviceClass,
                 onSelected: (value) {
-                  ref.read(deviceClassFilterProvider.notifier).state =
-                      value ? deviceClass : null;
+                  ref
+                      .read(deviceClassFilterProvider.notifier)
+                      .set(value ? deviceClass : null);
                 },
               ),
               const SizedBox(width: 8),

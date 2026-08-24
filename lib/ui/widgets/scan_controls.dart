@@ -133,8 +133,9 @@ class _PortScanToggle extends ConsumerWidget {
           Switch(
             value: isExtreme,
             onChanged: (value) {
-              ref.read(scanTypeProvider.notifier).state =
-                  value ? ScanType.extreme : ScanType.advanced;
+              ref
+                  .read(scanTypeProvider.notifier)
+                  .set(value ? ScanType.extreme : ScanType.advanced);
             },
             activeThumbColor: Colors.white,
             activeTrackColor: Colors.white.withValues(alpha: 0.3),

@@ -45,7 +45,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final settingsService = ref.watch(settingsServiceProvider).valueOrNull;
+    final settingsService = ref.watch(settingsServiceProvider).value;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(

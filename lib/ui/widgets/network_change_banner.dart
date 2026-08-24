@@ -15,7 +15,7 @@ class NetworkChangeBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final diff = ref.watch(scanDiffProvider).valueOrNull;
+    final diff = ref.watch(scanDiffProvider).value;
     if (diff == null || diff.isEmpty) return const SizedBox.shrink();
 
     final noteworthy = diff.noteworthy;

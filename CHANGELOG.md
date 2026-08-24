@@ -41,6 +41,14 @@ kurallarına dayanır.
 
 ### Değiştirildi
 
+- **Riverpod 3.x'e ve güncel paketlere geçildi.** `flutter_riverpod` 2.6.1 →
+  3.4.2: `StateNotifier` sınıfları `Notifier`'a, `StateProvider`'lar tek bir
+  generic `ValueController` üzerinden `NotifierProvider`'a taşındı;
+  `AsyncValue.valueOrNull` → `.value`. `csv` 6 → 8 (yeni `Csv` encoder;
+  rapor çıktısı — ';' ayraç + UTF-8 BOM — aynı), `cupertino_icons` 1.0.9 ve
+  27 transitive bağımlılık güncellendi. Kullanıcıya yansıyan davranış
+  değişmedi; 256 test geçiyor. (BACKLOG 4.4)
+
 - **CI Android'i ABI'ye bölerek derliyor.** Sürekli entegrasyon iş akışı
   (`.github/workflows/ci.yml`) artık tek 54.8 MB'lık universal APK yerine
   ABI'ye bölünmüş APK'lar (arm64 ~20 MB) **ve** Play Store için app bundle

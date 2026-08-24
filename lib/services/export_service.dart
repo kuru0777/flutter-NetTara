@@ -197,10 +197,9 @@ class ExportService {
       ]);
     }
 
-    // Excel'in Türkçe yerel ayarında CSV'yi doğru açması için noktalı virgül.
-    const converter = ListToCsvConverter(fieldDelimiter: ';');
-    // UTF-8 BOM: Excel'in Türkçe karakterleri doğru göstermesi için gerekli.
-    return '﻿${converter.convert(rows)}';
+    // Excel'in Türkçe yerel ayarında CSV'yi doğru açması için ';' ayraç;
+    // Türkçe karakterlerin bozulmaması için UTF-8 BOM (addBom).
+    return Csv(fieldDelimiter: ';', addBom: true).encode(rows);
   }
 
   String _toJson(

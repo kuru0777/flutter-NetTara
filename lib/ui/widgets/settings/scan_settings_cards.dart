@@ -331,8 +331,7 @@ class _ScanTargetCardState extends ConsumerState<ScanTargetCard> {
                             )
                             .toList(),
                     onChanged: (iface) {
-                      ref.read(selectedInterfaceProvider.notifier).state =
-                          iface;
+                      ref.read(selectedInterfaceProvider.notifier).set(iface);
                       widget.settingsService.setSelectedInterface(iface?.name);
                     },
                   );

@@ -95,7 +95,7 @@ void main() {
           scannedDevicesProvider.overrideWithValue(devices),
           scanHistoryProvider.overrideWith((ref) async => []),
           scanDiffProvider.overrideWith((ref) async => const ScanDiff.empty()),
-          deviceClassFilterProvider.overrideWith((ref) => filter),
+          deviceClassFilterProvider.overrideWith(() => ValueController(filter)),
         ],
       );
       addTearDown(container.dispose);

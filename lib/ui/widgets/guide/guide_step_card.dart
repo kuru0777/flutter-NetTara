@@ -220,14 +220,14 @@ class _GuideStepCardState extends ConsumerState<GuideStepCard> {
     final notifier = ref.read(scanTypeProvider.notifier);
     switch (value) {
       case 'extreme':
-        notifier.state = ScanType.extreme;
-        ref.read(isAdvancedTabProvider.notifier).state = true;
+        notifier.set(ScanType.extreme);
+        ref.read(isAdvancedTabProvider.notifier).set(true);
       case 'advanced':
-        notifier.state = ScanType.advanced;
-        ref.read(isAdvancedTabProvider.notifier).state = true;
+        notifier.set(ScanType.advanced);
+        ref.read(isAdvancedTabProvider.notifier).set(true);
       default:
-        notifier.state = ScanType.simple;
-        ref.read(isAdvancedTabProvider.notifier).state = false;
+        notifier.set(ScanType.simple);
+        ref.read(isAdvancedTabProvider.notifier).set(false);
     }
   }
 
@@ -238,7 +238,7 @@ class _GuideStepCardState extends ConsumerState<GuideStepCard> {
   ) async {
     if (value == null || value.isEmpty) return;
 
-    final settings = ref.read(settingsServiceProvider).valueOrNull;
+    final settings = ref.read(settingsServiceProvider).value;
     if (settings == null) return;
 
     final existing = settings.getCustomRanges();

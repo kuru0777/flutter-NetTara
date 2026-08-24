@@ -17,7 +17,7 @@ class HistoryScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Karşılaştırma için en az iki tarama gerekir; yoksa buton gizlenir.
-    final canCompare = (history.valueOrNull?.length ?? 0) >= 2;
+    final canCompare = (history.value?.length ?? 0) >= 2;
 
     return Scaffold(
       extendBodyBehindAppBar: true,

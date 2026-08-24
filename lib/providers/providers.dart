@@ -70,20 +70,16 @@ final guidesProvider = FutureProvider<List<Guide>>(
 ///
 /// Ayarlar servisi üzerinden kalıcı saklanır; bir kurulum birden çok
 /// ziyarete yayılabilir.
-class CompletedStepsController extends StateNotifier<Set<String>> {
-  CompletedStepsController(this._ref) : super(const {}) {
-    _load();
-  }
-
-  final Ref _ref;
-
-  void _load() {
-    final settings = _ref.read(settingsServiceProvider).valueOrNull;
-    if (settings != null) state = settings.getCompletedSteps();
+class CompletedStepsController extends Notifier<Set<String>> {
+  @override
+  Set<String> build() {
+    // İlk durum: ayarlar hazırsa kalıcı adımları yükle, değilse boş küme.
+    final settings = ref.read(settingsServiceProvider).value;
+    return settings?.getCompletedSteps() ?? const {};
   }
 
   Future<void> toggle(String stepId) async {
-    final settings = await _ref.read(settingsServiceProvider.future);
+    final settings = await ref.read(settingsServiceProvider.future);
     final completed = !state.contains(stepId);
     await settings.setStepCompleted(stepId, completed);
 
@@ -100,15 +96,15 @@ class CompletedStepsController extends StateNotifier<Set<String>> {
 
   /// Bir kılavuzun adımlarını topluca sıfırlar.
   Future<void> reset(Iterable<String> stepIds) async {
-    final settings = await _ref.read(settingsServiceProvider.future);
+    final settings = await ref.read(settingsServiceProvider.future);
     await settings.clearCompletedSteps(stepIds);
     state = state.where((id) => !stepIds.contains(id)).toSet();
   }
 }
 
 final completedStepsProvider =
-    StateNotifierProvider<CompletedStepsController, Set<String>>(
-      (ref) => CompletedStepsController(ref),
+    NotifierProvider<CompletedStepsController, Set<String>>(
+      CompletedStepsController.new,
     );
 
 final exportServiceProvider = Provider(
@@ -161,27 +157,45 @@ final networkInterfacesProvider = FutureProvider<List<LocalNetworkInterface>>((
   return ref.watch(networkInterfaceServiceProvider).listInterfaces();
 });
 
+/// Basit değer tutan, UI'dan doğrudan set edilebilen denetleyici.
+///
+/// Riverpod 3.x'te `StateProvider` legacy'e taşındığı için, ona ihtiyaç
+/// duyan basit sağlayıcılar bu generic [Notifier] ile `NotifierProvider`
+/// olarak tanımlanır. UI, değeri `ref.read(provider)` ile okur ve
+/// `ref.read(provider.notifier).set(...)` ile günceller.
+class ValueController<T> extends Notifier<T> {
+  ValueController(this._initial);
+
+  final T _initial;
+
+  @override
+  T build() => _initial;
+
+  void set(T value) => state = value;
+}
+
 /// Kullanıcının bu oturumda elle seçtiği arayüz.
 ///
 /// Null ise [activeInterfaceProvider] kayıtlı tercihe, o da yoksa
 /// otomatik tespite düşer.
-final selectedInterfaceProvider = StateProvider<LocalNetworkInterface?>(
-  (ref) => null,
-);
+final selectedInterfaceProvider = NotifierProvider<
+  ValueController<LocalNetworkInterface?>,
+  LocalNetworkInterface?
+>(() => ValueController(null));
 
 /// Taramada fiilen kullanılacak arayüz.
 final activeInterfaceProvider = Provider<LocalNetworkInterface?>((ref) {
   final selected = ref.watch(selectedInterfaceProvider);
   if (selected != null) return selected;
 
-  final interfaces = ref.watch(networkInterfacesProvider).valueOrNull;
+  final interfaces = ref.watch(networkInterfacesProvider).value;
   if (interfaces == null || interfaces.isEmpty) return null;
 
   // Kullanıcı daha önce bir arayüz sabitlediyse onu geri yükle. Arayüz
   // artık mevcut değilse (kablo çıkarılmış, Wi-Fi kapatılmış) otomatik
   // seçime düşülür.
   final savedName =
-      ref.watch(settingsServiceProvider).valueOrNull?.getSelectedInterface();
+      ref.watch(settingsServiceProvider).value?.getSelectedInterface();
   if (savedName != null) {
     for (final iface in interfaces) {
       if (iface.name == savedName) return iface;
@@ -193,13 +207,17 @@ final activeInterfaceProvider = Provider<LocalNetworkInterface?>((ref) {
 
 // --- Tarama yapılandırması -------------------------------------------------
 
-final scanTypeProvider = StateProvider<ScanType>((ref) => ScanType.simple);
+final scanTypeProvider = NotifierProvider<ValueController<ScanType>, ScanType>(
+  () => ValueController(ScanType.simple),
+);
 
-final isAdvancedTabProvider = StateProvider<bool>((ref) => false);
+final isAdvancedTabProvider = NotifierProvider<ValueController<bool>, bool>(
+  () => ValueController(false),
+);
 
 /// Ayarlardan ve seçili arayüzden tarama yapılandırmasını üretir.
 final scanConfigProvider = Provider<ScanConfig?>((ref) {
-  final settings = ref.watch(settingsServiceProvider).valueOrNull;
+  final settings = ref.watch(settingsServiceProvider).value;
   if (settings == null) return null;
 
   final scanType = ref.watch(scanTypeProvider);
@@ -265,26 +283,34 @@ final scanConfigProvider = Provider<ScanConfig?>((ref) {
 ///
 /// Eski sürümde tarama bir `FutureProvider` idi: iptal edilemiyor ve
 /// ilerleme gösterilemiyordu.
-class ScanController extends StateNotifier<ScanProgress> {
-  ScanController(this._ref, this._scanService)
-    : super(const ScanProgress.idle());
-
-  final Ref _ref;
-
-  /// Tarama servisi kurulumda çözülüp saklanır.
+class ScanController extends Notifier<ScanProgress> {
+  /// Tarama servisi build sırasında çözülüp saklanır.
   ///
-  /// [dispose] içinde `ref.read` çağrılamaz: kapanış sırasında
-  /// ProviderContainer çoktan yok edilmiş olur ve okuma hata fırlatır.
-  final NetworkScanService _scanService;
+  /// Kapanışta (`onDispose`) `ref.read` güvenli değildir: ProviderContainer
+  /// çoktan yok edilmiş olabilir. Bu yüzden servis referansı build'de
+  /// alanda tutulur. `final` değil: build birden çok kez çalışırsa (ör.
+  /// ileride bir bağımlılık invalidate edilirse) yeniden atanabilsin,
+  /// `late final`'ın ikinci atamada fırlatması yerine.
+  late NetworkScanService _scanService;
 
   StreamSubscription<ScanProgress>? _subscription;
+
+  @override
+  ScanProgress build() {
+    _scanService = ref.read(networkScanServiceProvider);
+    ref.onDispose(() {
+      _subscription?.cancel();
+      _scanService.cancel();
+    });
+    return const ScanProgress.idle();
+  }
 
   bool get isScanning => state.phase.isRunning;
 
   Future<void> start() async {
     if (isScanning) return;
 
-    final config = _ref.read(scanConfigProvider);
+    final config = ref.read(scanConfigProvider);
     if (config == null) {
       state = const ScanProgress(
         phase: ScanPhase.failed,
@@ -305,8 +331,8 @@ class ScanController extends StateNotifier<ScanProgress> {
             state = progress;
             if (progress.phase == ScanPhase.completed) {
               // Tarama bittiğinde geçmişe dayalı sağlayıcıları tazele.
-              _ref.invalidate(scanHistoryProvider);
-              _ref.invalidate(ipHistoryProvider);
+              ref.invalidate(scanHistoryProvider);
+              ref.invalidate(ipHistoryProvider);
             }
           },
           onError: (Object error) {
@@ -326,19 +352,11 @@ class ScanController extends StateNotifier<ScanProgress> {
     _subscription = null;
     state = const ScanProgress.idle();
   }
-
-  @override
-  void dispose() {
-    _subscription?.cancel();
-    _scanService.cancel();
-    super.dispose();
-  }
 }
 
-final scanControllerProvider =
-    StateNotifierProvider<ScanController, ScanProgress>(
-      (ref) => ScanController(ref, ref.watch(networkScanServiceProvider)),
-    );
+final scanControllerProvider = NotifierProvider<ScanController, ScanProgress>(
+  ScanController.new,
+);
 
 /// O anki tarama sonucundaki cihazlar.
 final scannedDevicesProvider = Provider<List<Device>>((ref) {
@@ -369,20 +387,31 @@ extension DeviceSortModeLabel on DeviceSortMode {
   }
 }
 
-final deviceSearchQueryProvider = StateProvider<String>((ref) => '');
+final deviceSearchQueryProvider =
+    NotifierProvider<ValueController<String>, String>(
+      () => ValueController(''),
+    );
 
-final deviceSortModeProvider = StateProvider<DeviceSortMode>(
-  (ref) => DeviceSortMode.ipAscending,
-);
+final deviceSortModeProvider =
+    NotifierProvider<ValueController<DeviceSortMode>, DeviceSortMode>(
+      () => ValueController(DeviceSortMode.ipAscending),
+    );
 
 /// Yalnızca açık portu olan cihazları göster.
-final showOnlyWithPortsProvider = StateProvider<bool>((ref) => false);
+final showOnlyWithPortsProvider = NotifierProvider<ValueController<bool>, bool>(
+  () => ValueController(false),
+);
 
 /// Yalnızca çevrimiçi cihazları göster.
-final showOnlyOnlineProvider = StateProvider<bool>((ref) => false);
+final showOnlyOnlineProvider = NotifierProvider<ValueController<bool>, bool>(
+  () => ValueController(false),
+);
 
 /// Yalnızca bu cihaz sınıfını göster. Null ise sınıf filtresi uygulanmaz.
-final deviceClassFilterProvider = StateProvider<DeviceClass?>((ref) => null);
+final deviceClassFilterProvider =
+    NotifierProvider<ValueController<DeviceClass?>, DeviceClass?>(
+      () => ValueController(null),
+    );
 
 /// O anki tarama sonucunda bulunan cihaz sınıfları (adet sıralı).
 ///
@@ -518,8 +547,8 @@ class NetworkStats {
 
 final networkStatsProvider = Provider<NetworkStats>((ref) {
   final devices = ref.watch(scannedDevicesProvider);
-  final history = ref.watch(scanHistoryProvider).valueOrNull;
-  final diff = ref.watch(scanDiffProvider).valueOrNull;
+  final history = ref.watch(scanHistoryProvider).value;
+  final diff = ref.watch(scanDiffProvider).value;
 
   final classCounts = <DeviceClass, int>{};
   for (final device in devices) {

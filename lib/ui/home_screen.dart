@@ -36,15 +36,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
       final scanTypeNotifier = ref.read(scanTypeProvider.notifier);
       final isAdvancedTabNotifier = ref.read(isAdvancedTabProvider.notifier);
-      final currentScanType = scanTypeNotifier.state;
+      final currentScanType = ref.read(scanTypeProvider);
 
       if (_tabController.index == 0) {
-        scanTypeNotifier.state = ScanType.simple;
-        isAdvancedTabNotifier.state = false;
+        scanTypeNotifier.set(ScanType.simple);
+        isAdvancedTabNotifier.set(false);
       } else {
-        isAdvancedTabNotifier.state = true;
+        isAdvancedTabNotifier.set(true);
         if (currentScanType == ScanType.simple) {
-          scanTypeNotifier.state = ScanType.advanced;
+          scanTypeNotifier.set(ScanType.advanced);
         }
       }
     });
