@@ -10,6 +10,7 @@ import '../models/scan_history_model.dart';
 import '../models/scan_progress.dart';
 import '../models/device_class.dart';
 import '../models/guide.dart';
+import '../services/device_photo_service.dart';
 import '../services/export_service.dart';
 import '../services/guide_service.dart';
 import '../services/history_service.dart';
@@ -52,6 +53,11 @@ final historyServiceProvider = Provider<HistoryService>((ref) {
   ref.onDispose(service.close);
   return service;
 });
+
+/// Cihazlara iliştirilen montaj fotoğraflarını yerel dosyada saklar.
+final devicePhotoServiceProvider = Provider<DevicePhotoService>(
+  (ref) => DevicePhotoService(),
+);
 
 final networkInterfaceServiceProvider = Provider(
   (ref) => NetworkInterfaceService(),
@@ -412,6 +418,25 @@ final deviceClassFilterProvider =
     NotifierProvider<ValueController<DeviceClass?>, DeviceClass?>(
       () => ValueController(null),
     );
+
+/// Masaüstü master-detail düzeninde seçili cihazın IP'si. Null ise sağ panel
+/// boş durum gösterir. (Telefonda kullanılmaz; orada detay alttan açılır.)
+final selectedDeviceIpProvider =
+    NotifierProvider<ValueController<String?>, String?>(
+      () => ValueController(null),
+    );
+
+/// Seçili cihaz — güncel filtrelenmiş listeden IP ile çözülür. Liste
+/// yenilendiğinde (yeni tarama, filtre) otomatik tazelenir; seçili cihaz
+/// artık listede yoksa null döner.
+final selectedDeviceProvider = Provider<Device?>((ref) {
+  final ip = ref.watch(selectedDeviceIpProvider);
+  if (ip == null) return null;
+  for (final device in ref.watch(filteredDevicesProvider)) {
+    if (device.ip == ip) return device;
+  }
+  return null;
+});
 
 /// O anki tarama sonucunda bulunan cihaz sınıfları (adet sıralı).
 ///

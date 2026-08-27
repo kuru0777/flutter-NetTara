@@ -8,7 +8,11 @@ import '../../providers/providers.dart';
 import '../common/app_colors.dart';
 import '../common/common_widgets.dart';
 import 'device_card.dart';
+import 'device_detail_sheet.dart';
 import 'device_icon_resolver.dart';
+
+/// Geniş masaüstü penceresinde master-detail düzenine geçilen genişlik.
+const double _masterDetailBreakpoint = 1000;
 
 /// Tarama sonucundaki cihazları listeler.
 class DeviceListView extends ConsumerWidget {
@@ -91,7 +95,22 @@ class DeviceListView extends ConsumerWidget {
             // Genişliğe göre sütun sayısı ayarlanır.
             sliver: SliverLayoutBuilder(
               builder: (context, constraints) {
-                final columns = _columnsFor(constraints.crossAxisExtent);
+                final width = constraints.crossAxisExtent;
+
+                // Geniş masaüstü: master-detail (sol liste | sağ detay).
+                // Alttan açılan detay sayfası yerine kalıcı panel; kalan
+                // dikey alanı doldurur, liste ve panel bağımsız kaydırılır.
+                if (width >= _masterDetailBreakpoint) {
+                  return SliverFillRemaining(
+                    hasScrollBody: true,
+                    child: _DesktopMasterDetail(
+                      devices: devices,
+                      isDark: isDark,
+                    ),
+                  );
+                }
+
+                final columns = _columnsFor(width);
 
                 if (columns == 1) {
                   return SliverList.builder(
@@ -135,21 +154,124 @@ class DeviceListView extends ConsumerWidget {
       key: ValueKey('${device.mac}|${device.ip}'),
       device: device,
       isDark: isDark,
-      onLabelChanged: (label, note) => _saveLabel(ref, device.mac, label, note),
+      onLabelChanged:
+          (label, note) => _saveDeviceLabel(ref, device.mac, label, note),
     );
   }
+}
 
-  Future<void> _saveLabel(
-    WidgetRef ref,
-    String mac,
-    String? label,
-    String? note,
-  ) async {
-    if (mac.isEmpty) return;
-    await ref
-        .read(historyServiceProvider)
-        .setDeviceLabel(mac, label: label, note: note);
-    ref.invalidate(ipHistoryProvider);
+/// Cihaza kullanıcı etiketi/notu kaydeder (liste ve detay paneli ortak).
+Future<void> _saveDeviceLabel(
+  WidgetRef ref,
+  String mac,
+  String? label,
+  String? note,
+) async {
+  if (mac.isEmpty) return;
+  await ref
+      .read(historyServiceProvider)
+      .setDeviceLabel(mac, label: label, note: note);
+  ref.invalidate(ipHistoryProvider);
+}
+
+/// Geniş masaüstünde cihaz listesi + kalıcı detay panelini yan yana gösterir.
+///
+/// Sol panel kendi içinde kayan cihaz listesi; bir karta tıklamak sağ panelde
+/// o cihazın detayını açar (telefondaki alttan açılan sayfa yerine). Seçili
+/// kart vurgulanır.
+class _DesktopMasterDetail extends ConsumerWidget {
+  const _DesktopMasterDetail({required this.devices, required this.isDark});
+
+  final List<Device> devices;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(selectedDeviceProvider);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          flex: 6,
+          child: ListView.builder(
+            padding: const EdgeInsets.only(top: 4, bottom: 12),
+            itemCount: devices.length,
+            itemBuilder: (context, index) {
+              final device = devices[index];
+              return DeviceCard(
+                key: ValueKey('${device.mac}|${device.ip}'),
+                device: device,
+                isDark: isDark,
+                selected: selected?.ip == device.ip,
+                onTap:
+                    () => ref
+                        .read(selectedDeviceIpProvider.notifier)
+                        .set(device.ip),
+                onLabelChanged:
+                    (label, note) =>
+                        _saveDeviceLabel(ref, device.mac, label, note),
+              );
+            },
+          ),
+        ),
+        VerticalDivider(
+          width: 1,
+          color:
+              isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : AppColors.slate400.withValues(alpha: 0.25),
+        ),
+        Expanded(
+          flex: 4,
+          child:
+              selected == null
+                  ? _EmptyDetail(isDark: isDark)
+                  : DeviceDetailView(
+                    // Farklı cihaz seçilince taze durum: foto ve etiket yeniden
+                    // yüklensin diye kimliğe bağlı anahtar.
+                    key: ValueKey(
+                      selected.mac.isNotEmpty ? selected.mac : selected.ip,
+                    ),
+                    device: selected,
+                    onLabelChanged:
+                        (label, note) =>
+                            _saveDeviceLabel(ref, selected.mac, label, note),
+                  ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Sağ panelde henüz cihaz seçilmediğinde gösterilen boş durum.
+class _EmptyDetail extends StatelessWidget {
+  const _EmptyDetail({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.ads_click_rounded,
+            size: 46,
+            color: isDark ? Colors.white24 : AppColors.slate400,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Detayları görmek için bir cihaz seçin',
+            style: TextStyle(
+              fontSize: 14,
+              color: isDark ? AppColors.slate400 : AppColors.slate600,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

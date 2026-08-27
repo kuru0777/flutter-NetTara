@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nettara/models/device_model.dart';
 import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/scan_diff_service.dart';
+import 'package:nettara/ui/widgets/device_card.dart';
+import 'package:nettara/ui/widgets/device_detail_sheet.dart';
 import 'package:nettara/ui/widgets/device_list_view.dart';
 
 void main() {
@@ -55,29 +57,70 @@ void main() {
     );
   }
 
-  testWidgets(
-    'geniş masaüstü düzeninde yüksek kartlar taşmadan render edilir',
-    (tester) async {
-      // 1600 mantıksal genişlik → üç sütun (bkz. _columnsFor).
-      tester.view.physicalSize = const Size(1600, 1400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+  testWidgets('orta genişlikte (masonry) kartlar taşmadan render edilir', (
+    tester,
+  ) async {
+    // 950 mantıksal genişlik → 2 sütun masonry (master-detail eşiğinin altı).
+    tester.view.physicalSize = const Size(950, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
 
-      final devices = [for (var i = 1; i <= 6; i++) tallDevice(i)];
-      await tester.pumpWidget(wrap(devices));
-      await tester.pumpAndSettle();
+    final devices = [for (var i = 1; i <= 6; i++) tallDevice(i)];
+    await tester.pumpWidget(wrap(devices));
+    await tester.pumpAndSettle();
 
-      // Sabit yükseklikli hücre olsaydı RenderFlex overflow exception fırlardı.
-      expect(tester.takeException(), isNull);
+    // Sabit yükseklikli hücre olsaydı RenderFlex overflow exception fırlardı.
+    expect(tester.takeException(), isNull);
+    // Masonry tümünü kurar; her kartın üretici satırı render edilir.
+    expect(
+      find.text('Zyxel Communications Corporation'),
+      findsNWidgets(devices.length),
+    );
+  });
 
-      // Çok sütunlu düzende bile her kartın tüm içeriği (üretici satırı)
-      // render edilmeli — kart kırpılmıyor.
-      expect(
-        find.text('Zyxel Communications Corporation'),
-        findsNWidgets(devices.length),
-      );
-    },
-  );
+  testWidgets('geniş masaüstünde master-detail: liste + boş detay, taşma yok', (
+    tester,
+  ) async {
+    // 1600 ≥ master-detail eşiği → iki panel.
+    tester.view.physicalSize = const Size(1600, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(wrap([for (var i = 1; i <= 6; i++) tallDevice(i)]));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    // Sol panelde kartlar var; sağ panelde henüz seçim yok → boş durum.
+    expect(find.byType(DeviceCard), findsWidgets);
+    expect(find.textContaining('bir cihaz seçin'), findsOneWidget);
+  });
+
+  testWidgets('masaüstünde bir cihaza tıklayınca detay panelinde açılır', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    // MAC boş: detay panelindeki foto yükleme (path_provider) yolu atlanır.
+    final device = Device(
+      ip: '192.168.1.5',
+      mac: '',
+      vendor: 'Test Vendor',
+      arpType: ArpEntryType.dynamic,
+      openPorts: const [80, 443],
+    );
+    await tester.pumpWidget(wrap([device]));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DeviceCard).first);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    // Sağ panelde detay görünümü ve bölüm başlığı.
+    expect(find.byType(DeviceDetailView), findsOneWidget);
+    expect(find.text('Cihaz Bilgileri'), findsOneWidget);
+  });
 
   testWidgets('dar (telefon) düzende tek sütun liste taşmadan render edilir', (
     tester,

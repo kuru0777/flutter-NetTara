@@ -10,6 +10,14 @@ kurallarına dayanır.
 
 ### Eklendi
 
+- **Cihaz montaj fotoğrafı.** Cihaz detayına "Montaj Fotoğrafı" bölümü
+  eklendi: bir cihaza (kameranın fiziksel montaj konumu gibi) fotoğraf
+  iliştirilebilir, değiştirilebilir, kaldırılabilir ve tam ekran
+  görüntülenebilir. Fotoğraf MAC adresine bağlı yerel bir dosyada saklanır
+  (atomik yazma). Yeni bağımlılık gerektirmez; mevcut dosya seçici kullanılır
+  (masaüstünde dosya diyaloğu, mobilde dosya/galeri seçici). Müşteri teslimi
+  ve bakım kayıtları için. (BACKLOG 5.6)
+
 - **Parmak izi kataloğu uzaktan güncelleme.** `fingerprints.json` artık MAC
   üretici veritabanıyla aynı desende depodan uzaktan güncelleniyor: yeni cihaz
   imzaları (üretici/port/protokol) eklemek için mağaza güncellemesi beklemek

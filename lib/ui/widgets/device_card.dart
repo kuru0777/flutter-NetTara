@@ -15,6 +15,8 @@ class DeviceCard extends StatelessWidget {
     required this.device,
     required this.isDark,
     this.onLabelChanged,
+    this.onTap,
+    this.selected = false,
   });
 
   final Device device;
@@ -23,6 +25,13 @@ class DeviceCard extends StatelessWidget {
   /// Kullanıcı cihaza etiket/not girdiğinde çağrılır.
   final void Function(String? label, String? note)? onLabelChanged;
 
+  /// Verilirse karta dokunma bunu çağırır (masaüstünde: sağ panelde seç).
+  /// Null ise varsayılan davranış: detayı alttan açılan sayfada gösterir.
+  final VoidCallback? onTap;
+
+  /// Master-detail panelinde seçili kart vurgulanır.
+  final bool selected;
+
   @override
   Widget build(BuildContext context) {
     final deviceColor = DeviceColorUtils.colorForVendor(device.vendor);
@@ -30,13 +39,18 @@ class DeviceCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12, left: 16, right: 16),
-      decoration: AppStyles.modernCard(isDark),
+      decoration:
+          selected
+              ? AppStyles.modernCard(
+                isDark,
+              ).copyWith(border: Border.all(color: AppColors.primary, width: 2))
+              : AppStyles.modernCard(isDark),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => _openDetails(context),
+          onTap: onTap ?? () => _openDetails(context),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
