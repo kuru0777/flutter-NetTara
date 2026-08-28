@@ -9,6 +9,7 @@ import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/network_observation_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/topology_screen.dart';
 import 'widgets/device_list_view.dart';
 import 'widgets/export_button.dart';
 import 'widgets/network_change_banner.dart';
@@ -395,6 +396,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               MaterialPageRoute(
                 builder: (context) => const NetworkObservationScreen(),
               ),
+            ),
+      ),
+      btn(
+        icon: Icons.account_tree_rounded,
+        tooltip: 'Ağ Haritası',
+        onPressed:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const TopologyScreen()),
             ),
       ),
       btn(
