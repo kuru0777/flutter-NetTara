@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'device_model.dart';
+import 'l2_neighbor.dart';
 
 /// Taramanın hangi aşamada olduğu.
 enum ScanPhase {
@@ -87,6 +88,7 @@ class ScanProgress {
     this.scannedPorts = 0,
     this.totalPorts = 0,
     this.devices = const [],
+    this.l2Neighbors = const [],
     this.currentTarget,
     this.elapsed = Duration.zero,
     this.error,
@@ -106,6 +108,10 @@ class ScanProgress {
 
   /// O ana kadar bulunmuş cihazlar. Tarama ilerledikçe büyür.
   final List<Device> devices;
+
+  /// LLDP/CDP ile bulunan L2 komşuları (yalnızca `discoverLldp` açıksa; tarama
+  /// sonunda dolar). Detay paneli ve topoloji görünümü bunu kullanır.
+  final List<L2Neighbor> l2Neighbors;
 
   /// Şu an işlenen adres — kullanıcıya "192.168.1.42 deneniyor" göstermek için.
   final String? currentTarget;
@@ -154,6 +160,7 @@ class ScanProgress {
     int? scannedPorts,
     int? totalPorts,
     List<Device>? devices,
+    List<L2Neighbor>? l2Neighbors,
     String? currentTarget,
     Duration? elapsed,
     String? error,
@@ -165,6 +172,7 @@ class ScanProgress {
       scannedPorts: scannedPorts ?? this.scannedPorts,
       totalPorts: totalPorts ?? this.totalPorts,
       devices: devices ?? this.devices,
+      l2Neighbors: l2Neighbors ?? this.l2Neighbors,
       currentTarget: currentTarget ?? this.currentTarget,
       elapsed: elapsed ?? this.elapsed,
       error: error ?? this.error,

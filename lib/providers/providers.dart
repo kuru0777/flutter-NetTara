@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/device_model.dart';
 import '../models/ip_history_model.dart';
+import '../models/l2_neighbor.dart';
 import '../models/scan_config.dart';
 import '../models/scan_history_model.dart';
 import '../models/scan_progress.dart';
@@ -280,6 +281,8 @@ final scanConfigProvider = Provider<ScanConfig?>((ref) {
     querySnmp: settings.getQuerySnmp(),
     snmpCommunity: settings.getSnmpCommunity(),
     gatewayIp: iface?.probableGateway,
+    discoverLldp: settings.getDiscoverLldp(),
+    localIp: iface?.address,
   );
 });
 
@@ -363,6 +366,23 @@ class ScanController extends Notifier<ScanProgress> {
 final scanControllerProvider = NotifierProvider<ScanController, ScanProgress>(
   ScanController.new,
 );
+
+/// Son taramada LLDP/CDP ile bulunan L2 komşuları (switch/router/AP).
+final l2NeighborsProvider = Provider<List<L2Neighbor>>((ref) {
+  return ref.watch(scanControllerProvider).l2Neighbors;
+});
+
+/// Yönetim IP'sine göre L2 komşusu — detay panelinin hızlı araması için.
+/// Aynı IP'ye birden çok komşu düşerse ilki tutulur.
+final l2NeighborsByIpProvider = Provider<Map<String, L2Neighbor>>((ref) {
+  final map = <String, L2Neighbor>{};
+  for (final neighbor in ref.watch(l2NeighborsProvider)) {
+    for (final ip in neighbor.managementIps) {
+      map.putIfAbsent(ip, () => neighbor);
+    }
+  }
+  return map;
+});
 
 /// O anki tarama sonucundaki cihazlar.
 final scannedDevicesProvider = Provider<List<Device>>((ref) {

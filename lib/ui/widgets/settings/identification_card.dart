@@ -30,6 +30,7 @@ class _IdentificationCardState extends ConsumerState<IdentificationCard> {
   late bool _identify;
   late bool _onvif;
   late bool _mdns;
+  late bool _lldp;
   late bool _snmp;
 
   @override
@@ -38,6 +39,7 @@ class _IdentificationCardState extends ConsumerState<IdentificationCard> {
     _identify = widget.settingsService.getIdentifyDevices();
     _onvif = widget.settingsService.getDiscoverOnvif();
     _mdns = widget.settingsService.getDiscoverMdns();
+    _lldp = widget.settingsService.getDiscoverLldp();
     _snmp = widget.settingsService.getQuerySnmp();
   }
 
@@ -130,6 +132,10 @@ class _IdentificationCardState extends ConsumerState<IdentificationCard> {
 
               const Divider(height: 24),
 
+              _buildLldpTile(isDark),
+
+              const Divider(height: 24),
+
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Row(
@@ -180,6 +186,57 @@ class _IdentificationCardState extends ConsumerState<IdentificationCard> {
           ),
         ),
       ],
+    );
+  }
+
+  /// LLDP/CDP L2 komşu keşfi anahtarı. Yalnızca masaüstünde etkin.
+  Widget _buildLldpTile(bool isDark) {
+    final isDesktop = ref.watch(platformCapabilitiesProvider).isDesktop;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'LLDP/CDP Komşu Keşfi',
+              style: AppStyles.cardTitle(isDark),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.5),
+              ),
+            ),
+            child: const Text(
+              'MASAÜSTÜ',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+      subtitle: Text(
+        'Bağlı olduğun yönetilebilir switch/router\'ı LLDP/CDP ile bulup '
+        'kesin sınıflandırır. Yavaştır (~45 sn dinler) ve ham paket yakalama '
+        'sürücüsü gerektirir (Windows\'ta Npcap).',
+        style: AppStyles.cardSubtitle(isDark),
+      ),
+      value: _lldp && isDesktop,
+      onChanged:
+          (_identify && isDesktop)
+              ? (value) {
+                setState(() => _lldp = value);
+                widget.settingsService.setDiscoverLldp(value);
+                ref.invalidate(scanConfigProvider);
+              }
+              : null,
     );
   }
 

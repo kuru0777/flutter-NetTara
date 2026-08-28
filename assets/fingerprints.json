@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "description": "NetTara cihaz parmak izi kataloğu. Kurallar toplamalı puanlanır: her eşleşen kural puanını ekler, toplam 100'de sınırlanır. 100 puan yalnızca cihazın kendini protokol düzeyinde tanıttığı durumlarda (ONVIF/RTSP/SNMP yanıtı) oluşur.",
+  "version": 2,
+  "description": "NetTara cihaz parmak izi kataloğu. Kurallar toplamalı puanlanır: her eşleşen kural puanını ekler, toplam 100'de sınırlanır. 100 puan yalnızca cihazın kendini protokol düzeyinde tanıttığı durumlarda (ONVIF/RTSP/SNMP/LLDP/CDP yanıtı) oluşur.",
   "ruleTypes": {
     "vendor": "Üretici adında geçen anahtar kelimeler (küçük harf, içerir)",
     "oui": "MAC adresinin ilk 6 hanesi (ayraçsız, büyük harf)",
@@ -110,6 +110,12 @@
           "reason": "SNMP sorgusu switch olduğunu doğruladı"
         },
         {
+          "type": "protocol",
+          "values": ["l2_switch"],
+          "score": 100,
+          "reason": "LLDP/CDP switch olduğunu doğruladı"
+        },
+        {
           "type": "banner",
           "patterns": [
             "switch", "\\bios\\b", "procurve", "aruba", "routeros",
@@ -154,6 +160,12 @@
       "id": "router",
       "rules": [
         {
+          "type": "protocol",
+          "values": ["l2_router"],
+          "score": 100,
+          "reason": "LLDP/CDP yönlendirici olduğunu doğruladı"
+        },
+        {
           "type": "banner",
           "patterns": ["router", "gateway", "modem", "openwrt", "dd-wrt", "pfsense", "mikrotik"],
           "score": 75,
@@ -192,6 +204,12 @@
     {
       "id": "access_point",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["l2_ap"],
+          "score": 100,
+          "reason": "LLDP/CDP erişim noktası olduğunu doğruladı"
+        },
         {
           "type": "banner",
           "patterns": ["access point", "\\bap\\b", "unifi ap", "wireless"],

@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../models/device_model.dart';
+import '../../models/l2_neighbor.dart';
 import '../fingerprint/device_classifier.dart';
 import 'banner_probe.dart';
+import 'l2_capture.dart';
+import 'l2_discovery_service.dart';
 import 'mdns_discovery.dart';
 import 'onvif_discovery.dart';
 import 'snmp_probe.dart';
@@ -17,8 +20,11 @@ class EnrichmentOptions {
     this.discoverOnvif = true,
     this.discoverMdns = true,
     this.querySnmp = false,
+    this.discoverLldp = false,
     this.snmpCommunity = 'public',
     this.gatewayIp,
+    this.localIp,
+    this.lldpTimeout = const Duration(seconds: 45),
   });
 
   /// HTTP/RTSP banner toplama.
@@ -35,29 +41,50 @@ class EnrichmentOptions {
   /// alarmı üretebilir, kullanıcı bilinçli olarak açmalıdır.
   final bool querySnmp;
 
+  /// LLDP/CDP ile L2 komşu (switch/router/AP) keşfi. **Varsayılan kapalı** —
+  /// pasif dinleme ~45 sn sürer ve ham paket yakalama (Npcap/libpcap) gerektirir;
+  /// kullanıcı bilinçli açmalıdır.
+  final bool discoverLldp;
+
   final String snmpCommunity;
 
   /// Ağ geçidi adresi; router sınıflandırmasında kullanılır.
   final String? gatewayIp;
 
+  /// Yerel IPv4; LLDP yakalamada doğru arayüzü seçmek için.
+  final String? localIp;
+
+  /// LLDP/CDP dinleme süresi (switch'ler ~30-60 sn'de bir yayar).
+  final Duration lldpTimeout;
+
   bool get isAnyEnabled =>
-      collectBanners || discoverOnvif || discoverMdns || querySnmp;
+      collectBanners ||
+      discoverOnvif ||
+      discoverMdns ||
+      querySnmp ||
+      discoverLldp;
 
   EnrichmentOptions copyWith({
     bool? collectBanners,
     bool? discoverOnvif,
     bool? discoverMdns,
     bool? querySnmp,
+    bool? discoverLldp,
     String? snmpCommunity,
     String? gatewayIp,
+    String? localIp,
+    Duration? lldpTimeout,
   }) {
     return EnrichmentOptions(
       collectBanners: collectBanners ?? this.collectBanners,
       discoverOnvif: discoverOnvif ?? this.discoverOnvif,
       discoverMdns: discoverMdns ?? this.discoverMdns,
       querySnmp: querySnmp ?? this.querySnmp,
+      discoverLldp: discoverLldp ?? this.discoverLldp,
       snmpCommunity: snmpCommunity ?? this.snmpCommunity,
       gatewayIp: gatewayIp ?? this.gatewayIp,
+      localIp: localIp ?? this.localIp,
+      lldpTimeout: lldpTimeout ?? this.lldpTimeout,
     );
   }
 }
@@ -73,15 +100,20 @@ class DeviceEnrichmentService {
     OnvifDiscovery onvifDiscovery = const OnvifDiscovery(),
     MdnsDiscovery mdnsDiscovery = const MdnsDiscovery(),
     SnmpProbe? snmpProbe,
+    L2CaptureReader? l2Capture,
   }) : _bannerProbe = bannerProbe,
        _onvifDiscovery = onvifDiscovery,
        _mdnsDiscovery = mdnsDiscovery,
-       _snmpProbe = snmpProbe;
+       _snmpProbe = snmpProbe,
+       _l2Capture = l2Capture;
 
   final BannerProbe _bannerProbe;
   final OnvifDiscovery _onvifDiscovery;
   final MdnsDiscovery _mdnsDiscovery;
   final SnmpProbe? _snmpProbe;
+
+  /// Enjekte edilmezse ilk kullanımda platforma uygun yakalayıcı çözülür.
+  final L2CaptureReader? _l2Capture;
 
   /// Aynı anda çalışacak probe sayısı.
   ///
@@ -97,6 +129,7 @@ class DeviceEnrichmentService {
     EnrichmentOptions options = const EnrichmentOptions(),
     bool Function()? isCancelled,
     void Function(int completed, int total)? onProgress,
+    void Function(List<L2Neighbor> neighbors)? onL2Neighbors,
   }) async {
     final signals = <String, DeviceSignals>{};
     if (!options.isAnyEnabled || devices.isEmpty) return signals;
@@ -135,6 +168,24 @@ class DeviceEnrichmentService {
         );
       }
       debugPrint('mDNS keşfi ${services.length} cihaz buldu.');
+    }
+
+    // --- LLDP/CDP: ham L2 dinleme, cihaz başına maliyet yok -------------
+    // Pasif ve yavaş (~45 sn); yalnızca kullanıcı açıkça istediğinde. Bulunan
+    // komşular hem switch/router/AP sınıflandırmasına sinyal olur hem de ham
+    // olarak dışarı verilir (detay paneli / topoloji).
+    if (options.discoverLldp && !(isCancelled?.call() ?? false)) {
+      final capture = _l2Capture ?? L2CaptureReader.forCurrentPlatform();
+      final outcome = await capture.listen(
+        localIp: options.localIp,
+        timeout: options.lldpTimeout,
+      );
+      onL2Neighbors?.call(outcome.neighbors);
+      L2DiscoveryService.signalsByIp(outcome.neighbors).forEach(add);
+      debugPrint(
+        'LLDP/CDP keşfi ${outcome.neighbors.length} komşu buldu '
+        '(${outcome.status.name}).',
+      );
     }
 
     // --- Ağ geçidi işareti ----------------------------------------------

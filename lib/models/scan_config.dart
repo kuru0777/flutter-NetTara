@@ -22,8 +22,10 @@ class ScanConfig {
     this.discoverOnvif = true,
     this.discoverMdns = true,
     this.querySnmp = false,
+    this.discoverLldp = false,
     this.snmpCommunity = 'public',
     this.gatewayIp,
+    this.localIp,
   });
 
   final ScanType scanType;
@@ -70,10 +72,19 @@ class ScanConfig {
   /// kurumsal ağlarda güvenlik alarmı üretebilir.
   final bool querySnmp;
 
+  /// LLDP/CDP ile L2 komşu (switch/router/AP) keşfi yapılsın mı.
+  ///
+  /// Varsayılan kapalıdır: pasif dinleme ~45 sn sürer ve ham paket yakalama
+  /// (Npcap/libpcap) gerektirir.
+  final bool discoverLldp;
+
   final String snmpCommunity;
 
   /// Ağ geçidi adresi; router sınıflandırmasında kullanılır.
   final String? gatewayIp;
+
+  /// Yerel IPv4 adresi; LLDP yakalamada doğru arayüzü seçmek için.
+  final String? localIp;
 
   /// Keşif sırasında denenen portlar.
   ///
@@ -128,8 +139,10 @@ class ScanConfig {
     bool? discoverOnvif,
     bool? discoverMdns,
     bool? querySnmp,
+    bool? discoverLldp,
     String? snmpCommunity,
     String? gatewayIp,
+    String? localIp,
   }) {
     return ScanConfig(
       scanType: scanType ?? this.scanType,
@@ -144,8 +157,10 @@ class ScanConfig {
       discoverOnvif: discoverOnvif ?? this.discoverOnvif,
       discoverMdns: discoverMdns ?? this.discoverMdns,
       querySnmp: querySnmp ?? this.querySnmp,
+      discoverLldp: discoverLldp ?? this.discoverLldp,
       snmpCommunity: snmpCommunity ?? this.snmpCommunity,
       gatewayIp: gatewayIp ?? this.gatewayIp,
+      localIp: localIp ?? this.localIp,
     );
   }
 

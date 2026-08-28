@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../models/device_model.dart';
+import '../models/l2_neighbor.dart';
 import '../models/scan_config.dart';
 import '../models/scan_progress.dart';
 import '../utils/ip_utils.dart';
@@ -214,6 +215,7 @@ class NetworkScanService {
     //
     // Port açık olması cihazın ne olduğunu söylemez; banner ve ONVIF
     // yanıtları tahmini kanıta çevirir.
+    var l2Neighbors = const <L2Neighbor>[];
     if (config.identifyDevices && devices.isNotEmpty) {
       yield ScanProgress(
         phase: ScanPhase.identifying,
@@ -223,7 +225,9 @@ class NetworkScanService {
         elapsed: stopwatch.elapsed,
       );
 
-      devices = await _identifyDevices(devices, config, token);
+      final identified = await _identifyDevices(devices, config, token);
+      devices = identified.devices;
+      l2Neighbors = identified.neighbors;
 
       if (token.isCancelled) {
         yield _cancelled(
@@ -257,18 +261,24 @@ class NetworkScanService {
       scannedHosts: scanned,
       totalHosts: totalHosts,
       devices: devices,
+      l2Neighbors: l2Neighbors,
       elapsed: stopwatch.elapsed,
     );
   }
 
   /// Cihazları protokol probe'larıyla zenginleştirip sınıflandırır.
-  Future<List<Device>> _identifyDevices(
+  ///
+  /// Sınıflandırılmış cihazlarla birlikte (varsa) LLDP/CDP ile bulunan L2
+  /// komşularını da döndürür.
+  Future<({List<Device> devices, List<L2Neighbor> neighbors})> _identifyDevices(
     List<Device> devices,
     ScanConfig config,
     _CancellationToken token,
   ) async {
     final classifier = await _ensureClassifier();
-    if (classifier == null) return devices;
+    if (classifier == null) {
+      return (devices: devices, neighbors: const <L2Neighbor>[]);
+    }
 
     final enrichment =
         _enrichmentService ??
@@ -279,19 +289,26 @@ class NetworkScanService {
                   : null,
         );
 
+    var neighbors = const <L2Neighbor>[];
     final signals = await enrichment.collectSignals(
       devices,
       options: EnrichmentOptions(
         discoverOnvif: config.discoverOnvif,
         discoverMdns: config.discoverMdns,
         querySnmp: config.querySnmp,
+        discoverLldp: config.discoverLldp,
         snmpCommunity: config.snmpCommunity,
         gatewayIp: config.gatewayIp,
+        localIp: config.localIp,
       ),
       isCancelled: () => token.isCancelled,
+      onL2Neighbors: (found) => neighbors = found,
     );
 
-    return classifier.classifyAll(devices, signalsByIp: signals);
+    return (
+      devices: classifier.classifyAll(devices, signalsByIp: signals),
+      neighbors: neighbors,
+    );
   }
 
   /// Parmak izi kataloğunu bir kez yükleyip saklar.

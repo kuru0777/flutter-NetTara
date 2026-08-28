@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../models/device_model.dart';
 import '../../models/device_class.dart';
+import '../../models/l2_neighbor.dart';
 import '../../providers/providers.dart';
 import '../screens/guide_screen.dart';
 import '../../utils/port_service_mapper.dart';
@@ -181,6 +182,9 @@ class _DeviceDetailViewState extends ConsumerState<DeviceDetailView> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final risk = PortServiceMapper.assessDevice(device.openPorts);
     final findings = PortServiceMapper.findingsFor(device.openPorts);
+    // Bu cihazın IP'si bir LLDP/CDP komşusunun yönetim IP'siyle eşleşiyorsa,
+    // cihaz doğrudan bağlı olduğumuz switch/router'dır.
+    final l2Neighbor = ref.watch(l2NeighborsByIpProvider)[device.ip];
 
     return ListView(
       controller: widget.scrollController,
@@ -320,6 +324,60 @@ class _DeviceDetailViewState extends ConsumerState<DeviceDetailView> {
                   label: const Text('Bu cihaz için kılavuzu aç'),
                 ),
               ),
+            ],
+          ),
+        ],
+
+        if (l2Neighbor != null) ...[
+          const SizedBox(height: 20),
+          _Section(
+            title: 'L2 Komşuluk (${l2Neighbor.protocol.name.toUpperCase()})',
+            icon: Icons.hub_outlined,
+            iconColor: AppColors.primary,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Bilgisayarının doğrudan bağlı olduğu switch/router. '
+                  'LLDP/CDP ile doğrulandı.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? AppColors.slate400 : AppColors.slate600,
+                  ),
+                ),
+              ),
+              if (l2Neighbor.systemName != null)
+                _DetailRow(
+                  label: 'Sistem Adı',
+                  value: l2Neighbor.systemName!,
+                  copyable: true,
+                ),
+              if (l2Neighbor.portId != null)
+                _DetailRow(label: 'Bağlantı Portu', value: l2Neighbor.portId!),
+              if (l2Neighbor.capabilities.isNotEmpty)
+                _DetailRow(
+                  label: 'Yetenekler',
+                  value: l2Neighbor.capabilities.map((c) => c.label).join(', '),
+                ),
+              if (l2Neighbor.vlan != null)
+                _DetailRow(label: 'VLAN', value: '${l2Neighbor.vlan}'),
+              if (l2Neighbor.platform != null)
+                _DetailRow(
+                  label: 'Platform',
+                  value: l2Neighbor.platform!,
+                  copyable: true,
+                ),
+              if (l2Neighbor.chassisId != null)
+                _DetailRow(
+                  label: 'Şasi Kimliği',
+                  value: l2Neighbor.chassisId!,
+                  copyable: true,
+                ),
+              if (l2Neighbor.systemDescription != null)
+                _DetailRow(
+                  label: 'Yazılım',
+                  value: l2Neighbor.systemDescription!,
+                ),
             ],
           ),
         ],

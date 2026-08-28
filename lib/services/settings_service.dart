@@ -30,6 +30,7 @@ class SettingsService {
   static const String _identifyDevicesKey = 'identify_devices';
   static const String _discoverOnvifKey = 'discover_onvif';
   static const String _discoverMdnsKey = 'discover_mdns';
+  static const String _discoverLldpKey = 'discover_lldp';
   static const String _querySnmpKey = 'query_snmp';
   static const String _snmpCommunityKey = 'snmp_community';
   static const String _completedStepsKey = 'completed_guide_steps';
@@ -191,6 +192,16 @@ class SettingsService {
 
   Future<void> setDiscoverMdns(bool value) =>
       _prefs.setBool(_discoverMdnsKey, value);
+
+  /// LLDP/CDP ile L2 komşu (switch/router/AP) keşfi açık mı.
+  ///
+  /// **Varsayılan kapalıdır.** Pasif dinleme ~45 sn sürer ve ham paket
+  /// yakalama sürücüsü (Windows'ta Npcap) gerektirir; kullanıcı bilinçli
+  /// açmalıdır.
+  bool getDiscoverLldp() => _prefs.getBool(_discoverLldpKey) ?? false;
+
+  Future<void> setDiscoverLldp(bool value) =>
+      _prefs.setBool(_discoverLldpKey, value);
 
   /// SNMP sorgusu açık mı.
   ///
