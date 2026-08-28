@@ -419,21 +419,29 @@ final deviceClassFilterProvider =
       () => ValueController(null),
     );
 
-/// Masaüstü master-detail düzeninde seçili cihazın IP'si. Null ise sağ panel
-/// boş durum gösterir. (Telefonda kullanılmaz; orada detay alttan açılır.)
-final selectedDeviceIpProvider =
+/// Masaüstü master-detail düzeninde seçili cihazın kimliği: "MAC|IP".
+/// Yalnızca IP tutmak, DHCP aynı IP'yi başka bir MAC'e taşırsa sağ panelde
+/// sessizce yanlış cihazı açardı; bu yüzden MAC de kimliğe dahildir. Null ise
+/// sağ panel boş durum gösterir. (Telefonda kullanılmaz; orada detay alttan
+/// açılır.)
+final selectedDeviceKeyProvider =
     NotifierProvider<ValueController<String?>, String?>(
       () => ValueController(null),
     );
 
-/// Seçili cihaz — güncel filtrelenmiş listeden IP ile çözülür. Liste
-/// yenilendiğinde (yeni tarama, filtre) otomatik tazelenir; seçili cihaz
-/// artık listede yoksa null döner.
+/// Bir cihazın master-detail seçim kimliği: "MAC|IP". MAC okunamayan
+/// platformlarda MAC boş kalır, kimlik IP'ye indirgenir.
+String deviceSelectionKey(Device device) => '${device.mac}|${device.ip}';
+
+/// Seçili cihaz — güncel filtrelenmiş listeden MAC+IP ile çözülür. Liste
+/// yenilendiğinde (yeni tarama, filtre) otomatik tazelenir; seçili cihaz artık
+/// listede yoksa (kaldırıldı ya da DHCP IP'yi başka bir MAC'e taşıdı) null
+/// döner ve panel boş duruma iner.
 final selectedDeviceProvider = Provider<Device?>((ref) {
-  final ip = ref.watch(selectedDeviceIpProvider);
-  if (ip == null) return null;
+  final key = ref.watch(selectedDeviceKeyProvider);
+  if (key == null) return null;
   for (final device in ref.watch(filteredDevicesProvider)) {
-    if (device.ip == ip) return device;
+    if (deviceSelectionKey(device) == key) return device;
   }
   return null;
 });

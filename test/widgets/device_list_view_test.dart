@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nettara/models/device_model.dart';
 import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/scan_diff_service.dart';
-import 'package:nettara/ui/widgets/device_card.dart';
 import 'package:nettara/ui/widgets/device_detail_sheet.dart';
 import 'package:nettara/ui/widgets/device_list_view.dart';
 
@@ -57,6 +56,32 @@ void main() {
     );
   }
 
+  // Masaüstü kabuğunu taklit eder: sol panelde seçilebilir kompakt satır
+  // listesi ([DeviceListView.masterDetailMode]), sağda kalıcı [DeviceDetailPane].
+  Widget wrapMasterDetail(List<Device> devices) {
+    return ProviderScope(
+      overrides: [
+        scannedDevicesProvider.overrideWithValue(devices),
+        scanHistoryProvider.overrideWith((ref) async => []),
+        scanDiffProvider.overrideWith((ref) async => const ScanDiff.empty()),
+      ],
+      child: const MaterialApp(
+        home: Scaffold(
+          body: Row(
+            children: [
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [DeviceListView(masterDetailMode: true)],
+                ),
+              ),
+              Expanded(child: DeviceDetailPane()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   testWidgets('orta genişlikte (masonry) kartlar taşmadan render edilir', (
     tester,
   ) async {
@@ -78,49 +103,51 @@ void main() {
     );
   });
 
-  testWidgets('geniş masaüstünde master-detail: liste + boş detay, taşma yok', (
+  testWidgets('masterDetailMode: kompakt satır listesi + boş detay paneli', (
     tester,
   ) async {
-    // 1600 ≥ master-detail eşiği → iki panel.
     tester.view.physicalSize = const Size(1600, 1400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(wrap([for (var i = 1; i <= 6; i++) tallDevice(i)]));
+    await tester.pumpWidget(
+      wrapMasterDetail([for (var i = 1; i <= 6; i++) tallDevice(i)]),
+    );
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    // Sol panelde kartlar var; sağ panelde henüz seçim yok → boş durum.
-    expect(find.byType(DeviceCard), findsWidgets);
+    // Sol panelde mockup-B kompakt satırları; sağda henüz seçim yok → boş durum.
+    expect(find.byType(DeviceRowTile), findsWidgets);
     expect(find.textContaining('bir cihaz seçin'), findsOneWidget);
   });
 
-  testWidgets('masaüstünde bir cihaza tıklayınca detay panelinde açılır', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1600, 1400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'masterDetailMode: bir satıra tıklayınca detay panelinde açılır',
+    (tester) async {
+      tester.view.physicalSize = const Size(1600, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    // MAC boş: detay panelindeki foto yükleme (path_provider) yolu atlanır.
-    final device = Device(
-      ip: '192.168.1.5',
-      mac: '',
-      vendor: 'Test Vendor',
-      arpType: ArpEntryType.dynamic,
-      openPorts: const [80, 443],
-    );
-    await tester.pumpWidget(wrap([device]));
-    await tester.pumpAndSettle();
+      // MAC boş: detay panelindeki foto yükleme (path_provider) yolu atlanır.
+      final device = Device(
+        ip: '192.168.1.5',
+        mac: '',
+        vendor: 'Test Vendor',
+        arpType: ArpEntryType.dynamic,
+        openPorts: const [80, 443],
+      );
+      await tester.pumpWidget(wrapMasterDetail([device]));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DeviceCard).first);
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(DeviceRowTile).first);
+      await tester.pumpAndSettle();
 
-    expect(tester.takeException(), isNull);
-    // Sağ panelde detay görünümü ve bölüm başlığı.
-    expect(find.byType(DeviceDetailView), findsOneWidget);
-    expect(find.text('Cihaz Bilgileri'), findsOneWidget);
-  });
+      expect(tester.takeException(), isNull);
+      // Sağ panelde detay görünümü ve bölüm başlığı.
+      expect(find.byType(DeviceDetailView), findsOneWidget);
+      expect(find.text('Cihaz Bilgileri'), findsOneWidget);
+    },
+  );
 
   testWidgets('dar (telefon) düzende tek sütun liste taşmadan render edilir', (
     tester,

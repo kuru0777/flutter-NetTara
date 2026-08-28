@@ -5,18 +5,36 @@ import '../../models/device_class.dart';
 import '../../models/device_model.dart';
 import '../../models/scan_progress.dart';
 import '../../providers/providers.dart';
+import '../../utils/port_service_mapper.dart';
 import '../common/app_colors.dart';
 import '../common/common_widgets.dart';
 import 'device_card.dart';
 import 'device_detail_sheet.dart';
 import 'device_icon_resolver.dart';
 
-/// Geniş masaüstü penceresinde master-detail düzenine geçilen genişlik.
-const double _masterDetailBreakpoint = 1000;
+/// Geniş masaüstü penceresinde master-detail (iki panel) düzenine geçilen
+/// genişlik. Ev ekranı bu eşikte kabuğu değiştirir; liste de bu eşikte
+/// tek-sütun seçilebilir satırlara ([DeviceListView.masterDetailMode]) döner.
+const double kMasterDetailBreakpoint = 1000;
+
+// Masaüstü liste ızgarası kolon genişlikleri (mockup B). [DeviceRowHeader] ve
+// [DeviceRowTile] aynı değerleri kullanır ki başlık satırlarla hizalansın.
+const double _kColIp = 132;
+const double _kColType = 118;
+const double _kColRisk = 76;
+const double _kColGap = 12;
+// Satırın sol kenarı: 3px seçim şeridi + 13px iç boşluk = 16px. Başlık
+// kolonlarının hizalanması için başlık de 16px soldan başlar.
+const double _kRowLeadIndent = 16;
 
 /// Tarama sonucundaki cihazları listeler.
 class DeviceListView extends ConsumerWidget {
-  const DeviceListView({super.key});
+  const DeviceListView({super.key, this.masterDetailMode = false});
+
+  /// Masaüstü kabuğunda sol panel modu: tek sütun, mockup-B kompakt satırlar
+  /// ve seçilebilir kartlar. Detay artık listenin içinde değil, sağdaki
+  /// kalıcı [DeviceDetailPane]'de açılır.
+  final bool masterDetailMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,7 +105,15 @@ class DeviceListView extends ConsumerWidget {
               isDark: isDark,
             ),
           )
-        else
+        else if (masterDetailMode) ...[
+          // Masaüstü kabuğunda sol panel: sütun başlığı + tek sütun seçilebilir
+          // kompakt satırlar. Detay sağdaki kalıcı [DeviceDetailPane]'de açılır.
+          SliverToBoxAdapter(child: DeviceRowHeader(isDark: isDark)),
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 24),
+            sliver: _MasterDetailList(devices: devices, isDark: isDark),
+          ),
+        ] else
           SliverPadding(
             padding: const EdgeInsets.only(top: 8, bottom: 20),
             // Masaüstü pencereleri telefondan çok daha geniştir; tek
@@ -96,20 +122,6 @@ class DeviceListView extends ConsumerWidget {
             sliver: SliverLayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.crossAxisExtent;
-
-                // Geniş masaüstü: master-detail (sol liste | sağ detay).
-                // Alttan açılan detay sayfası yerine kalıcı panel; kalan
-                // dikey alanı doldurur, liste ve panel bağımsız kaydırılır.
-                if (width >= _masterDetailBreakpoint) {
-                  return SliverFillRemaining(
-                    hasScrollBody: true,
-                    child: _DesktopMasterDetail(
-                      devices: devices,
-                      isDark: isDark,
-                    ),
-                  );
-                }
-
                 final columns = _columnsFor(width);
 
                 if (columns == 1) {
@@ -141,10 +153,10 @@ class DeviceListView extends ConsumerWidget {
 
   /// Ekran genişliğine göre cihaz kartı sütun sayısı.
   ///
-  /// Telefon ve dar pencerelerde tek sütun; geniş masaüstü pencerelerinde
-  /// iki veya üç sütun.
+  /// Yalnızca [masterDetailMode] kapalıyken (telefon/dar pencere, genişlik
+  /// [kMasterDetailBreakpoint]'in altında) kullanılır; o yüzden iki sütun üst
+  /// sınırdır. Geniş masaüstü zaten master-detail'e sapar.
   static int _columnsFor(double width) {
-    if (width >= 1500) return 3;
     if (width >= 900) return 2;
     return 1;
   }
@@ -174,13 +186,12 @@ Future<void> _saveDeviceLabel(
   ref.invalidate(ipHistoryProvider);
 }
 
-/// Geniş masaüstünde cihaz listesi + kalıcı detay panelini yan yana gösterir.
+/// Masaüstü sol panelindeki seçilebilir cihaz listesi (sliver).
 ///
-/// Sol panel kendi içinde kayan cihaz listesi; bir karta tıklamak sağ panelde
-/// o cihazın detayını açar (telefondaki alttan açılan sayfa yerine). Seçili
-/// kart vurgulanır.
-class _DesktopMasterDetail extends ConsumerWidget {
-  const _DesktopMasterDetail({required this.devices, required this.isDark});
+/// Seçim izlemesini burada tutar; böylece bir cihaz seçilince yalnızca liste
+/// yeniden çizilir, tüm [DeviceListView] değil.
+class _MasterDetailList extends ConsumerWidget {
+  const _MasterDetailList({required this.devices, required this.isDark});
 
   final List<Device> devices;
   final bool isDark;
@@ -188,58 +199,310 @@ class _DesktopMasterDetail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedDeviceProvider);
+    final selectedKey = selected == null ? null : deviceSelectionKey(selected);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          flex: 6,
-          child: ListView.builder(
-            padding: const EdgeInsets.only(top: 4, bottom: 12),
-            itemCount: devices.length,
-            itemBuilder: (context, index) {
-              final device = devices[index];
-              return DeviceCard(
-                key: ValueKey('${device.mac}|${device.ip}'),
-                device: device,
-                isDark: isDark,
-                selected: selected?.ip == device.ip,
-                onTap:
-                    () => ref
-                        .read(selectedDeviceIpProvider.notifier)
-                        .set(device.ip),
-                onLabelChanged:
-                    (label, note) =>
-                        _saveDeviceLabel(ref, device.mac, label, note),
-              );
-            },
+    return SliverList.builder(
+      itemCount: devices.length,
+      itemBuilder: (context, index) {
+        final device = devices[index];
+        final key = deviceSelectionKey(device);
+        return DeviceRowTile(
+          key: ValueKey(key),
+          device: device,
+          isDark: isDark,
+          selected: selectedKey == key,
+          onTap: () => ref.read(selectedDeviceKeyProvider.notifier).set(key),
+        );
+      },
+    );
+  }
+}
+
+/// Masaüstü liste kolonlarının başlığı (mockup B): IP ADRESİ · CİHAZ/ÜRETİCİ ·
+/// TÜR · RİSK. Kolon genişlikleri [DeviceRowTile] ile paylaşılır ki hizalansın.
+class DeviceRowHeader extends StatelessWidget {
+  const DeviceRowHeader({super.key, required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.4,
+      color: AppColors.slate400,
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(_kRowLeadIndent, 10, 14, 8),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color:
+                isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : const Color(0xFFE2E8F0),
           ),
         ),
-        VerticalDivider(
-          width: 1,
-          color:
-              isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : AppColors.slate400.withValues(alpha: 0.25),
-        ),
-        Expanded(
-          flex: 4,
-          child:
-              selected == null
-                  ? _EmptyDetail(isDark: isDark)
-                  : DeviceDetailView(
-                    // Farklı cihaz seçilince taze durum: foto ve etiket yeniden
-                    // yüklensin diye kimliğe bağlı anahtar.
-                    key: ValueKey(
-                      selected.mac.isNotEmpty ? selected.mac : selected.ip,
-                    ),
-                    device: selected,
-                    onLabelChanged:
-                        (label, note) =>
-                            _saveDeviceLabel(ref, selected.mac, label, note),
+      ),
+      child: Row(
+        children: [
+          SizedBox(width: _kColIp, child: Text('IP ADRESİ', style: style)),
+          const SizedBox(width: _kColGap),
+          Expanded(child: Text('CİHAZ / ÜRETİCİ', style: style)),
+          const SizedBox(width: _kColGap),
+          SizedBox(width: _kColType, child: Text('TÜR', style: style)),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: _kColRisk,
+            child: Text('RİSK', style: style, textAlign: TextAlign.right),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Masaüstü master-detail sol panelinde mockup B'ye göre kompakt cihaz satırı:
+/// düz zemin, ince alt çizgi, sol sütunda mono IP · renkli ikon + ad/MAC ·
+/// tür çipi · risk pili. Telefondaki hacimli [DeviceCard]'ın masaüstü karşılığı.
+class DeviceRowTile extends StatelessWidget {
+  const DeviceRowTile({
+    super.key,
+    required this.device,
+    required this.isDark,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Device device;
+  final bool isDark;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final classification = device.classification;
+    final classColor = DeviceClassChip.colorFor(classification.deviceClass);
+    final risk = PortServiceMapper.assessDevice(device.openPorts);
+    final textColor = isDark ? Colors.white : AppColors.slate900;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(13, 11, 14, 11),
+          decoration: BoxDecoration(
+            color:
+                selected
+                    ? AppColors.primary.withValues(alpha: isDark ? 0.20 : 0.08)
+                    : null,
+            border: Border(
+              left: BorderSide(
+                color: selected ? AppColors.primary : Colors.transparent,
+                width: 3,
+              ),
+              bottom: BorderSide(
+                color:
+                    isDark
+                        ? Colors.white.withValues(alpha: 0.06)
+                        : AppColors.slate400.withValues(alpha: 0.16),
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              // IP — sabit genişlikli mono kolon (mockup B sol sütun).
+              SizedBox(
+                width: _kColIp,
+                child: Text(
+                  device.ip,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    color: device.isOnline ? textColor : AppColors.slate400,
                   ),
+                ),
+              ),
+              const SizedBox(width: _kColGap),
+              // Renkli tür ikonu + ad / MAC (esner).
+              Expanded(
+                child: Row(
+                  children: [
+                    _RowIcon(device: device, color: classColor),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            device.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: textColor,
+                            ),
+                          ),
+                          if (device.mac.isNotEmpty) ...[
+                            const SizedBox(height: 1),
+                            Text(
+                              device.mac,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 11,
+                                color: AppColors.slate400,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: _kColGap),
+              // Tür kolonu — çip ya da tespit edilemediyse "—".
+              SizedBox(
+                width: _kColType,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child:
+                      classification.isUnknown
+                          ? const Text(
+                            '—',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.slate400,
+                            ),
+                          )
+                          : _MiniChip(
+                            label: classification.deviceClass.label,
+                            color: classColor,
+                            radius: 6,
+                            maxWidth: _kColType,
+                          ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Risk kolonu — her zaman görünür (Güvenli dahil), sağa yaslı.
+              SizedBox(
+                width: _kColRisk,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _MiniChip(
+                    label: risk.label,
+                    color: RiskBadge.colorFor(risk),
+                    radius: 999,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+/// [DeviceRowTile] için 32px yuvarlatılmış gradyan tür ikonu.
+class _RowIcon extends StatelessWidget {
+  const _RowIcon({required this.device, required this.color});
+
+  final Device device;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    // Yanıt vermeyen cihazlar soluk.
+    final base = device.isOnline ? color : color.withValues(alpha: 0.45);
+    return Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [base, base.withValues(alpha: 0.72)],
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Icon(
+        DeviceIconResolver.getIconForDevice(device),
+        size: 17,
+        color: Colors.white,
+      ),
+    );
+  }
+}
+
+/// [DeviceRowTile] satırındaki küçük çip (tür = radius 6, risk = pill 999).
+class _MiniChip extends StatelessWidget {
+  const _MiniChip({
+    required this.label,
+    required this.color,
+    required this.radius,
+    this.maxWidth,
+  });
+
+  final String label;
+  final Color color;
+  final double radius;
+  final double? maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      constraints:
+          maxWidth == null ? null : BoxConstraints(maxWidth: maxWidth!),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+/// Masaüstü kabuğunda sağdaki kalıcı detay paneli: seçili cihazın detayını
+/// gösterir, seçim yoksa boş durum. (Telefonda kullanılmaz; orada detay
+/// alttan açılan sayfada gösterilir.)
+class DeviceDetailPane extends ConsumerWidget {
+  const DeviceDetailPane({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selected = ref.watch(selectedDeviceProvider);
+
+    if (selected == null) return _EmptyDetail(isDark: isDark);
+
+    return DeviceDetailView(
+      // Farklı cihaz seçilince taze durum: foto ve etiket yeniden yüklensin
+      // diye kimliğe bağlı anahtar.
+      key: ValueKey(deviceSelectionKey(selected)),
+      device: selected,
+      onLabelChanged:
+          (label, note) => _saveDeviceLabel(ref, selected.mac, label, note),
     );
   }
 }

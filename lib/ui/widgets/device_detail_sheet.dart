@@ -72,9 +72,16 @@ class _DeviceDetailViewState extends ConsumerState<DeviceDetailView> {
       setState(() => _photoLoading = false);
       return;
     }
-    final photo = await ref
-        .read(devicePhotoServiceProvider)
-        .photoFor(widget.device.mac);
+    // photoFor disk erişimidir; hata verirse yakalayıp yüklemeyi bitir —
+    // aksi halde bölüm sonsuza dek spinner'da kalırdı.
+    File? photo;
+    try {
+      photo = await ref
+          .read(devicePhotoServiceProvider)
+          .photoFor(widget.device.mac);
+    } catch (_) {
+      photo = null;
+    }
     if (!mounted) return;
     setState(() {
       _photo = photo;
