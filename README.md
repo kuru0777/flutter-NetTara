@@ -27,8 +27,9 @@ gelmediğini gösterir, iş bitince müşteriye bırakılacak raporu çıkarır.
 
 ### Ne yapar
 
-- **Adres paneli:** 256 adresi tek bakışta gösterir. Dolu, boş ve boşta kalan
-  ilk adres ayrı görünür; bir kareye dokununca o adresteki cihaz açılır.
+- **Adres paneli:** 256 adresi tek bakışta gösterir. Dolu ve boş adresler
+  ayrı görünür, en uzun boş aralık altında yazar. Bir kareye dokununca o
+  adresteki cihaz açılır.
 - **Cihaz tanıma:** Kamera, kayıt cihazı, switch, modem, yazıcı ve diğerlerini
   üretici, port, ONVIF, mDNS ve (açarsan) SNMP bilgisinden ayırır. Neden öyle
   dediğini de yazar.
@@ -99,8 +100,8 @@ came up afterwards, and prints the hand-over report when the job is done.
 
 ### What it does
 
-- **Address panel:** all 256 addresses at a glance, with the first free one
-  marked. Tap a cell to open the device on it.
+- **Address panel:** all 256 addresses at a glance, with the longest free
+  range spelled out. Tap a cell to open the device on it.
 - **Device identification:** tells cameras, recorders, switches, routers,
   printers and others apart from vendor, ports, ONVIF, mDNS and (opt-in) SNMP,
   and says why it thinks so.

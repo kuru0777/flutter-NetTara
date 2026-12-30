@@ -25,7 +25,7 @@ gerçek kamera ve switch ile denenmesi gerekiyor (docs/SAHA_TESTI.md).
   teknisyen adıyla.
 - **İngilizce.** Arayüz, kılavuzlar ve cihaz tanıma nedenleri iki dilde.
 - **Düzenli tarama:** uygulama açıkken seçilen aralıkla yeniden tarar.
-- **İlk boş adres** ana ekranda.
+- **En uzun boş aralık** ana ekranda, adres panelinin altında.
 - Xiongmai (34567) ve Dahua (37777) kayıt cihazı portları tanınıyor.
 - Yayın anahtarı desteği (`key.properties`) ve taslak sürüm iş akışı.
 

@@ -14,8 +14,9 @@ ve markasını bildiğin bir kamera, mümkünse yönetilebilir bir switch.
    de. Modem ve bildiğin kamera listede olmalı.
 3. [ ] **Kamera:** Listede kamerayı aç. Türü "Kamera", nedenlerde ONVIF ya da
    554 portu yazmalı. Model adı görünüyorsa doğru mu bak.
-4. [ ] **Boş adres:** Adres panelindeki ilk boş adresi not et, başka bir
-   uygulamadan o adrese ping at. Yanıt gelmemeli.
+4. [ ] **Boş adres:** Adres panelinin altındaki boş aralıktan bir adres seç, başka bir
+   uygulamadan o adrese ping at. Yanıt gelmemeli. (Kapalı bir cihaz da yanıt
+   vermez; adres DHCP aralığındaysa modemden de bak.)
 5. [ ] **Merdiven denemesi:** Ekranı güneşte ve tek elle kullan. Başlık ve
    adresler kol mesafesinden okunmalı.
 6. [ ] **Durdur:** **Ekstrem** ile tara, ortasında **Durdur** de. Birkaç
