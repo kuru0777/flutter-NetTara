@@ -12,6 +12,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Sürüm sabit: yeni bir Flutter, kod değişmeden analizi kırmasın.
+env:
+  FLUTTER_VERSION: 3.50.4
+
 jobs:
   analyze-and-test:
     name: Analiz ve Test
@@ -22,6 +26,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Bağımlılıkları yükle
@@ -83,17 +88,17 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - run: flutter pub get
       - name: Derle
         run: ${{ matrix.build }}
 
-      # Derleme çıktısını indirilebilir yapıt olarak yükle. PR'larda atlanır
-      # (yalnızca derlemenin geçtiğini doğrulamak yeter); main push ve manuel
-      # çalıştırmada indirilebilir sürümler üretilir.
+      # Derleme çıktısı indirilebilir yapıt olur. PR'larda Android ve Windows
+      # da yüklenir ki değişiklik birleşmeden gerçek cihazda denenebilsin.
       - name: Yapıtları yükle
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' || matrix.target == 'android' || matrix.target == 'windows'
         uses: actions/upload-artifact@v4
         with:
           name: nettara-${{ matrix.target }}

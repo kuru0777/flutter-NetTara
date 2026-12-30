@@ -265,7 +265,7 @@ class DeviceRow extends StatelessWidget {
     final isRisky = risk == RiskLevel.high;
 
     return Material(
-      color: selected ? c.warningFill : c.surface,
+      color: selected ? c.tint : c.surface,
       child: InkWell(
         onTap: onTap,
         child: Container(

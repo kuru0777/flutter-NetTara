@@ -23,7 +23,7 @@ class NtBrand {
   final Color cellSilent;
   final Color cellPending;
 
-  /// Seçili satır ve uyarı dolgusu (açık / koyu tema).
+  /// Seçili satır ve ipucu dolgusu (açık / koyu tema).
   final Color tint;
   final Color tintDark;
 
@@ -76,6 +76,7 @@ class NtColors extends ThemeExtension<NtColors> {
     required this.onAccent,
     required this.danger,
     required this.dangerFill,
+    required this.tint,
     required this.warningFill,
     required this.good,
     required this.goodFill,
@@ -105,6 +106,9 @@ class NtColors extends ThemeExtension<NtColors> {
   final Color accent;
   final Color onAccent;
 
+  /// Marka renginin soluk hali: seçili satır, ipucu.
+  final Color tint;
+
   final Color danger;
   final Color dangerFill;
   final Color warningFill;
@@ -130,7 +134,8 @@ class NtColors extends ThemeExtension<NtColors> {
     onAccent: ink,
     danger: const Color(0xFFB91C1C),
     dangerFill: const Color(0xFFFCE4E2),
-    warningFill: brand.tint,
+    tint: brand.tint,
+    warningFill: const Color(0xFFFFE8CC),
     good: const Color(0xFF0A7A43),
     goodFill: const Color(0xFFDDF3E6),
   );
@@ -153,7 +158,8 @@ class NtColors extends ThemeExtension<NtColors> {
     onAccent: ink,
     danger: const Color(0xFFFF9A93),
     dangerFill: const Color(0xFF4A2424),
-    warningFill: brand.tintDark,
+    tint: brand.tintDark,
+    warningFill: const Color(0xFF4B3315),
     good: const Color(0xFF7ADBA3),
     goodFill: const Color(0xFF1D3F2D),
   );
@@ -189,6 +195,7 @@ class NtColors extends ThemeExtension<NtColors> {
       onAccent: mix(onAccent, other.onAccent),
       danger: mix(danger, other.danger),
       dangerFill: mix(dangerFill, other.dangerFill),
+      tint: mix(tint, other.tint),
       warningFill: mix(warningFill, other.warningFill),
       good: mix(good, other.good),
       goodFill: mix(goodFill, other.goodFill),

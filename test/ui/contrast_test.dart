@@ -42,6 +42,7 @@ void main() {
           'ikinci metin, sayfa': (c.textSoft, c.page),
           'ana düğme': (c.onAccent, c.accent),
           'tehlike': (c.danger, c.surface),
+          'ipucu dolgusu': (c.text, c.tint),
           'uyarı dolgusu': (c.text, c.warningFill),
           'tehlike dolgusu': (c.text, c.dangerFill),
           'iyi dolgusu': (c.text, c.goodFill),

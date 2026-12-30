@@ -2,12 +2,7 @@
     <!-- Ağ taraması ve MAC üretici listesinin indirilmesi için gerekli. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
-
-    <!-- Android 8.0+ sürümlerinde bağlı olunan Wi-Fi ağının bilgisini
-         (SSID, gateway) okuyabilmek için konum izni zorunludur. Reddedilirse
-         uygulama yalnızca otomatik tespit edilen IP aralığını tarar. -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- Konum izni istenmez: ağ adresi, Wi-Fi adı okunmadan da bulunur. -->
 
     <application
         android:label="NetTara"

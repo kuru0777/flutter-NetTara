@@ -133,7 +133,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
             icon: NtIcons.bulb,
             title: t.guideKeyFact,
             body: fact,
-            tone: NtTone.warning,
+            tone: NtTone.tip,
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           ),
       ],

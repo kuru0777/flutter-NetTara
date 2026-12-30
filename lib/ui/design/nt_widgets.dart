@@ -377,7 +377,7 @@ class NtChip extends StatelessWidget {
   }
 }
 
-enum NtTone { plain, warning, danger, good }
+enum NtTone { plain, tip, warning, danger, good }
 
 /// Tek bir şeyi anlatan bildirim şeridi.
 class NtNotice extends StatelessWidget {
@@ -403,6 +403,7 @@ class NtNotice extends StatelessWidget {
     final c = NtColors.of(context);
     final (fill, accent) = switch (tone) {
       NtTone.plain => (c.surface, c.text),
+      NtTone.tip => (c.tint, c.text),
       NtTone.warning => (c.warningFill, c.text),
       NtTone.danger => (c.dangerFill, c.danger),
       NtTone.good => (c.goodFill, c.good),
