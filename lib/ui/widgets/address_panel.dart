@@ -20,9 +20,16 @@ import '../design/nt_widgets.dart';
 /// sürerken kareler sırayla dolar; bitince bir kareye dokunmak "bu adres boş
 /// mu, kim var" sorusunu yanıtlar.
 class AddressPanel extends ConsumerStatefulWidget {
-  const AddressPanel({super.key, required this.onOpenDevice});
+  const AddressPanel({
+    super.key,
+    required this.onOpenDevice,
+    this.maxCellHeight = 22,
+  });
 
   final ValueChanged<Device> onOpenDevice;
+
+  /// Karelerin en fazla yüksekliği; panel ekranı tek başına doldururken büyür.
+  final double maxCellHeight;
 
   @override
   ConsumerState<AddressPanel> createState() => _AddressPanelState();
@@ -64,6 +71,7 @@ class _AddressPanelState extends ConsumerState<AddressPanel> {
             key: ValueKey(block.base),
             block: block,
             selected: octet,
+            maxCellHeight: widget.maxCellHeight,
             onSelected: (value) => setState(() => _octet = value),
           ),
         ),
@@ -145,11 +153,13 @@ class _PanelGrid extends StatefulWidget {
     super.key,
     required this.block,
     required this.selected,
+    required this.maxCellHeight,
     required this.onSelected,
   });
 
   final AddressBlock block;
   final int? selected;
+  final double maxCellHeight;
   final ValueChanged<int> onSelected;
 
   @override
@@ -198,7 +208,7 @@ class _PanelGridState extends State<_PanelGrid>
         final width = constraints.maxWidth;
         final gap = width < 420 ? 2.5 : 3.5;
         final cellWidth = (width - gap * (_columns - 1)) / _columns;
-        final cellHeight = (cellWidth * 0.72).clamp(12.0, 22.0);
+        final cellHeight = (cellWidth * 0.72).clamp(12.0, widget.maxCellHeight);
         final size = Size(width, _rows * cellHeight + (_rows - 1) * gap);
 
         void pick(Offset position) {

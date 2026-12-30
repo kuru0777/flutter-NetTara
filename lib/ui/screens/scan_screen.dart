@@ -122,6 +122,8 @@ class _WideScan extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = NtColors.of(context);
     final selected = ref.watch(selectedDeviceProvider);
+    final phase = ref.watch(scanControllerProvider.select((p) => p.phase));
+    final isEmpty = ref.watch(scannedDevicesProvider.select((d) => d.isEmpty));
 
     void open(Device device) => ref
         .read(selectedDeviceKeyProvider.notifier)
@@ -144,64 +146,149 @@ class _WideScan extends ConsumerWidget {
                 ],
               ),
             ),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: ColoredBox(
-                      color: c.page,
-                      child: CustomScrollView(
-                        slivers: [
-                          const SliverToBoxAdapter(child: _Messages()),
-                          ..._results(
-                            ref,
-                            onOpen: open,
-                            wide: constraints.maxWidth - side > 640,
-                            selectedKey: selected == null
-                                ? null
-                                : deviceSelectionKey(selected),
+            if (isEmpty && !phase.isRunning)
+              Expanded(child: _WideReady(onOpenDevice: open))
+            else
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ColoredBox(
+                        color: c.page,
+                        child: CustomScrollView(
+                          slivers: [
+                            const SliverToBoxAdapter(child: _Messages()),
+                            ..._results(
+                              ref,
+                              onOpen: open,
+                              wide: constraints.maxWidth - side > 640,
+                              selectedKey: selected == null
+                                  ? null
+                                  : deviceSelectionKey(selected),
+                            ),
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 24),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: side,
+                      child: Column(
+                        children: [
+                          Container(
+                            color: c.field,
+                            padding: const EdgeInsets.fromLTRB(20, 4, 24, 6),
+                            child: AddressPanel(onOpenDevice: open),
                           ),
-                          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                          Expanded(
+                            child: ColoredBox(
+                              color: c.surface,
+                              child: selected == null
+                                  ? _PickDevice(
+                                      visible: ref.watch(
+                                        scannedDevicesProvider.select(
+                                          (d) => d.isNotEmpty,
+                                        ),
+                                      ),
+                                    )
+                                  : DeviceDetailView(
+                                      key: ValueKey(
+                                        deviceSelectionKey(selected),
+                                      ),
+                                      device: selected,
+                                    ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    width: side,
-                    child: Column(
-                      children: [
-                        Container(
-                          color: c.field,
-                          padding: const EdgeInsets.fromLTRB(20, 4, 24, 6),
-                          child: AddressPanel(onOpenDevice: open),
-                        ),
-                        Expanded(
-                          child: ColoredBox(
-                            color: c.surface,
-                            child: selected == null
-                                ? _PickDevice(
-                                    visible: ref.watch(
-                                      scannedDevicesProvider.select(
-                                        (d) => d.isNotEmpty,
-                                      ),
-                                    ),
-                                  )
-                                : DeviceDetailView(
-                                    key: ValueKey(deviceSelectionKey(selected)),
-                                    device: selected,
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         );
       },
+    );
+  }
+}
+
+/// Geniş pencerede liste yokken: adres paneli büyür, yanında modlar anlatılır.
+class _WideReady extends ConsumerWidget {
+  const _WideReady({required this.onOpenDevice});
+
+  final ValueChanged<Device> onOpenDevice;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = NtColors.of(context);
+    final t = AppLocalizations.of(context);
+    final current = ref.watch(scanTypeProvider);
+    // Alttaki açıklama satırı, varsa ağ seçimi ve boşluklar için pay.
+    final reserved =
+        ref.watch(addressPlanProvider.select((p) => p.blocks.length > 1))
+        ? 180
+        : 130;
+    return ColoredBox(
+      color: c.field,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1100),
+                  child: AddressPanel(
+                    onOpenDevice: onOpenDevice,
+                    maxCellHeight: ((constraints.maxHeight - reserved) / 16)
+                        .clamp(18.0, 40.0),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 24),
+              SizedBox(
+                width: 300,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final type in ScanType.values)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              type.labelOf(t),
+                              style: NtText.section.copyWith(
+                                color: type == current
+                                    ? c.onField
+                                    : c.onFieldSoft,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _hintOf(context, ref, type),
+                              style: NtText.body.copyWith(
+                                color: type == current
+                                    ? c.onField
+                                    : c.onFieldSoft,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const _Messages(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -449,11 +536,14 @@ class _ScanActions extends ConsumerWidget {
   }
 }
 
-String _modeHint(BuildContext context, WidgetRef ref) {
+String _modeHint(BuildContext context, WidgetRef ref) =>
+    _hintOf(context, ref, ref.watch(scanTypeProvider));
+
+String _hintOf(BuildContext context, WidgetRef ref, ScanType type) {
   final t = AppLocalizations.of(context);
   final common =
       ref.watch(settingsServiceProvider).value?.getScanCommonSubnets() ?? false;
-  return switch (ref.watch(scanTypeProvider)) {
+  return switch (type) {
     ScanType.simple => t.modeSimpleHint,
     ScanType.advanced => common ? t.modeAdvancedHint : t.modeAdvancedHintOwn,
     ScanType.extreme => t.modeExtremeHint,

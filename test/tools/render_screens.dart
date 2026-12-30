@@ -180,4 +180,19 @@ void main() {
       theme: ThemeMode.dark,
     );
   });
+
+  testWidgets('masaüstü, tarama öncesi', (tester) async {
+    final app = await demoApp(
+      mobile: false,
+      progress: const ScanProgress.idle(),
+    );
+    await shoot(
+      tester,
+      'desktop-ready',
+      app,
+      const HomeScreen(),
+      size: const Size(1280, 720),
+      ratio: 1.5,
+    );
+  });
 }
