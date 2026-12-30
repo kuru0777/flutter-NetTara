@@ -33,6 +33,9 @@ gerçek kamera ve switch ile denenmesi gerekiyor (docs/SAHA_TESTI.md).
 
 - Emin olunmayan tür tahminleri artık "Bilinmiyor" sayılıyor; önceden özette
   kamera ya da switch diye sayılabiliyordu.
+- Windows ve Linux'ta uygulama artık `com.example` yerine kendi adını taşıyor;
+  eski ayarlar ve cihaz adları ilk açılışta taşınıyor.
+- Derleme Flutter 3.50, Gradle 9.5 ve Kotlin 2.4 ile yapılıyor.
 - Android hedef sürümü 36'da sabit. 37'de yerel ağ için ayrı izin gerekiyor.
 
 ### Düzeltildi

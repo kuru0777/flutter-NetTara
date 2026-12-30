@@ -5,13 +5,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
 import 'providers/providers.dart';
+import 'services/legacy_settings.dart';
 import 'theme/app_theme.dart';
 import 'ui/design/nt_colors.dart';
 import 'ui/design/nt_logo.dart';
 import 'ui/home_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LegacySettings.migrate();
   LicenseRegistry.addLicense(_bundledLicenses);
   runApp(const ProviderScope(child: MyApp()));
 }
