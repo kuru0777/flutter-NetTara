@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/device_model.dart';
 import '../../models/l2_neighbor.dart';
+import '../../models/scan_progress.dart';
 import '../fingerprint/device_classifier.dart';
 import 'banner_probe.dart';
 import 'l2_capture.dart';
@@ -96,16 +97,12 @@ class EnrichmentOptions {
 /// banner'ı dönmesi "kameradır" demektir.
 class DeviceEnrichmentService {
   const DeviceEnrichmentService({
-    BannerProbe bannerProbe = const BannerProbe(),
-    OnvifDiscovery onvifDiscovery = const OnvifDiscovery(),
-    MdnsDiscovery mdnsDiscovery = const MdnsDiscovery(),
-    SnmpProbe? snmpProbe,
-    L2CaptureReader? l2Capture,
-  }) : _bannerProbe = bannerProbe,
-       _onvifDiscovery = onvifDiscovery,
-       _mdnsDiscovery = mdnsDiscovery,
-       _snmpProbe = snmpProbe,
-       _l2Capture = l2Capture;
+    this._bannerProbe = const BannerProbe(),
+    this._onvifDiscovery = const OnvifDiscovery(),
+    this._mdnsDiscovery = const MdnsDiscovery(),
+    this._snmpProbe,
+    this._l2Capture,
+  });
 
   final BannerProbe _bannerProbe;
   final OnvifDiscovery _onvifDiscovery;
@@ -130,6 +127,7 @@ class DeviceEnrichmentService {
     bool Function()? isCancelled,
     void Function(int completed, int total)? onProgress,
     void Function(List<L2Neighbor> neighbors)? onL2Neighbors,
+    void Function(ScanNotice notice)? onNotice,
   }) async {
     final signals = <String, DeviceSignals>{};
     if (!options.isAnyEnabled || devices.isEmpty) return signals;
@@ -141,7 +139,10 @@ class DeviceEnrichmentService {
 
     // --- ONVIF: tüm ağa tek multicast, cihaz başına maliyet yok ---------
     if (options.discoverOnvif && !(isCancelled?.call() ?? false)) {
-      final cameras = await _onvifDiscovery.discover(isCancelled: isCancelled);
+      final cameras = await _onvifDiscovery.discover(
+        bindAddress: options.localIp,
+        isCancelled: isCancelled,
+      );
       for (final camera in cameras) {
         add(
           camera.ip,
@@ -157,7 +158,10 @@ class DeviceEnrichmentService {
 
     // --- mDNS: tüm ağa tek multicast, cihaz başına maliyet yok ----------
     if (options.discoverMdns && !(isCancelled?.call() ?? false)) {
-      final services = await _mdnsDiscovery.discover(isCancelled: isCancelled);
+      final services = await _mdnsDiscovery.discover(
+        bindAddress: options.localIp,
+        isCancelled: isCancelled,
+      );
       for (final service in services) {
         add(
           service.ip,
@@ -186,6 +190,13 @@ class DeviceEnrichmentService {
         'LLDP/CDP keşfi ${outcome.neighbors.length} komşu buldu '
         '(${outcome.status.name}).',
       );
+      if (outcome.status == L2CaptureStatus.libraryMissing) {
+        onNotice?.call(const ScanNotice(ScanNoticeKind.captureDriverMissing));
+      } else if (outcome.status == L2CaptureStatus.error) {
+        onNotice?.call(
+          ScanNotice(ScanNoticeKind.captureFailed, outcome.message),
+        );
+      }
     }
 
     // --- Ağ geçidi işareti ----------------------------------------------
@@ -214,8 +225,9 @@ class DeviceEnrichmentService {
               device.ip,
               DeviceSignals(
                 banners: [info.sysDescr],
-                confirmedProtocols:
-                    info.looksLikeSwitch ? const {'snmp_switch'} : const {},
+                confirmedProtocols: info.looksLikeSwitch
+                    ? const {'snmp_switch'}
+                    : const {},
                 model: info.shortModel,
               ),
             );

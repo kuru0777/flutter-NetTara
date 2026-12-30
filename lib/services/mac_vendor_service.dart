@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/device_model.dart' show kUnknownVendor;
 import 'vendor_text.dart';
 
 /// MAC adresi öneklerini üretici adlarına eşler.
@@ -80,7 +81,7 @@ class MacVendorService {
     }
   }
 
-  /// MAC adresinin üreticisini döndürür. Bulunamazsa `'Bilinmiyor'`.
+  /// MAC adresinin üreticisini döndürür. Bulunamazsa [kUnknownVendor].
   Future<String> getVendor(String mac) async {
     if (!isLoaded) await initialize();
     return lookup(mac);
@@ -98,14 +99,14 @@ class MacVendorService {
   @visibleForTesting
   static String lookupIn(Map<String, String> vendorMap, String mac) {
     final normalized = mac.replaceAll(_separatorRegex, '').toUpperCase();
-    if (normalized.length < 6) return 'Bilinmiyor';
+    if (normalized.length < 6) return kUnknownVendor;
 
     for (final length in _prefixLengths) {
       if (normalized.length < length) continue;
       final hit = vendorMap[normalized.substring(0, length)];
       if (hit != null) return hit;
     }
-    return 'Bilinmiyor';
+    return kUnknownVendor;
   }
 
   Future<String> _localFilePath() async {

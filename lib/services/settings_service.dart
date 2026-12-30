@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'platform_capabilities.dart';
@@ -34,6 +34,9 @@ class SettingsService {
   static const String _querySnmpKey = 'query_snmp';
   static const String _snmpCommunityKey = 'snmp_community';
   static const String _completedStepsKey = 'completed_guide_steps';
+  static const String _languageKey = 'language';
+  static const String _watchMinutesKey = 'watch_minutes';
+  static const String _technicianKey = 'report_technician';
 
   // Keşif zaman aşımı sınırları (ms).
   static const int minProbeTimeout = 200;
@@ -70,6 +73,35 @@ class SettingsService {
 
   Future<void> setThemeMode(ThemeMode theme) =>
       _prefs.setString(_themeKey, theme.toString());
+
+  // --- Dil ----------------------------------------------------------------
+
+  /// Seçilen dilin kodu (`tr`, `en`). Null ise sistem dili kullanılır.
+  String? getLanguage() => _prefs.getString(_languageKey);
+
+  Future<void> setLanguage(String? code) async {
+    if (code == null) {
+      await _prefs.remove(_languageKey);
+    } else {
+      await _prefs.setString(_languageKey, code);
+    }
+  }
+
+  // --- Düzenli tarama -----------------------------------------------------
+
+  /// Uygulama açıkken kaç dakikada bir yeniden taranacağı. 0 = kapalı.
+  int getWatchMinutes() => _prefs.getInt(_watchMinutesKey) ?? 0;
+
+  Future<void> setWatchMinutes(int minutes) =>
+      _prefs.setInt(_watchMinutesKey, minutes < 0 ? 0 : minutes);
+
+  // --- Rapor --------------------------------------------------------------
+
+  /// Raporda "Hazırlayan" satırına yazılan ad.
+  String getTechnician() => _prefs.getString(_technicianKey) ?? '';
+
+  Future<void> setTechnician(String name) =>
+      _prefs.setString(_technicianKey, name.trim());
 
   // --- Zaman aşımları -----------------------------------------------------
 

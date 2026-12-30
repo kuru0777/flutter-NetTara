@@ -91,9 +91,11 @@ class DeviceClassifier {
         evidence.add(
           ClassificationEvidence(
             reason: rule.reason,
+            reasonEn: rule.reasonEn,
             score: rule.score,
-            detail:
-                rule.type == FingerprintRuleType.banner ? signals.model : null,
+            detail: rule.type == FingerprintRuleType.banner
+                ? signals.model
+                : null,
           ),
         );
       }

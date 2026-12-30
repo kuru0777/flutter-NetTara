@@ -27,16 +27,12 @@ import 'probes/snmp_probe.dart';
 /// * Keşif tek porta değil, birden çok yaygın porta bakar.
 class NetworkScanService {
   NetworkScanService({
-    required MacVendorService macVendorService,
-    required HistoryService historyService,
+    required this._macVendorService,
+    required this._historyService,
     ArpTableReader? arpTableReader,
-    DeviceEnrichmentService? enrichmentService,
-    FingerprintCatalogService? catalogService,
-  }) : _macVendorService = macVendorService,
-       _historyService = historyService,
-       _arpReader = arpTableReader ?? ArpTableReader.forCurrentPlatform(),
-       _enrichmentService = enrichmentService,
-       _catalogService = catalogService;
+    this._enrichmentService,
+    this._catalogService,
+  }) : _arpReader = arpTableReader ?? ArpTableReader.forCurrentPlatform();
 
   final MacVendorService _macVendorService;
   final HistoryService _historyService;
@@ -74,7 +70,7 @@ class NetworkScanService {
       yield ScanProgress(
         phase: ScanPhase.failed,
         elapsed: stopwatch.elapsed,
-        error: e.toString(),
+        error: ScanError(ScanErrorKind.unexpected, e.toString()),
       );
     } finally {
       stopwatch.stop();
@@ -91,9 +87,7 @@ class NetworkScanService {
       yield ScanProgress(
         phase: ScanPhase.failed,
         elapsed: stopwatch.elapsed,
-        error:
-            'Taranacak ağ aralığı belirlenemedi. Aktif bir ağ bağlantınız '
-            'olduğundan emin olun veya Ayarlar\'dan özel bir aralık girin.',
+        error: const ScanError.noNetwork(),
       );
       return;
     }
@@ -133,7 +127,9 @@ class NetworkScanService {
           scannedHosts: scanned,
           totalHosts: totalHosts,
           currentTarget: result.ip,
-          devices: const [],
+          // MAC ve tür henüz bilinmiyor ama adresin dolu olduğu kesin;
+          // liste ve adres paneli tarama sürerken dolmaya başlar.
+          devices: _provisionalDevices(aliveHosts),
           elapsed: stopwatch.elapsed,
         );
       }
@@ -177,25 +173,35 @@ class NetworkScanService {
     }
 
     // --- 4. Aşama: Port taraması -----------------------------------------
-    if (config.scansPorts && devices.isNotEmpty) {
-      final totalPorts = devices.length * config.ports.length;
+    final ports = config.effectivePorts;
+    if (ports.isNotEmpty && devices.isNotEmpty) {
+      final totalPorts = devices.length * ports.length;
       var scannedPorts = 0;
-      final withPorts = <Device>[];
+      final current = List<Device>.of(devices);
 
-      for (final device in devices) {
+      // Cihazlar tek tek beklenirse, paketleri sessizce düşüren her cihaz
+      // taramayı bir zaman aşımı kadar uzatır. Soket sınırını aşmayacak
+      // kadar cihaz yan yana taranır.
+      final batchSize = (config.concurrency ~/ ports.length).clamp(1, 16);
+      for (var start = 0; start < devices.length; start += batchSize) {
         if (token.isCancelled) {
           yield _cancelled(
             stopwatch,
             totalHosts,
             scannedHosts: scanned,
-            devices: [...withPorts, ...devices.skip(withPorts.length)],
+            devices: List.unmodifiable(current),
           );
           return;
         }
 
-        final openPorts = await _scanPorts(device.ip, config, token);
-        scannedPorts += config.ports.length;
-        withPorts.add(device.copyWith(openPorts: openPorts));
+        final batch = devices.skip(start).take(batchSize).toList();
+        final results = await Future.wait(
+          batch.map((d) => _scanPorts(d.ip, ports, config, token)),
+        );
+        for (var i = 0; i < batch.length; i++) {
+          current[start + i] = batch[i].copyWith(openPorts: results[i]);
+        }
+        scannedPorts += batch.length * ports.length;
 
         yield ScanProgress(
           phase: ScanPhase.scanningPorts,
@@ -203,12 +209,12 @@ class NetworkScanService {
           totalHosts: totalHosts,
           scannedPorts: scannedPorts,
           totalPorts: totalPorts,
-          currentTarget: device.ip,
-          devices: List.unmodifiable(withPorts),
+          currentTarget: batch.last.ip,
+          devices: List.unmodifiable(current),
           elapsed: stopwatch.elapsed,
         );
       }
-      devices = withPorts;
+      devices = current;
     }
 
     // --- 5. Aşama: Cihaz türü tespiti --------------------------------------
@@ -216,6 +222,7 @@ class NetworkScanService {
     // Port açık olması cihazın ne olduğunu söylemez; banner ve ONVIF
     // yanıtları tahmini kanıta çevirir.
     var l2Neighbors = const <L2Neighbor>[];
+    var notices = const <ScanNotice>[];
     if (config.identifyDevices && devices.isNotEmpty) {
       yield ScanProgress(
         phase: ScanPhase.identifying,
@@ -228,6 +235,7 @@ class NetworkScanService {
       final identified = await _identifyDevices(devices, config, token);
       devices = identified.devices;
       l2Neighbors = identified.neighbors;
+      notices = identified.notices;
 
       if (token.isCancelled) {
         yield _cancelled(
@@ -254,6 +262,7 @@ class NetworkScanService {
       scanType: config.scanType,
       duration: stopwatch.elapsed,
       maxScans: config.maxStoredScans,
+      ranges: [for (final range in config.ranges) range.label],
     );
 
     yield ScanProgress(
@@ -262,6 +271,7 @@ class NetworkScanService {
       totalHosts: totalHosts,
       devices: devices,
       l2Neighbors: l2Neighbors,
+      notices: notices,
       elapsed: stopwatch.elapsed,
     );
   }
@@ -270,26 +280,37 @@ class NetworkScanService {
   ///
   /// Sınıflandırılmış cihazlarla birlikte (varsa) LLDP/CDP ile bulunan L2
   /// komşularını da döndürür.
-  Future<({List<Device> devices, List<L2Neighbor> neighbors})> _identifyDevices(
+  Future<
+    ({
+      List<Device> devices,
+      List<L2Neighbor> neighbors,
+      List<ScanNotice> notices,
+    })
+  >
+  _identifyDevices(
     List<Device> devices,
     ScanConfig config,
     _CancellationToken token,
   ) async {
     final classifier = await _ensureClassifier();
     if (classifier == null) {
-      return (devices: devices, neighbors: const <L2Neighbor>[]);
+      return (
+        devices: devices,
+        neighbors: const <L2Neighbor>[],
+        notices: const <ScanNotice>[],
+      );
     }
 
     final enrichment =
         _enrichmentService ??
         DeviceEnrichmentService(
-          snmpProbe:
-              config.querySnmp
-                  ? SnmpProbe(community: config.snmpCommunity)
-                  : null,
+          snmpProbe: config.querySnmp
+              ? SnmpProbe(community: config.snmpCommunity)
+              : null,
         );
 
     var neighbors = const <L2Neighbor>[];
+    final notices = <ScanNotice>[];
     final signals = await enrichment.collectSignals(
       devices,
       options: EnrichmentOptions(
@@ -303,11 +324,32 @@ class NetworkScanService {
       ),
       isCancelled: () => token.isCancelled,
       onL2Neighbors: (found) => neighbors = found,
+      onNotice: notices.add,
     );
 
+    // ONVIF tek yayınla bütün kabloya sorar: fabrika adresinde (başka alt
+    // ağda) duran kamera da yanıt verebilir. Taranan aralıkta olmadığı için
+    // listede yoktu ve yanıtı çöpe gidiyordu.
+    final known = {for (final d in devices) d.ip};
+    final now = DateTime.now();
+    final outsideRange = [
+      for (final MapEntry(key: ip, value: signal) in signals.entries)
+        if (signal.confirmedProtocols.contains('onvif') && known.add(ip))
+          Device(
+            ip: ip,
+            mac: '',
+            vendor: kUnknownVendor,
+            arpType: ArpEntryType.unknown,
+            lastSeen: now,
+          ),
+    ];
+    final all = [...devices, ...outsideRange]
+      ..sort((a, b) => IpUtils.compareIps(a.ip, b.ip));
+
     return (
-      devices: classifier.classifyAll(devices, signalsByIp: signals),
+      devices: classifier.classifyAll(all, signalsByIp: signals),
       neighbors: neighbors,
+      notices: notices,
     );
   }
 
@@ -435,6 +477,21 @@ class NetworkScanService {
     return e.osError?.message.toLowerCase().contains('refused') ?? false;
   }
 
+  /// Keşif sürerken gösterilen, yalnızca adresi bilinen cihazlar.
+  static List<Device> _provisionalDevices(Map<String, int> aliveHosts) {
+    final devices = [
+      for (final entry in aliveHosts.entries)
+        Device(
+          ip: entry.key,
+          mac: '',
+          vendor: kUnknownVendor,
+          arpType: ArpEntryType.unknown,
+          responseTimeMs: entry.value,
+        ),
+    ]..sort((a, b) => IpUtils.compareIps(a.ip, b.ip));
+    return List.unmodifiable(devices);
+  }
+
   /// Canlı adresleri ARP verisiyle birleştirip [Device] listesi üretir.
   Future<List<Device>> _buildDevices(
     Map<String, int> aliveHosts,
@@ -457,10 +514,9 @@ class NetworkScanService {
         Device(
           ip: entry.key,
           mac: mac,
-          vendor:
-              mac.isEmpty
-                  ? 'Bilinmiyor'
-                  : await _macVendorService.getVendor(mac),
+          vendor: mac.isEmpty
+              ? kUnknownVendor
+              : await _macVendorService.getVendor(mac),
           arpType: arp?.type ?? ArpEntryType.unknown,
           isOnline: true,
           lastSeen: now,
@@ -511,9 +567,9 @@ class NetworkScanService {
       devices.map((device) async {
         if (token.isCancelled) return device;
         try {
-          final addresses = await InternetAddress(
-            device.ip,
-          ).reverse().timeout(const Duration(milliseconds: 1200));
+          final addresses = await InternetAddress(device.ip)
+              .reverse()
+              .timeout(const Duration(milliseconds: 1200));
           final host = addresses.host;
           // Çözümlenemeyen adresler IP'nin kendisini döndürür.
           if (host.isEmpty || host == device.ip) return device;
@@ -529,13 +585,14 @@ class NetworkScanService {
   /// Tek bir cihazın portlarını tarar.
   Future<List<int>> _scanPorts(
     String ip,
+    List<int> ports,
     ScanConfig config,
     _CancellationToken token,
   ) async {
     final openPorts = <int>[];
 
     await Future.wait(
-      config.ports.map((port) async {
+      ports.map((port) async {
         if (token.isCancelled) return;
         try {
           final socket = await Socket.connect(

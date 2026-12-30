@@ -151,10 +151,9 @@ class BannerProbe {
     }
 
     if (buffer.isEmpty) return null;
-    final bytes =
-        buffer.length > maxResponseBytes
-            ? buffer.sublist(0, maxResponseBytes)
-            : buffer;
+    final bytes = buffer.length > maxResponseBytes
+        ? buffer.sublist(0, maxResponseBytes)
+        : buffer;
     // Gömülü cihazlar sık sık geçersiz UTF-8 döndürür.
     return utf8.decode(bytes, allowMalformed: true);
   }

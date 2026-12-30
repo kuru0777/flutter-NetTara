@@ -25,7 +25,6 @@ class PlatformCapabilities {
     required this.defaultPortTimeout,
     required this.scansCommonSubnetsByDefault,
     required this.resolvesHostnamesByDefault,
-    this.arpLimitationNotice,
   });
 
   final PlatformFormFactor formFactor;
@@ -56,9 +55,6 @@ class PlatformCapabilities {
   final bool scansCommonSubnetsByDefault;
 
   final bool resolvesHostnamesByDefault;
-
-  /// ARP kullanılamıyorsa kullanıcıya gösterilecek açıklama.
-  final String? arpLimitationNotice;
 
   bool get isMobile => formFactor == PlatformFormFactor.mobile;
   bool get isDesktop => formFactor == PlatformFormFactor.desktop;
@@ -100,10 +96,6 @@ class PlatformCapabilities {
     defaultPortTimeout: Duration(milliseconds: 1200),
     scansCommonSubnetsByDefault: false,
     resolvesHostnamesByDefault: true,
-    arpLimitationNotice:
-        'Bu cihazda işletim sistemi ARP tablosuna erişime izin vermiyor. '
-        'Cihazlar bulunur ve portları taranır, ancak MAC adresi ile '
-        'üretici bilgisi gösterilemez.',
   );
 
   static const _web = PlatformCapabilities(
@@ -115,9 +107,6 @@ class PlatformCapabilities {
     defaultPortTimeout: Duration(milliseconds: 1200),
     scansCommonSubnetsByDefault: false,
     resolvesHostnamesByDefault: false,
-    arpLimitationNotice:
-        'Tarayıcı ortamında ham ağ erişimi mümkün değildir; NetTara bu '
-        'platformda ağ taraması yapamaz.',
   );
 
   /// Testlerde belirli bir platformu taklit etmek için.
@@ -129,16 +118,3 @@ class PlatformCapabilities {
 }
 
 enum PlatformFormFactor { desktop, mobile, web }
-
-extension PlatformFormFactorLabel on PlatformFormFactor {
-  String get label {
-    switch (this) {
-      case PlatformFormFactor.desktop:
-        return 'Masaüstü';
-      case PlatformFormFactor.mobile:
-        return 'Mobil';
-      case PlatformFormFactor.web:
-        return 'Web';
-    }
-  }
-}

@@ -149,10 +149,9 @@ class BsdArpTableReader extends ArpTableReader {
           ip: match.group(1)!,
           mac: ArpTableReader.normalizeMac(match.group(2)!),
           // BSD'de kalıcı girdiler `permanent` olarak işaretlenir.
-          type:
-              line.contains('permanent')
-                  ? ArpEntryType.static
-                  : ArpEntryType.dynamic,
+          type: line.contains('permanent')
+              ? ArpEntryType.static
+              : ArpEntryType.dynamic,
         ),
       );
     }
@@ -200,10 +199,9 @@ class LinuxArpTableReader extends ArpTableReader {
           ArpEntry(
             ip: neigh.group(1)!,
             mac: ArpTableReader.normalizeMac(neigh.group(2)!),
-            type:
-                state == 'PERMANENT'
-                    ? ArpEntryType.static
-                    : ArpEntryType.dynamic,
+            type: state == 'PERMANENT'
+                ? ArpEntryType.static
+                : ArpEntryType.dynamic,
           ),
         );
         continue;
@@ -215,10 +213,9 @@ class LinuxArpTableReader extends ArpTableReader {
           ArpEntry(
             ip: arp.group(1)!,
             mac: ArpTableReader.normalizeMac(arp.group(2)!),
-            type:
-                line.contains('PERM')
-                    ? ArpEntryType.static
-                    : ArpEntryType.dynamic,
+            type: line.contains('PERM')
+                ? ArpEntryType.static
+                : ArpEntryType.dynamic,
           ),
         );
       }

@@ -67,12 +67,11 @@ class GuideStep {
       expectedResult: map['expectedResult'] as String?,
       onFailure: map['onFailure'] as String?,
       tip: map['tip'] as String?,
-      action:
-          map['action'] == null
-              ? null
-              : GuideAction.fromMap(
-                Map<String, dynamic>.from(map['action'] as Map),
-              ),
+      action: map['action'] == null
+          ? null
+          : GuideAction.fromMap(
+              Map<String, dynamic>.from(map['action'] as Map),
+            ),
     );
   }
 }

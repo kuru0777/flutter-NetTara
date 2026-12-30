@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/address_plan.dart';
 import '../models/device_model.dart';
 import '../models/ip_history_model.dart';
 import '../models/l2_neighbor.dart';
@@ -68,9 +69,9 @@ final scanDiffServiceProvider = Provider((ref) => const ScanDiffService());
 
 final guideServiceProvider = Provider<GuideService>((ref) => GuideService());
 
-/// Yüklenmiş teknisyen kılavuzları.
-final guidesProvider = FutureProvider<List<Guide>>(
-  (ref) => ref.watch(guideServiceProvider).loadAll(),
+/// Verilen dildeki teknisyen kılavuzları.
+final guidesProvider = FutureProvider.family<List<Guide>, String>(
+  (ref, language) => ref.watch(guideServiceProvider).loadAll(language),
 );
 
 /// Kullanıcının tamamladığını işaretlediği kılavuz adımları.
@@ -156,6 +157,28 @@ class ThemeModeController extends AsyncNotifier<ThemeMode> {
   }
 }
 
+// --- Dil -------------------------------------------------------------------
+
+/// Kullanıcının seçtiği dil. Null ise sistem dili kullanılır.
+class LocaleController extends AsyncNotifier<Locale?> {
+  @override
+  Future<Locale?> build() async {
+    final settings = await ref.watch(settingsServiceProvider.future);
+    final code = settings.getLanguage();
+    return code == null ? null : Locale(code);
+  }
+
+  Future<void> set(Locale? locale) async {
+    final settings = await ref.read(settingsServiceProvider.future);
+    await settings.setLanguage(locale?.languageCode);
+    state = AsyncData(locale);
+  }
+}
+
+final localeProvider = AsyncNotifierProvider<LocaleController, Locale?>(
+  LocaleController.new,
+);
+
 // --- Ağ arayüzleri ---------------------------------------------------------
 
 final networkInterfacesProvider = FutureProvider<List<LocalNetworkInterface>>((
@@ -185,10 +208,11 @@ class ValueController<T> extends Notifier<T> {
 ///
 /// Null ise [activeInterfaceProvider] kayıtlı tercihe, o da yoksa
 /// otomatik tespite düşer.
-final selectedInterfaceProvider = NotifierProvider<
-  ValueController<LocalNetworkInterface?>,
-  LocalNetworkInterface?
->(() => ValueController(null));
+final selectedInterfaceProvider =
+    NotifierProvider<
+      ValueController<LocalNetworkInterface?>,
+      LocalNetworkInterface?
+    >(() => ValueController(null));
 
 /// Taramada fiilen kullanılacak arayüz.
 final activeInterfaceProvider = Provider<LocalNetworkInterface?>((ref) {
@@ -201,8 +225,10 @@ final activeInterfaceProvider = Provider<LocalNetworkInterface?>((ref) {
   // Kullanıcı daha önce bir arayüz sabitlediyse onu geri yükle. Arayüz
   // artık mevcut değilse (kablo çıkarılmış, Wi-Fi kapatılmış) otomatik
   // seçime düşülür.
-  final savedName =
-      ref.watch(settingsServiceProvider).value?.getSelectedInterface();
+  final savedName = ref
+      .watch(settingsServiceProvider)
+      .value
+      ?.getSelectedInterface();
   if (savedName != null) {
     for (final iface in interfaces) {
       if (iface.name == savedName) return iface;
@@ -216,10 +242,6 @@ final activeInterfaceProvider = Provider<LocalNetworkInterface?>((ref) {
 
 final scanTypeProvider = NotifierProvider<ValueController<ScanType>, ScanType>(
   () => ValueController(ScanType.simple),
-);
-
-final isAdvancedTabProvider = NotifierProvider<ValueController<bool>, bool>(
-  () => ValueController(false),
 );
 
 /// Ayarlardan ve seçili arayüzden tarama yapılandırmasını üretir.
@@ -323,9 +345,7 @@ class ScanController extends Notifier<ScanProgress> {
     if (config == null) {
       state = const ScanProgress(
         phase: ScanPhase.failed,
-        error:
-            'Taranacak ağ bulunamadı. Bir ağa bağlı olduğunuzdan emin olun '
-            'veya Ayarlar\'dan özel bir IP aralığı tanımlayın.',
+        error: ScanError.noNetwork(),
       );
       return;
     }
@@ -347,7 +367,7 @@ class ScanController extends Notifier<ScanProgress> {
           onError: (Object error) {
             state = state.copyWith(
               phase: ScanPhase.failed,
-              error: error.toString(),
+              error: ScanError(ScanErrorKind.unexpected, error.toString()),
             );
           },
           onDone: () => _subscription = null,
@@ -355,6 +375,28 @@ class ScanController extends Notifier<ScanProgress> {
   }
 
   void cancel() => _scanService.cancel();
+
+  /// Etiketi/notu kaydeder ve ekrandaki listeye hemen yansıtır.
+  ///
+  /// Önceden yalnızca veritabanına yazılıyordu; yeni ad bir sonraki
+  /// taramaya kadar listede ve raporda görünmüyordu.
+  Future<void> labelDevice(Device device, {String? label, String? note}) async {
+    final history = ref.read(historyServiceProvider);
+    await history.setDeviceLabel(device.mac, label: label, note: note);
+    await history.labelInLatestScan(device, label: label, note: note);
+
+    state = state.copyWith(
+      devices: [
+        for (final d in state.devices)
+          if (d.ip == device.ip && d.mac == device.mac)
+            d.withLabel(label: label, note: note)
+          else
+            d,
+      ],
+    );
+    ref.invalidate(ipHistoryProvider);
+    ref.invalidate(scanHistoryProvider);
+  }
 
   void reset() {
     _subscription?.cancel();
@@ -398,21 +440,6 @@ enum DeviceSortMode {
   responseTime,
 }
 
-extension DeviceSortModeLabel on DeviceSortMode {
-  String get label {
-    switch (this) {
-      case DeviceSortMode.ipAscending:
-        return 'IP adresine göre';
-      case DeviceSortMode.vendorAscending:
-        return 'Üreticiye göre';
-      case DeviceSortMode.riskDescending:
-        return 'Risk seviyesine göre';
-      case DeviceSortMode.responseTime:
-        return 'Yanıt süresine göre';
-    }
-  }
-}
-
 final deviceSearchQueryProvider =
     NotifierProvider<ValueController<String>, String>(
       () => ValueController(''),
@@ -428,6 +455,11 @@ final showOnlyWithPortsProvider = NotifierProvider<ValueController<bool>, bool>(
   () => ValueController(false),
 );
 
+/// Yalnızca orta ve yüksek riskli cihazları göster.
+final showOnlyRiskyProvider = NotifierProvider<ValueController<bool>, bool>(
+  () => ValueController(false),
+);
+
 /// Yalnızca çevrimiçi cihazları göster.
 final showOnlyOnlineProvider = NotifierProvider<ValueController<bool>, bool>(
   () => ValueController(false),
@@ -438,6 +470,15 @@ final deviceClassFilterProvider =
     NotifierProvider<ValueController<DeviceClass?>, DeviceClass?>(
       () => ValueController(null),
     );
+
+/// Platform kısıtı bildirimi görünsün mü; kapatılınca oturum boyunca gizlenir.
+final showPlatformNoticeProvider =
+    NotifierProvider<ValueController<bool>, bool>(() => ValueController(true));
+
+/// Alt/yan menüde açık olan bölüm.
+final navIndexProvider = NotifierProvider<ValueController<int>, int>(
+  () => ValueController(0),
+);
 
 /// Masaüstü master-detail düzeninde seçili cihazın kimliği: "MAC|IP".
 /// Yalnızca IP tutmak, DHCP aynı IP'yi başka bir MAC'e taşırsa sağ panelde
@@ -472,13 +513,13 @@ final selectedDeviceProvider = Provider<Device?>((ref) {
 /// boş bir "Yazıcı" filtresi sunmak anlamsız.
 final availableDeviceClassesProvider = Provider<List<DeviceClass>>((ref) {
   final counts = ref.watch(networkStatsProvider).classCounts;
-  final classes =
-      counts.keys.toList()..sort((a, b) {
-        if (a.isSurveillanceRelated != b.isSurveillanceRelated) {
-          return a.isSurveillanceRelated ? -1 : 1;
-        }
-        return (counts[b] ?? 0).compareTo(counts[a] ?? 0);
-      });
+  final classes = counts.keys.toList()
+    ..sort((a, b) {
+      if (a.isSurveillanceRelated != b.isSurveillanceRelated) {
+        return a.isSurveillanceRelated ? -1 : 1;
+      }
+      return (counts[b] ?? 0).compareTo(counts[a] ?? 0);
+    });
   return classes;
 });
 
@@ -489,25 +530,31 @@ final filteredDevicesProvider = Provider<List<Device>>((ref) {
   final sortMode = ref.watch(deviceSortModeProvider);
   final onlyWithPorts = ref.watch(showOnlyWithPortsProvider);
   final onlyOnline = ref.watch(showOnlyOnlineProvider);
+  final onlyRisky = ref.watch(showOnlyRiskyProvider);
   final classFilter = ref.watch(deviceClassFilterProvider);
 
-  var result =
-      devices.where((device) {
-        if (onlyWithPorts && device.openPorts.isEmpty) return false;
-        if (onlyOnline && !device.isOnline) return false;
-        if (classFilter != null &&
-            device.classification.deviceClass != classFilter) {
-          return false;
-        }
-        if (query.isEmpty) return true;
+  var result = devices.where((device) {
+    if (onlyWithPorts && device.openPorts.isEmpty) return false;
+    if (onlyOnline && !device.isOnline) return false;
+    if (onlyRisky &&
+        PortServiceMapper.assessDevice(device.openPorts).index <
+            RiskLevel.medium.index) {
+      return false;
+    }
+    if (classFilter != null &&
+        device.classification.deviceClass != classFilter) {
+      return false;
+    }
+    if (query.isEmpty) return true;
 
-        return device.ip.toLowerCase().contains(query) ||
-            device.mac.toLowerCase().contains(query) ||
-            device.vendor.toLowerCase().contains(query) ||
-            (device.hostname?.toLowerCase().contains(query) ?? false) ||
-            (device.label?.toLowerCase().contains(query) ?? false) ||
-            device.openPorts.any((p) => p.toString().contains(query));
-      }).toList();
+    return device.ip.toLowerCase().contains(query) ||
+        device.mac.toLowerCase().contains(query) ||
+        device.vendor.toLowerCase().contains(query) ||
+        (device.hostname?.toLowerCase().contains(query) ?? false) ||
+        (device.label?.toLowerCase().contains(query) ?? false) ||
+        (device.classification.model?.toLowerCase().contains(query) ?? false) ||
+        device.openPorts.any((p) => p.toString().contains(query));
+  }).toList();
 
   switch (sortMode) {
     case DeviceSortMode.ipAscending:
@@ -536,6 +583,26 @@ final filteredDevicesProvider = Provider<List<Device>>((ref) {
   return result;
 });
 
+// --- Adres paneli -----------------------------------------------------------
+
+/// Taranan aralıkların doluluk durumu; tarama sürerken dolar.
+final addressPlanProvider = Provider<AddressPlan>((ref) {
+  final config = ref.watch(scanConfigProvider);
+  final progress = ref.watch(scanControllerProvider);
+  final devices = ref.watch(scannedDevicesProvider);
+
+  final int? tried = switch (progress.phase) {
+    ScanPhase.idle || ScanPhase.preparing || ScanPhase.failed => 0,
+    ScanPhase.discovering || ScanPhase.cancelled => progress.scannedHosts,
+    _ => null,
+  };
+  return AddressPlan.build(
+    ranges: config?.ranges ?? const [],
+    devices: devices,
+    scannedHosts: tried,
+  );
+});
+
 // --- Geçmiş ----------------------------------------------------------------
 
 final scanHistoryProvider = FutureProvider<List<ScanHistoryEntry>>((ref) async {
@@ -562,6 +629,18 @@ final historyStatsProvider = FutureProvider<HistoryStats>((ref) async {
 final scanDiffProvider = FutureProvider<ScanDiff>((ref) async {
   final history = await ref.watch(scanHistoryProvider.future);
   return ref.watch(scanDiffServiceProvider).compareEntries(history);
+});
+
+/// Son taramada ilk kez görülen cihazların seçim kimlikleri.
+///
+/// İlk taramada karşılaştıracak kayıt olmadığı için boştur; her cihazı
+/// "yeni" diye işaretlemek işareti anlamsızlaştırırdı.
+final newDeviceKeysProvider = Provider<Set<String>>((ref) {
+  final diff = ref.watch(scanDiffProvider).value;
+  if (diff == null) return const {};
+  return {
+    for (final change in diff.appeared) deviceSelectionKey(change.device),
+  };
 });
 
 // --- Özet istatistikler ----------------------------------------------------
@@ -614,14 +693,13 @@ final networkStatsProvider = Provider<NetworkStats>((ref) {
     classCounts: classCounts,
     totalDevices: devices.length,
     onlineDevices: devices.where((d) => d.isOnline).length,
-    riskyDevices:
-        devices
-            .where(
-              (d) =>
-                  PortServiceMapper.assessDevice(d.openPorts).index >=
-                  RiskLevel.medium.index,
-            )
-            .length,
+    riskyDevices: devices
+        .where(
+          (d) =>
+              PortServiceMapper.assessDevice(d.openPorts).index >=
+              RiskLevel.medium.index,
+        )
+        .length,
     newDevices: diff?.appeared.length ?? 0,
     lastScan: history?.isNotEmpty == true ? history!.first.scanDate : null,
   );

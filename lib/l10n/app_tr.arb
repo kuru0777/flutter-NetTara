@@ -1,0 +1,941 @@
+{
+  "@@locale": "tr",
+  "appTagline": "Ağda ne var, hangi adres boş",
+  "navScan": "Ağ",
+  "navMap": "Harita",
+  "navHistory": "Geçmiş",
+  "navGuide": "Kılavuz",
+  "navSettings": "Ayarlar",
+  "back": "Geri",
+  "close": "Kapat",
+  "cancel": "Vazgeç",
+  "delete": "Sil",
+  "save": "Kaydet",
+  "saved": "Kaydedildi",
+  "copy": "Kopyala",
+  "copied": "{x} kopyalandı",
+  "@copied": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "Ekle",
+  "change": "Değiştir",
+  "remove": "Kaldır",
+  "unknown": "Bilinmiyor",
+  "unknownDevice": "Bilinmeyen cihaz",
+  "readyHeadline": "{n} adres taranacak",
+  "@readyHeadline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noNetworkHeadline": "Ağ bulunamadı",
+  "noNetworkHint": "Bir ağa bağlan ya da Ayarlar'dan taranacak aralığı yaz.",
+  "scanHeadline": "{n} cihaz",
+  "@scanHeadline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "scanningHeadline": "%{n}",
+  "@scanningHeadline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stoppedHeadline": "Tarama durdu",
+  "nothingFoundHeadline": "Cihaz bulunamadı",
+  "nothingFoundHint": "Hiçbir adres yanıt vermedi. Kabloyu ve ağı kontrol et, sonra Ayarlar'dan bekleme süresini artırıp yeniden dene.",
+  "stoppedHint": "Durdurana kadar bulunanlar burada kalır.",
+  "failedHeadline": "Tarama yapılamadı",
+  "errorNoNetwork": "Taranacak ağ bulunamadı. Bir ağa bağlan ya da Ayarlar'dan taranacak aralığı yaz.",
+  "errorUnexpected": "Beklenmeyen bir hata oldu: {x}",
+  "@errorUnexpected": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "scanStart": "Ağı tara",
+  "scanAgain": "Yeniden tara",
+  "scanStop": "Durdur",
+  "modeSimple": "Basit",
+  "modeAdvanced": "Gelişmiş",
+  "modeExtreme": "Ekstrem",
+  "modeSimpleHint": "Bağlı olduğun ağdaki cihazları bulur.",
+  "modeAdvancedHint": "Yaygın kamera ve ofis ağlarını da tarar, daha uzun sürer.",
+  "modeAdvancedHintOwn": "Kendi ağını tarar. Yaygın ağları da taramak Ayarlar'dan açılır.",
+  "modeExtremeHint": "Bulduğu her cihazın açık portlarına da bakar.",
+  "phaseIdle": "Hazır",
+  "phasePreparing": "Hazırlanıyor",
+  "phaseDiscovering": "Cihazlar aranıyor",
+  "phaseArp": "MAC adresleri eşleniyor",
+  "phaseHostnames": "Cihaz adları soruluyor",
+  "phasePorts": "Portlara bakılıyor",
+  "phaseIdentifying": "Cihaz türleri belirleniyor",
+  "phaseSaving": "Sonuçlar kaydediliyor",
+  "phaseCompleted": "Tamamlandı",
+  "phaseCancelled": "Durduruldu",
+  "phaseFailed": "Başarısız",
+  "progressDetail": "{a} / {b} adres",
+  "@progressDetail": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "remaining": "kalan {x}",
+  "@remaining": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinSec": "{a} dk {b} sn",
+  "@durationMinSec": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "durationSec": "{n} sn",
+  "@durationSec": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseNetwork": "Taranacak ağ",
+  "networkVirtual": "sanal",
+  "networkAuto": "Ağ seç",
+  "customRanges": "{n} özel aralık",
+  "@customRanges": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "panelTitle": "Adres paneli",
+  "panelFree": "{x} yanıt vermedi, boş olabilir",
+  "@panelFree": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "panelNotScanned": "{x} henüz taranmadı",
+  "@panelNotScanned": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "panelReservedNetwork": "{x} ağ adresi, cihaza verilmez",
+  "@panelReservedNetwork": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "panelReservedBroadcast": "{x} yayın adresi, cihaza verilmez",
+  "@panelReservedBroadcast": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "panelFreeRun": "En uzun boş aralık {a} – {b}",
+  "@panelFreeRun": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "panelNoFree": "Bu blokta boş adres görünmüyor",
+  "panelHint": "Bir adrese dokun: dolu mu, boş mu gör.",
+  "panelSemantics": "{x} bloğunda {n} dolu adres",
+  "@panelSemantics": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHint": "IP, MAC, ad veya port ara",
+  "filterAll": "Hepsi",
+  "filterOnline": "Yanıt verenler",
+  "filterPorts": "Açık portu olanlar",
+  "filterRisky": "Riskli",
+  "sort": "Sırala",
+  "sortIp": "IP adresine göre",
+  "sortVendor": "Üreticiye göre",
+  "sortRisk": "Riske göre",
+  "sortResponse": "Yanıt süresine göre",
+  "noMatch": "Eşleşen cihaz yok",
+  "noMatchHint": "Aramayı ya da filtreyi değiştir.",
+  "clearFilters": "Filtreleri temizle",
+  "notAnswering": "Yanıt vermiyor",
+  "notAnsweringDetail": "ARP kaydı var ama bağlantı isteklerine yanıt vermiyor",
+  "answering": "Yanıt veriyor",
+  "newTag": "Yeni",
+  "colAddress": "Adres",
+  "colDevice": "Cihaz",
+  "colType": "Tür",
+  "colPorts": "Portlar",
+  "selectDevice": "Ayrıntı için listeden bir cihaz seç",
+  "changesHeadlineBoth": "{a} yeni cihaz, {b} cihaz ayrıldı",
+  "@changesHeadlineBoth": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "changesHeadlineNew": "{n} yeni cihaz",
+  "@changesHeadlineNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "changesHeadlineGone": "{n} cihaz artık yanıt vermiyor",
+  "@changesHeadlineGone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "changesHeadlineOther": "Ağda değişiklik var",
+  "changesSubtitle": "Önceki taramaya göre {n} değişiklik",
+  "@changesSubtitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileLimitTitle": "Telefonda MAC adresi görünmez",
+  "mobileLimitBody": "Android, uygulamalara ARP tablosunu göstermiyor. Cihazlar ve portlar bulunur ama MAC adresi ile üretici adı boş kalır. Onları görmek için bilgisayardan tara.",
+  "webLimitBody": "Tarayıcıda ham ağ erişimi yok, NetTara burada tarama yapamaz.",
+  "noticePcapMissing": "Switch komşuluğu okunamadı: bilgisayarda Npcap kurulu değil. npcap.com'dan, \"WinPcap API-compatible Mode\" seçili olarak kurulur.",
+  "noticePcapFailed": "Switch komşuluğu okunamadı: {x}",
+  "@noticePcapFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionIdentity": "Cihaz bilgileri",
+  "sectionType": "Neden {x} diyoruz?",
+  "@sectionType": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionPorts": "Açık portlar",
+  "sectionFindings": "Güvenlik bulguları",
+  "sectionPhoto": "Montaj fotoğrafı",
+  "sectionLabel": "Etiket ve not",
+  "sectionNeighbor": "Bağlı olduğun switch",
+  "fieldIp": "IP adresi",
+  "fieldMac": "MAC adresi",
+  "fieldVendor": "Üretici",
+  "fieldHostname": "Ağ adı",
+  "fieldStatus": "Durum",
+  "fieldResponse": "Yanıt süresi",
+  "fieldArp": "Adres kaydı",
+  "fieldFirstSeen": "İlk görülme",
+  "fieldLastSeen": "Son görülme",
+  "fieldType": "Tür",
+  "fieldConfidence": "Güven",
+  "fieldModel": "Model",
+  "fieldPort": "Port",
+  "fieldCapabilities": "Yetenekler",
+  "fieldPlatform": "Platform",
+  "fieldChassis": "Şasi kimliği",
+  "fieldSoftware": "Yazılım",
+  "arpDynamic": "Dinamik (DHCP)",
+  "arpStatic": "Statik",
+  "neighborConfirmed": "{x} ile switch'in kendisi bildirdi.",
+  "@neighborConfirmed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "openWeb": "Web arayüzünü aç",
+  "copyRtsp": "RTSP adresini kopyala",
+  "rtspLabel": "RTSP adresi",
+  "openGuide": "Kılavuzu aç",
+  "noGuide": "Bu cihaz türü için kılavuz yok",
+  "unknownService": "Bilinmeyen servis",
+  "noPortsChecked": "Portlara bakmak için Ekstrem tarama yap.",
+  "labelField": "Etiket",
+  "labelHint": "Kamera 3, otopark girişi",
+  "noteField": "Not",
+  "noteHint": "Kablo numarası, montaj yeri, kurulum tarihi",
+  "labelNotPersistent": "MAC adresi okunamadı. Etiket bu taramaya ve raporuna yazılır, sonraki taramaya taşınmaz.",
+  "photoAdd": "Fotoğraf ekle",
+  "photoHint": "Kameranın takıldığı yeri çek, sonraki bakımda aramazsın.",
+  "photoOpenFailed": "Fotoğraf açılamadı",
+  "photoAddFailed": "Fotoğraf eklenemedi: {x}",
+  "@photoAddFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "photoRemoveFailed": "Fotoğraf kaldırılamadı: {x}",
+  "@photoRemoveFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "imageGroup": "Görsel",
+  "mapTitle": "Kablo şeması",
+  "mapEmpty": "Şema taramadan çizilir",
+  "mapEmptyHint": "Ağı bir kez tara, cihazlar burada bağlandıkları yere göre dizilir.",
+  "mapMeasured": "Switch bildirdi",
+  "mapGuessed": "Tahmin",
+  "mapGuessHint": "Düz çizgiler switch'in kendi bildirdiği bağlantılardır, kesik çizgiler tahmindir. Kesin bağlantı için bilgisayarı switch'e kabloyla tak ve Ayarlar'dan LLDP/CDP'yi aç.",
+  "thisComputer": "Bu bilgisayar",
+  "thisPhone": "Bu telefon",
+  "gateway": "Ağ geçidi",
+  "unknownNeighbor": "Bilinmeyen komşu",
+  "historyScans": "Taramalar",
+  "historyDevices": "Cihazlar",
+  "historyEmpty": "Henüz kayıtlı tarama yok",
+  "historyEmptyHint": "Her tarama buraya kaydedilir. İkisini karşılaştırınca neyin değiştiğini görürsün.",
+  "historyDevicesEmpty": "Henüz izlenen cihaz yok",
+  "historyDevicesEmptyHint": "MAC adresi okunan cihazların hangi IP'leri kullandığı burada birikir.",
+  "historyLoadFailed": "Geçmiş okunamadı: {x}",
+  "@historyLoadFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDetailTitle": "Tarama ayrıntısı",
+  "compare": "Karşılaştır",
+  "compareTitle": "Karşılaştırma",
+  "compareNeedTwo": "Karşılaştırmak için iki tarama gerekir",
+  "compareNeedTwoHint": "Şu an {n} kayıtlı tarama var.",
+  "@compareNeedTwoHint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "compareScanA": "Tarama A",
+  "compareScanB": "Tarama B",
+  "compareSame": "Aynı tarama seçili, iki farklı tarama seç.",
+  "compareNoChange": "Bu iki tarama arasında değişiklik yok",
+  "compareNew": "Yeni",
+  "compareGone": "Ayrılan",
+  "compareIp": "IP değişen",
+  "compareOpened": "Port açılan",
+  "compareClosed": "Port kapanan",
+  "changeAppeared": "Yeni cihaz",
+  "changeDisappeared": "Cihaz ayrıldı",
+  "changeIp": "IP değişti",
+  "changePortsOpened": "Yeni port açıldı",
+  "changePortsClosed": "Port kapandı",
+  "changeSummaryAppeared": "{name} ({ip}) ağa katıldı",
+  "@changeSummaryAppeared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSummaryDisappeared": "{name} ({ip}) artık yanıt vermiyor",
+  "@changeSummaryDisappeared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSummaryIp": "{name}: {from}, şimdi {to}",
+  "@changeSummaryIp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSummaryOpened": "{name} ({ip}) üzerinde {ports} portu açıldı",
+  "@changeSummaryOpened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      },
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSummaryClosed": "{name} ({ip}) üzerinde {ports} portu kapandı",
+  "@changeSummaryClosed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      },
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "ipStatic": "Statik",
+  "ipDynamic": "Dinamik",
+  "ipUnknown": "Belirsiz",
+  "confidenceLow": "Düşük güven",
+  "confidenceMedium": "Orta güven",
+  "confidenceHigh": "Yüksek güven",
+  "observedDays": "{n} gündür izleniyor",
+  "@observedDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "observedHours": "{n} saattir izleniyor",
+  "@observedHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "distinctIps": "{n} farklı IP",
+  "@distinctIps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seenTimes": "{n} kez",
+  "@seenTimes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "guideTitle": "Kılavuz",
+  "guideCamera": "Kamera",
+  "guideSwitch": "Switch",
+  "guideLoadFailed": "Kılavuz açılamadı: {x}",
+  "@guideLoadFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "guideSearchHint": "Ara: RTSP, PoE, 554",
+  "guideNoResult": "\"{x}\" kılavuzda geçmiyor",
+  "@guideNoResult": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "guideProgress": "{a} / {b} adım bitti",
+  "@guideProgress": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "guideAllDone": "Bütün adımlar bitti",
+  "guideReset": "Sıfırla",
+  "guideKeyFact": "Önce şunu bil",
+  "guideExpected": "Beklenen sonuç",
+  "guideFailure": "Olmazsa",
+  "guideTip": "Saha ipucu",
+  "guideDetails": "Ayrıntılar",
+  "guideHideDetails": "Ayrıntıları gizle",
+  "guideMarkDone": "Bitti olarak işaretle",
+  "guideScanFirst": "Önce bir tarama yap, sonra rapor al",
+  "guideRangesExist": "Bu aralıklar zaten ekli",
+  "guideRangesAdded": "{n} aralık eklendi, artık bu ağlar taranır. Ayarlar'dan kaldırabilirsin.",
+  "@guideRangesAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "poeTitle": "PoE hesabı",
+  "poeOpen": "PoE hesabını aç",
+  "poeAddCameras": "Kamera ekle",
+  "poeCameras": "Kameralar",
+  "poeSwitchBudget": "Switch'in PoE bütçesi",
+  "poeEach": "adet başı yaklaşık {n} W",
+  "@poeEach": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "poeLoad": "Kameraların yükü",
+  "poeSafeLimit": "Güvenli sınır (%80)",
+  "poeRemaining": "Kalan",
+  "poeOk": "Bütçe yeterli",
+  "poeTight": "Sınırda, pay kalmıyor",
+  "poeOver": "Bütçe yetmiyor",
+  "poeOkAdvice": "Bu switch kameraları rahat besler.",
+  "poeTightAdvice": "Yük, bütçenin %80'ini aşıyor. Gece IR açılınca kameralar düşebilir. Bir üst model switch ya da ek enjektör kullan.",
+  "poeOverAdvice": "Yük, switch'in verebildiğinden fazla. Kameralar bir görünüp bir kaybolur. İki switch'e böl ya da daha güçlü switch kullan.",
+  "poeNote": "Değerler tipik tüketimdir. Kesin rakam kameranın veri sayfasında yazar.",
+  "poeFixed": "Sabit kamera (bullet/dome)",
+  "poeIr": "IR gece görüşlü kamera",
+  "poePtz": "PTZ, motorlu kamera",
+  "poeHeater": "Isıtıcılı dış mekan kamerası",
+  "decrease": "Azalt",
+  "increase": "Artır",
+  "settingsLook": "Görünüm",
+  "settingsTheme": "Tema",
+  "themeSystem": "Sistem",
+  "themeLight": "Açık",
+  "themeDark": "Koyu",
+  "settingsLanguage": "Dil",
+  "languageSystem": "Sistem",
+  "settingsNetwork": "Taranacak ağ",
+  "settingsInterface": "Ağ bağlantısı",
+  "settingsInterfaceHint": "Yanlış ağ taranıyorsa doğrusunu buradan seç. VMware ve WSL gibi sanal ağlar sona atılır.",
+  "settingsInterfaceNone": "Bağlı bir ağ bulunamadı",
+  "settingsInterfaceFailed": "Ağlar listelenemedi: {x}",
+  "@settingsInterfaceFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRanges": "Özel aralıklar",
+  "settingsRangesHint": "Aralık eklersen yalnız onlar taranır. Örnek: 192.168.50.0/24",
+  "rangeNeedsCidr": "Aralığı 192.168.1.0/24 biçiminde yaz",
+  "rangeInvalid": "Aralık geçersiz ya da çok geniş (en fazla 65536 adres)",
+  "rangeExists": "Bu aralık zaten ekli",
+  "settingsWatch": "Düzenli tarama",
+  "settingsWatchHint": "NetTara açıkken ağı aralıklarla yeniden tarar ve değişeni ana ekranda gösterir. Uygulama kapanınca durur.",
+  "watchOff": "Kapalı",
+  "watchMinutes": "{n} dk",
+  "@watchMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "watchNext": "Sıradaki tarama {x}",
+  "@watchNext": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSpeed": "Tarama hızı",
+  "settingsProbe": "Adres bekleme süresi",
+  "settingsProbeHint": "Kısa süre taramayı hızlandırır, yavaş cihazı kaçırabilir.",
+  "settingsPort": "Port bekleme süresi",
+  "settingsPortHint": "IP kameralar çoğu zaman daha uzun süre ister.",
+  "settingsConcurrency": "Aynı anda denenen adres",
+  "settingsConcurrencyHint": "Çok yüksek değer sonuçları bozabilir.",
+  "settingsHostnames": "Cihaz adlarını sor",
+  "settingsHostnamesHint": "Ağ adını DNS'ten okur, taramayı biraz uzatır.",
+  "settingsCommon": "Yaygın ağları da tara",
+  "settingsCommonHint": "Gelişmiş ve Ekstrem modda 12 yaygın ağı ekler, 3000'den fazla adres demektir.",
+  "settingsIdentify": "Cihaz tanıma",
+  "settingsIdentifyToggle": "Cihaz türünü bul",
+  "settingsIdentifyHint": "Cihazın kendini nasıl tanıttığını okur: kamera, switch, yazıcı.",
+  "settingsOnvif": "ONVIF ile kamera ara",
+  "settingsOnvifHint": "Kameralar kendi model adını söyler, en güvenilir yol budur.",
+  "settingsMdns": "mDNS ile yazıcı ve TV ara",
+  "settingsMdnsHint": "Cihazların kendi duyurularını dinler.",
+  "settingsLldp": "LLDP/CDP ile switch portunu bul",
+  "settingsLldpHint": "Bağlı olduğun switch'i ve portu öğrenir. 45 saniye kadar dinler, Windows'ta Npcap ister.",
+  "settingsDesktopOnly": "Yalnız bilgisayarda",
+  "settingsSnmp": "SNMP ile switch modelini oku",
+  "settingsSnmpHint": "Kurumsal ağlarda alarm üretebilir, açmadan önce uyarıyı oku.",
+  "snmpDialogTitle": "SNMP sorgusu açılsın mı?",
+  "snmpDialogBody": "Cihazlara \"public\" parolasıyla istek gönderilir. Kurumsal ağlarda güvenlik yazılımı bunu izinsiz erişim denemesi sayabilir. Yalnız tarama iznin olan ağda aç ve müşteriye önceden haber ver.",
+  "snmpDialogConfirm": "SNMP'yi aç",
+  "settingsData": "Kayıtlar",
+  "dataSummary": "{a} tarama, {b} izlenen cihaz",
+  "@dataSummary": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "dataOldest": "En eski kayıt {x}",
+  "@dataOldest": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "dataReadFailed": "Kayıtlar okunamadı: {x}",
+  "@dataReadFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "dataDeleteOld": "90 günden eskileri sil",
+  "dataDeletedOld": "{n} eski tarama silindi",
+  "@dataDeletedOld": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dataDeleteAll": "Bütün geçmişi sil",
+  "dataDeleteAllTitle": "Bütün geçmiş silinsin mi?",
+  "dataDeleteAllBody": "Taramalar, cihazların IP geçmişi ve verdiğin etiketler silinir. Geri alınamaz.",
+  "dataDeletedAll": "Bütün geçmiş silindi",
+  "deleteScan": "Bu taramayı sil",
+  "settingsAbout": "NetTara hakkında",
+  "aboutVersion": "Sürüm {x}",
+  "@aboutVersion": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutEmail": "E-posta ile yaz",
+  "aboutWebsite": "Web sitesi",
+  "aboutLicenses": "Açık kaynak lisansları",
+  "emailCopied": "E-posta adresi panoya kopyalandı",
+  "browserFailed": "Tarayıcı açılamadı, adres kopyalandı: {x}",
+  "@browserFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTitle": "Rapor al",
+  "reportCustomer": "Müşteri veya yer",
+  "reportCustomerHint": "Raporun başlığında görünür",
+  "reportTechnician": "Hazırlayan",
+  "formatPdf": "PDF rapor",
+  "formatPdfHint": "Müşteriye teslim için, adres paneli ve cihaz listesiyle",
+  "formatCsv": "CSV",
+  "formatCsvHint": "Excel ve Google Sheets açar",
+  "formatJson": "JSON",
+  "formatJsonHint": "Başka bir sisteme aktarmak için",
+  "formatText": "Metin",
+  "formatTextHint": "Mesaja yapıştırılacak düz özet",
+  "reportSaved": "Rapor kaydedildi: {x}",
+  "@reportSaved": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "reportReady": "Rapor hazır",
+  "reportFailed": "Rapor alınamadı: {x}",
+  "@reportFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSubject": "NetTara ağ raporu",
+  "reportHeading": "Ağ raporu",
+  "reportDate": "Tarih",
+  "reportNetwork": "Ağ",
+  "reportMode": "Tarama",
+  "reportDevices": "Cihazlar",
+  "reportSurveillance": "Kamera, kayıt cihazı ve switch",
+  "reportOther": "Diğer cihazlar",
+  "reportFindings": "Güvenlik bulguları",
+  "reportNoFindings": "Bakılan portlarda dikkat gerektiren bir servis bulunmadı.",
+  "reportPortsNotChecked": "Bu taramada portlara bakılmadı.",
+  "reportAddressPanel": "Adres paneli {x}",
+  "@reportAddressPanel": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "reportAddressPanelNote": "Dolu kareler yanıt veren adreslerdir. Boş kareler tarama anında yanıt vermedi.",
+  "reportPage": "Sayfa {a} / {b}",
+  "@reportPage": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFooter": "NetTara ile hazırlandı",
+  "colStatus": "Durum",
+  "colLabel": "Etiket",
+  "colArp": "ARP türü",
+  "colResponseMs": "Yanıt süresi (ms)",
+  "colRisk": "Risk",
+  "classIpCamera": "IP kamera",
+  "classNvr": "Kayıt cihazı",
+  "classSwitch": "Switch",
+  "classRouter": "Router",
+  "classAccessPoint": "Erişim noktası",
+  "classPrinter": "Yazıcı",
+  "classNas": "Depolama",
+  "classVoip": "IP telefon",
+  "classComputer": "Bilgisayar",
+  "classMobile": "Telefon, tablet",
+  "classMedia": "TV, medya",
+  "classSmartHome": "Akıllı ev",
+  "classUps": "UPS",
+  "classIndustrial": "Endüstriyel",
+  "classVm": "Sanal makine",
+  "classUnknown": "Tanınmayan",
+  "countIpCamera": "{n} IP kamera",
+  "@countIpCamera": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countNvr": "{n} kayıt cihazı",
+  "@countNvr": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countSwitch": "{n} switch",
+  "@countSwitch": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countRouter": "{n} router",
+  "@countRouter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countAccessPoint": "{n} erişim noktası",
+  "@countAccessPoint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countPrinter": "{n} yazıcı",
+  "@countPrinter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countNas": "{n} depolama cihazı",
+  "@countNas": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countVoip": "{n} IP telefon",
+  "@countVoip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countComputer": "{n} bilgisayar",
+  "@countComputer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countMobile": "{n} telefon veya tablet",
+  "@countMobile": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countMedia": "{n} TV veya medya cihazı",
+  "@countMedia": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countSmartHome": "{n} akıllı ev cihazı",
+  "@countSmartHome": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countUps": "{n} UPS",
+  "@countUps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countIndustrial": "{n} endüstriyel cihaz",
+  "@countIndustrial": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countVm": "{n} sanal makine",
+  "@countVm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countUnknown": "{n} tanınmayan cihaz",
+  "@countUnknown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "certaintyNone": "Belirsiz",
+  "certaintyLow": "Olabilir",
+  "certaintyMedium": "Muhtemel",
+  "certaintyHigh": "Büyük olasılıkla",
+  "certaintyConfirmed": "Doğrulandı",
+  "riskNone": "Risk yok",
+  "riskLow": "Düşük risk",
+  "riskMedium": "Orta risk",
+  "riskHigh": "Yüksek risk",
+  "capOther": "Diğer",
+  "capRepeater": "Yineleyici",
+  "capBridge": "Switch",
+  "capAp": "Erişim noktası",
+  "capRouter": "Yönlendirici",
+  "capPhone": "Telefon",
+  "capDocsis": "DOCSIS",
+  "capStation": "Uç cihaz",
+  "capHost": "Bilgisayar",
+  "port21": "Parola şifresiz gider. Mümkünse SFTP kullan.",
+  "port22": "Şifreli yönetim erişimi. Parola yerine anahtar kullan.",
+  "port23": "Her şey şifresiz gider. Kapat, yerine SSH kullan.",
+  "port80": "Web arayüzü şifresiz. Kamera parolası düz metin gidebilir.",
+  "port139": "Eski dosya paylaşımı, çoğu zaman gerekmez.",
+  "port445": "Fidye yazılımlarının en çok kullandığı port. Dışarıya kapalı olmalı.",
+  "port554": "Kamera görüntüsü. Parola kapalıysa herkes izleyebilir.",
+  "port1883": "Şifresiz IoT mesajları.",
+  "port3389": "Uzak masaüstü. Parola denemelerinin başlıca hedefi.",
+  "port8899": "Kamera yönetimi. Fabrika parolası çoğu zaman değiştirilmez.",
+  "port9100": "Doğrudan yazdırma, parola sormaz."
+}

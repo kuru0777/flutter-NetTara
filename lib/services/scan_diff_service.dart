@@ -22,22 +22,7 @@ enum ChangeKind {
   portsClosed,
 }
 
-extension ChangeKindLabel on ChangeKind {
-  String get label {
-    switch (this) {
-      case ChangeKind.appeared:
-        return 'Yeni cihaz';
-      case ChangeKind.disappeared:
-        return 'Cihaz ayrıldı';
-      case ChangeKind.ipChanged:
-        return 'IP değişti';
-      case ChangeKind.portsOpened:
-        return 'Yeni port açıldı';
-      case ChangeKind.portsClosed:
-        return 'Port kapandı';
-    }
-  }
-
+extension ChangeKindMeta on ChangeKind {
   /// Kullanıcının dikkatini gerektirip gerektirmediği.
   ///
   /// Yeni bir cihazın ağa katılması ve yeni port açılması güvenlik
@@ -65,23 +50,6 @@ class DeviceChange {
 
   /// [ChangeKind.portsOpened] / [ChangeKind.portsClosed] için port listesi.
   final List<int> affectedPorts;
-
-  String get summary {
-    switch (kind) {
-      case ChangeKind.appeared:
-        return '${device.displayName} (${device.ip}) ağa katıldı';
-      case ChangeKind.disappeared:
-        return '${device.displayName} (${device.ip}) artık yanıt vermiyor';
-      case ChangeKind.ipChanged:
-        return '${device.displayName}: $previousIp → ${device.ip}';
-      case ChangeKind.portsOpened:
-        return '${device.displayName} (${device.ip}) üzerinde '
-            '${affectedPorts.join(", ")} portu açıldı';
-      case ChangeKind.portsClosed:
-        return '${device.displayName} (${device.ip}) üzerinde '
-            '${affectedPorts.join(", ")} portu kapandı';
-    }
-  }
 }
 
 /// İki tarama karşılaştırmasının sonucu.
@@ -135,11 +103,16 @@ class ScanDiffService {
   ///
   /// Eşleştirme MAC adresine göre yapılır; MAC'i olmayan cihazlar
   /// (ARP kaydı alınamamış) IP'ye göre eşleştirilir.
+  ///
+  /// [comparePorts] yalnızca iki taramada da aynı portlara bakıldıysa true
+  /// verilmelidir. Basit bir taramanın ardından Ekstrem tarama yapılınca
+  /// bütün portlar "yeni açıldı" diye bildiriliyordu.
   ScanDiff compare({
     required List<Device> previous,
     required List<Device> current,
     DateTime? previousDate,
     DateTime? currentDate,
+    bool comparePorts = true,
   }) {
     final previousByKey = {for (final d in previous) _keyOf(d): d};
     final currentByKey = {for (final d in current) _keyOf(d): d};
@@ -164,6 +137,8 @@ class ScanDiffService {
           ),
         );
       }
+
+      if (!comparePorts) continue;
 
       final beforePorts = before.openPorts.toSet();
       final nowPorts = now.openPorts.toSet();
@@ -220,15 +195,25 @@ class ScanDiffService {
   ScanDiff compareEntries(List<ScanHistoryEntry> lastTwo) {
     if (lastTwo.length < 2) return const ScanDiff.empty();
     // getScanHistory en yeniden eskiye sıralar.
-    final current = lastTwo[0];
-    final previous = lastTwo[1];
+    return compareScans(older: lastTwo[1], newer: lastTwo[0]);
+  }
+
+  /// İki kayıtlı taramayı karşılaştırır.
+  ScanDiff compareScans({
+    required ScanHistoryEntry older,
+    required ScanHistoryEntry newer,
+  }) {
     return compare(
-      previous: previous.devices,
-      current: current.devices,
-      previousDate: previous.scanDate,
-      currentDate: current.scanDate,
+      previous: older.devices,
+      current: newer.devices,
+      previousDate: older.scanDate,
+      currentDate: newer.scanDate,
+      comparePorts: _checkedAllPorts(older) == _checkedAllPorts(newer),
     );
   }
+
+  static bool _checkedAllPorts(ScanHistoryEntry entry) =>
+      entry.scanType == ScanType.extreme;
 
   /// MAC varsa MAC, yoksa IP anahtarı.
   static String _keyOf(Device device) {

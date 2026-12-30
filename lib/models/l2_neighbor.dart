@@ -20,31 +20,6 @@ enum L2Capability {
   host,
 }
 
-extension L2CapabilityLabel on L2Capability {
-  String get label {
-    switch (this) {
-      case L2Capability.other:
-        return 'Diğer';
-      case L2Capability.repeater:
-        return 'Yineleyici';
-      case L2Capability.bridge:
-        return 'Switch';
-      case L2Capability.wlanAccessPoint:
-        return 'Erişim Noktası';
-      case L2Capability.router:
-        return 'Yönlendirici';
-      case L2Capability.telephone:
-        return 'Telefon';
-      case L2Capability.docsis:
-        return 'DOCSIS';
-      case L2Capability.stationOnly:
-        return 'Uç İstasyon';
-      case L2Capability.host:
-        return 'Sunucu/İstemci';
-    }
-  }
-}
-
 /// Bir LLDP/CDP çerçevesinden çözülen komşu cihaz bilgisi.
 ///
 /// Bu, taranan bir [Device]'ın "kanıta dayalı" L2 komşusudur: hangi switch'e,
@@ -107,13 +82,14 @@ class L2Neighbor {
   /// Komşuyu taranan bir cihazla eşlemek için en olası IP (ilk yönetim IP'si).
   String? get primaryIp => managementIps.isEmpty ? null : managementIps.first;
 
-  /// Kullanıcıya gösterilecek kısa ad: sistem adı > platform > şasi kimliği.
-  String get displayName =>
-      systemName?.trim().isNotEmpty == true
-          ? systemName!.trim()
-          : (platform?.trim().isNotEmpty == true
-              ? platform!.trim()
-              : (chassisId ?? 'Bilinmeyen komşu'));
+  /// Kısa ad: sistem adı > platform > şasi kimliği. Hiçbiri yoksa null.
+  String? get displayName {
+    for (final value in [systemName, platform, chassisId]) {
+      final trimmed = value?.trim() ?? '';
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+    return null;
+  }
 
   @override
   String toString() =>

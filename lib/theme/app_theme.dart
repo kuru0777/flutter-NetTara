@@ -1,108 +1,172 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class AppTheme {
-  static const Color _seedColor = Color(0xFF3B82F6);
+import '../ui/design/nt_colors.dart';
+import '../ui/design/nt_text.dart';
 
-  // Not: Önceki sürüm `fontFamily: 'Inter'` tanımlıyordu ama Inter fontu
-  // pubspec'te bundle edilmemişti; Flutter sessizce platform varsayılanına
-  // düşüyordu. Font paketlenene kadar platform varsayılanı açıkça kullanılır.
+abstract final class AppTheme {
+  static ThemeData get lightTheme => _build(Brightness.light, NtColors.light);
 
-  // Light Theme
-  static ThemeData get lightTheme {
-    return ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: _seedColor,
-        brightness: Brightness.light,
-      ),
-      useMaterial3: true,
-      textTheme: _textTheme,
-      cardTheme: _lightCardTheme,
-      appBarTheme: _appBarTheme,
-      elevatedButtonTheme: _elevatedButtonTheme,
-      inputDecorationTheme: _inputDecorationTheme,
+  static ThemeData get darkTheme => _build(Brightness.dark, NtColors.dark);
+
+  static ThemeData _build(Brightness brightness, NtColors c) {
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: NtColors.yellow,
+          brightness: brightness,
+        ).copyWith(
+          primary: c.accent,
+          onPrimary: c.onAccent,
+          secondary: c.text,
+          onSecondary: c.surface,
+          surface: c.surface,
+          onSurface: c.text,
+          onSurfaceVariant: c.textSoft,
+          outline: c.line,
+          outlineVariant: c.line,
+          error: c.danger,
+        );
+
+    const shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(8)),
     );
-  }
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 18, vertical: 12);
+    const buttonSize = Size(48, 50);
 
-  // Dark Theme
-  static ThemeData get darkTheme {
     return ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: _seedColor,
-        brightness: Brightness.dark,
-      ),
       useMaterial3: true,
-      textTheme: _textTheme,
-      cardTheme: _darkCardTheme,
-      appBarTheme: _appBarTheme,
-      elevatedButtonTheme: _elevatedButtonTheme,
-      inputDecorationTheme: _inputDecorationTheme,
-    );
-  }
-
-  // Text Theme
-  static const TextTheme _textTheme = TextTheme(
-    headlineLarge: TextStyle(
-      fontSize: 32,
-      fontWeight: FontWeight.bold,
-      letterSpacing: -0.5,
-    ),
-    headlineMedium: TextStyle(
-      fontSize: 24,
-      fontWeight: FontWeight.w600,
-      letterSpacing: -0.25,
-    ),
-    titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-    bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
-    bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
-  );
-
-  // Card Themes
-  static final CardThemeData _lightCardTheme = CardThemeData(
-    elevation: 2,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-  );
-
-  static final CardThemeData _darkCardTheme = CardThemeData(
-    elevation: 4,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-  );
-
-  // App Bar Theme
-  static const AppBarTheme _appBarTheme = AppBarTheme(
-    elevation: 0,
-    centerTitle: true,
-    titleTextStyle: TextStyle(
-      fontSize: 20,
-      fontWeight: FontWeight.w600,
-      color: Colors.white,
-    ),
-  );
-
-  // Elevated Button Theme
-  static final ElevatedButtonThemeData _elevatedButtonTheme =
-      ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          elevation: 2,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+      brightness: brightness,
+      colorScheme: scheme,
+      extensions: [c],
+      fontFamily: NtText.family,
+      scaffoldBackgroundColor: c.page,
+      dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
+      textTheme: TextTheme(
+        headlineLarge: NtText.headline,
+        headlineMedium: NtText.title,
+        titleLarge: NtText.section,
+        titleMedium: NtText.strong,
+        bodyLarge: NtText.body,
+        bodyMedium: NtText.body,
+        bodySmall: NtText.small,
+        labelLarge: NtText.label,
+      ).apply(bodyColor: c.text, displayColor: c.text),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: c.accent,
+          foregroundColor: c.onAccent,
+          disabledBackgroundColor: c.line,
+          disabledForegroundColor: c.textSoft,
+          textStyle: NtText.strong,
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: shape,
         ),
-      );
-
-  // Input Decoration Theme
-  static final InputDecorationTheme _inputDecorationTheme =
-      InputDecorationTheme(
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: c.text,
+          side: BorderSide(color: c.textSoft, width: 1.5),
+          textStyle: NtText.strong,
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: shape,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: c.text,
+          textStyle: NtText.strong,
+          minimumSize: const Size(48, 48),
+          shape: shape,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: c.text,
+          minimumSize: const Size(48, 48),
+          shape: shape,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
+        fillColor: c.page,
+        hintStyle: NtText.body.copyWith(color: c.textSoft),
+        labelStyle: NtText.body.copyWith(color: c.textSoft),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
+          horizontal: 14,
+          vertical: 14,
         ),
-      );
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: c.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: c.line),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: c.text, width: 2),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.onAccent : c.textSoft,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.accent : c.page,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.onAccent : c.textSoft,
+        ),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: c.text,
+        inactiveTrackColor: c.line,
+        thumbColor: c.text,
+        overlayColor: c.text.withValues(alpha: 0.12),
+        valueIndicatorColor: c.text,
+        valueIndicatorTextStyle: NtText.label.copyWith(color: c.surface),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: brightness == Brightness.light
+            ? NtColors.ink
+            : const Color(0xFFF1F4F5),
+        contentTextStyle: NtText.body.copyWith(
+          color: brightness == Brightness.light
+              ? const Color(0xFFFFFFFF)
+              : NtColors.ink,
+        ),
+        shape: shape,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.surface,
+        titleTextStyle: NtText.title.copyWith(fontSize: 26, color: c.text),
+        contentTextStyle: NtText.body.copyWith(color: c.text),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: c.surface,
+        textStyle: NtText.body.copyWith(color: c.text),
+        shape: shape,
+      ),
+      tooltipTheme: TooltipThemeData(
+        textStyle: NtText.small.copyWith(color: const Color(0xFFFFFFFF)),
+        decoration: const BoxDecoration(
+          color: NtColors.ink,
+          borderRadius: BorderRadius.all(Radius.circular(6)),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: c.text),
+    );
+  }
 }

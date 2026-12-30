@@ -12,12 +12,16 @@ class ScanHistoryEntry {
   /// Taramanın sürdüğü süre. Eski kayıtlarda bulunmayabilir.
   final Duration? duration;
 
+  /// Taranan aralıklar (CIDR). Eski kayıtlarda boştur.
+  final List<String> ranges;
+
   const ScanHistoryEntry({
     required this.id,
     required this.scanDate,
     required this.devices,
     this.scanType,
     this.duration,
+    this.ranges = const [],
   });
 
   int get deviceCount => devices.length;

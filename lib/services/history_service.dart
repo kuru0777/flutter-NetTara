@@ -59,6 +59,7 @@ class HistoryService {
     ScanType? scanType,
     Duration? duration,
     int maxScans = defaultMaxScans,
+    List<String> ranges = const [],
   }) async {
     final db = await _database;
     final now = DateTime.now();
@@ -71,6 +72,7 @@ class HistoryService {
         'scanDate': now.toIso8601String(),
         'scanType': scanType?.name,
         'durationMs': duration?.inMilliseconds,
+        'ranges': ranges,
         'devices': enriched.map(SerializableDevice.toMap).toList(),
       });
       await _updateIpHistory(txn, enriched, now);
@@ -107,6 +109,7 @@ class HistoryService {
         device.copyWith(
           firstSeen: history.firstSeen ?? device.lastSeen,
           label: device.label ?? history.label,
+          note: device.note ?? history.note,
           hostname: device.hostname ?? history.hostname,
         ),
       );
@@ -136,10 +139,9 @@ class HistoryService {
         continue;
       }
 
-      final records =
-          (existing['records'] as List? ?? const [])
-              .map((r) => IpInfo.fromMap(Map<String, dynamic>.from(r as Map)))
-              .toList();
+      final records = (existing['records'] as List? ?? const [])
+          .map((r) => IpInfo.fromMap(Map<String, dynamic>.from(r as Map)))
+          .toList();
 
       final index = records.indexWhere((r) => r.ip == device.ip);
       if (index >= 0) {
@@ -156,6 +158,7 @@ class HistoryService {
         'vendor': device.vendor,
         // Kullanıcı etiketi taramayla ezilmemeli.
         'label': existing['label'] ?? device.label,
+        'note': existing['note'] ?? device.note,
         'hostname': device.hostname ?? existing['hostname'],
         'records': records.map((r) => r.toMap()).toList(),
       });
@@ -182,14 +185,13 @@ class HistoryService {
 
     return records.map((snapshot) {
       final value = snapshot.value;
-      final devices =
-          (value['devices'] as List? ?? const [])
-              .map(
-                (map) => SerializableDevice.fromMap(
-                  Map<String, dynamic>.from(map as Map),
-                ),
-              )
-              .toList();
+      final devices = (value['devices'] as List? ?? const [])
+          .map(
+            (map) => SerializableDevice.fromMap(
+              Map<String, dynamic>.from(map as Map),
+            ),
+          )
+          .toList();
 
       final durationMs = value['durationMs'] as int?;
 
@@ -198,8 +200,10 @@ class HistoryService {
         scanDate: DateTime.parse(value['scanDate'] as String),
         devices: devices,
         scanType: _parseScanType(value['scanType'] as String?),
-        duration:
-            durationMs == null ? null : Duration(milliseconds: durationMs),
+        duration: durationMs == null
+            ? null
+            : Duration(milliseconds: durationMs),
+        ranges: [...?(value['ranges'] as List?)?.whereType<String>()],
       );
     }).toList();
   }
@@ -240,6 +244,49 @@ class HistoryService {
       if (label != null) 'label': label.trim().isEmpty ? null : label.trim(),
       if (note != null) 'note': note.trim().isEmpty ? null : note.trim(),
     });
+  }
+
+  /// Etiketi ve notu en son tarama kaydındaki cihaza da yazar.
+  ///
+  /// Geçmişten alınan rapor etiketi göstersin diye her cihazda yapılır.
+  /// MAC'i okunamayan cihazda (telefon) etiketin durduğu tek yer burasıdır:
+  /// IP tek başına kimlik sayılmaz, başka müşterinin ağında aynı IP başka
+  /// bir cihazdır.
+  Future<void> labelInLatestScan(
+    Device device, {
+    String? label,
+    String? note,
+  }) async {
+    final db = await _database;
+    final latest = await _store.findFirst(
+      db,
+      finder: Finder(sortOrders: [SortOrder('scanDate', false)]),
+    );
+    if (latest == null) return;
+
+    var found = false;
+    final devices = [
+      for (final raw in latest.value['devices'] as List? ?? const [])
+        if (raw case final Map map
+            when map['ip'] == device.ip && map['mac'] == device.mac)
+          () {
+            found = true;
+            return {
+              ...Map<String, dynamic>.from(map),
+              'label': _blankToNull(label),
+              'note': _blankToNull(note),
+            };
+          }()
+        else
+          raw,
+    ];
+    if (!found) return;
+    await _store.record(latest.key).update(db, {'devices': devices});
+  }
+
+  static String? _blankToNull(String? value) {
+    final trimmed = value?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   /// Tek bir tarama kaydını siler.
@@ -293,11 +340,10 @@ class HistoryService {
 
     for (final snapshot in snapshots) {
       final map = Map<String, dynamic>.from(snapshot.value);
-      final records =
-          (map['records'] as List? ?? const [])
-              .map((r) => IpInfo.fromMap(Map<String, dynamic>.from(r as Map)))
-              .where((r) => r.lastSeen.isAfter(cutoff))
-              .toList();
+      final records = (map['records'] as List? ?? const [])
+          .map((r) => IpInfo.fromMap(Map<String, dynamic>.from(r as Map)))
+          .where((r) => r.lastSeen.isAfter(cutoff))
+          .toList();
 
       if (records.isEmpty) {
         await _ipHistoryStore.record(snapshot.key).delete(db);
@@ -327,10 +373,9 @@ class HistoryService {
     return HistoryStats(
       scanCount: scanCount,
       trackedDeviceCount: deviceCount,
-      oldestScan:
-          oldest.isEmpty
-              ? null
-              : DateTime.tryParse(oldest.first.value['scanDate'] as String),
+      oldestScan: oldest.isEmpty
+          ? null
+          : DateTime.tryParse(oldest.first.value['scanDate'] as String),
     );
   }
 

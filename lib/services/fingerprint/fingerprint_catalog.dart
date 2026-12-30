@@ -49,6 +49,7 @@ class FingerprintRule {
     required this.type,
     required this.score,
     required this.reason,
+    this.reasonEn,
     this.values = const [],
     this.patterns = const [],
   });
@@ -60,6 +61,9 @@ class FingerprintRule {
 
   /// Kullanıcıya gösterilecek gerekçe.
   final String reason;
+
+  /// Gerekçenin İngilizcesi; yoksa arayüz [reason] gösterir.
+  final String? reasonEn;
 
   /// [vendor], [oui], [protocol] için metin listesi;
   /// [portAny], [portAll] için port numaraları.
@@ -88,6 +92,7 @@ class FingerprintRule {
       type: type,
       score: score,
       reason: map['reason'] as String? ?? '',
+      reasonEn: map['reasonEn'] as String?,
       values: (map['values'] as List? ?? const [])
           .map((e) => e.toString().toLowerCase())
           .toList(growable: false),
