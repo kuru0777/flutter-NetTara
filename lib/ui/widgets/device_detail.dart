@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/labels.dart';
-import '../../models/device_class.dart';
 import '../../models/device_model.dart';
 import '../../models/l2_neighbor.dart';
 import '../../providers/providers.dart';
@@ -115,7 +114,7 @@ class DeviceDetailView extends ConsumerWidget {
         ),
         if (!classification.isUnknown && classification.evidence.isNotEmpty)
           NtBand(
-            title: t.sectionType(classification.deviceClass.labelOf(t)),
+            title: t.sectionType(classification.shownClass.labelOf(t)),
             children: [
               for (final evidence in classification.evidence)
                 Padding(
@@ -200,9 +199,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final classification = device.classification;
-    final deviceClass = classification.isUnknown
-        ? DeviceClass.unknown
-        : classification.deviceClass;
+    final deviceClass = classification.shownClass;
     final (prefix, last) = splitAddress(device.ip);
     const soft = Color(0xE6FFFFFF);
 

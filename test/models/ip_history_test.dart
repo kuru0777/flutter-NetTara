@@ -1,7 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nettara/l10n/app_localizations_tr.dart';
+import 'package:nettara/l10n/labels.dart';
 import 'package:nettara/models/ip_history_model.dart';
 
 void main() {
+  final t = AppLocalizationsTr();
+
   final now = DateTime(2026, 8, 7, 12);
 
   IpInfo record(
@@ -130,15 +134,15 @@ void main() {
       expect(history.vendor, 'Bilinmiyor');
     });
 
-    test('displayName etiket > hostname > vendor önceliğini uygular', () {
+    test('görünen ad etiket > hostname > vendor önceliğini uygular', () {
       final base = {
         'vendor': 'Hikvision',
         'records': [record('192.168.1.64', daysAgo: 0).toMap()],
       };
 
-      expect(IpHistory.fromMap('mac', base).displayName, 'Hikvision');
+      expect(IpHistory.fromMap('mac', base).titleOf(t), 'Hikvision');
       expect(
-        IpHistory.fromMap('mac', {...base, 'hostname': 'cam-01'}).displayName,
+        IpHistory.fromMap('mac', {...base, 'hostname': 'cam-01'}).titleOf(t),
         'cam-01',
       );
       expect(
@@ -146,7 +150,7 @@ void main() {
           ...base,
           'hostname': 'cam-01',
           'label': 'Otopark Kamerası',
-        }).displayName,
+        }).titleOf(t),
         'Otopark Kamerası',
       );
     });

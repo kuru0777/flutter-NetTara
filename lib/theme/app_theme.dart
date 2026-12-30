@@ -4,14 +4,16 @@ import '../ui/design/nt_colors.dart';
 import '../ui/design/nt_text.dart';
 
 abstract final class AppTheme {
-  static ThemeData get lightTheme => _build(Brightness.light, NtColors.light);
+  static ThemeData light([NtBrand brand = NtBrand.current]) =>
+      _build(Brightness.light, NtColors.light(brand));
 
-  static ThemeData get darkTheme => _build(Brightness.dark, NtColors.dark);
+  static ThemeData dark([NtBrand brand = NtBrand.current]) =>
+      _build(Brightness.dark, NtColors.dark(brand));
 
   static ThemeData _build(Brightness brightness, NtColors c) {
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: NtColors.yellow,
+          seedColor: c.accent,
           brightness: brightness,
         ).copyWith(
           primary: c.accent,

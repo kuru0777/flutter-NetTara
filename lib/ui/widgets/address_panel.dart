@@ -285,9 +285,7 @@ class _PanelPainter extends CustomPainter {
           width: rect.width * scale,
           height: rect.height * scale,
         );
-        final color = device.classification.isUnknown
-            ? const Color(0xFF3A4347)
-            : device.classification.deviceClass.color;
+        final color = device.classification.shownClass.color;
         canvas.drawRRect(
           RRect.fromRectAndRadius(box, radius),
           Paint()..color = color,

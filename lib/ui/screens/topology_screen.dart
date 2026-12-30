@@ -120,9 +120,7 @@ class _Tree {
       final child = _nodes[edge.fromId];
       final device = child?.device;
       if (child == null || device == null || _hasOwnRow(child)) continue;
-      final key = device.classification.isUnknown
-          ? DeviceClass.unknown
-          : device.classification.deviceClass;
+      final key = device.classification.shownClass;
       groups.putIfAbsent(key, () => []).add(device);
     }
     for (final list in groups.values) {

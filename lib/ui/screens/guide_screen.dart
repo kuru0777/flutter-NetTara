@@ -238,7 +238,7 @@ Future<void> openGuideForDevice(
   final navigator = Navigator.of(context);
   final guide = GuideService.forDeviceClass(
     await ref.read(guidesProvider(t.localeName).future),
-    device.classification.deviceClass,
+    device.classification.shownClass,
   );
   if (guide == null) {
     messenger.showSnackBar(SnackBar(content: Text(t.noGuide)));

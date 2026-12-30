@@ -9,6 +9,7 @@ import 'package:nettara/models/poe_calculator.dart';
 import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/platform_capabilities.dart';
+import 'package:nettara/ui/design/nt_colors.dart';
 import 'package:nettara/ui/home_screen.dart';
 import 'package:nettara/ui/screens/poe_calculator_screen.dart';
 import 'package:nettara/ui/widgets/device_detail.dart';
@@ -27,6 +28,12 @@ void main() {
 
   setUpAll(loadAppFonts);
 
+  final brand = switch (Platform.environment['NT_BRAND']) {
+    'sky' => NtBrand.sky,
+    'yellow' => NtBrand.yellow,
+    _ => NtBrand.current,
+  };
+
   Future<void> shoot(
     WidgetTester tester,
     String name,
@@ -43,7 +50,7 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: key,
-        child: app.wrap(home, language: language, theme: theme),
+        child: app.wrap(home, language: language, theme: theme, brand: brand),
       ),
     );
     await tester.pumpAndSettle();

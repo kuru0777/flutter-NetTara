@@ -8,6 +8,7 @@ import '../l10n/labels.dart';
 import '../models/address_plan.dart';
 import '../models/device_class.dart';
 import '../models/device_model.dart';
+import '../ui/design/nt_colors.dart' show NtBrand;
 import '../utils/ip_utils.dart';
 import '../utils/port_service_mapper.dart';
 import 'export_service.dart' show ReportInfo;
@@ -21,7 +22,10 @@ class PdfReport {
 
   final AppLocalizations t;
 
-  static const _yellow = PdfColor.fromInt(0xFFFFC400);
+  static final _brand = PdfColor.fromInt(NtBrand.current.color.toARGB32());
+  static final _logoUnlit = PdfColor.fromInt(
+    NtBrand.current.cellSilent.toARGB32(),
+  );
   static const _ink = PdfColor.fromInt(0xFF16191B);
   static const _soft = PdfColor.fromInt(0xFF5A6469);
   static const _line = PdfColor.fromInt(0xFFD5DADD);
@@ -49,11 +53,11 @@ class PdfReport {
 
     final surveillance = [
       for (final d in devices)
-        if (d.classification.deviceClass.isSurveillanceRelated) d,
+        if (d.classification.shownClass.isSurveillanceRelated) d,
     ];
     final others = [
       for (final d in devices)
-        if (!d.classification.deviceClass.isSurveillanceRelated) d,
+        if (!d.classification.shownClass.isSurveillanceRelated) d,
     ];
 
     doc.addPage(
@@ -126,7 +130,7 @@ class PdfReport {
     for (final device in devices) {
       if (device.classification.isUnknown) continue;
       counts.update(
-        device.classification.deviceClass,
+        device.classification.shownClass,
         (n) => n + 1,
         ifAbsent: () => 1,
       );
@@ -142,9 +146,9 @@ class PdfReport {
     return pw.Container(
       width: double.infinity,
       padding: const pw.EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: const pw.BoxDecoration(
-        color: _yellow,
-        borderRadius: pw.BorderRadius.all(pw.Radius.circular(8)),
+      decoration: pw.BoxDecoration(
+        color: _brand,
+        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
       ),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -224,9 +228,7 @@ class PdfReport {
                     width: cell,
                     height: cell,
                     decoration: pw.BoxDecoration(
-                      color: lit(row, col)
-                          ? _ink
-                          : const PdfColor.fromInt(0xFFE0AC00),
+                      color: lit(row, col) ? _ink : _logoUnlit,
                       borderRadius: pw.BorderRadius.all(
                         pw.Radius.circular(cell * 0.2),
                       ),
@@ -305,7 +307,7 @@ class PdfReport {
       decoration: pw.BoxDecoration(
         color: device == null
             ? null
-            : PdfColor.fromInt(device.classification.deviceClass.argb),
+            : PdfColor.fromInt(device.classification.shownClass.argb),
         border: device == null && !outside
             ? pw.Border.all(color: _line, width: 0.6)
             : null,

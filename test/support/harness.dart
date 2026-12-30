@@ -14,6 +14,7 @@ import 'package:nettara/services/history_service.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/services/settings_service.dart';
 import 'package:nettara/theme/app_theme.dart';
+import 'package:nettara/ui/design/nt_colors.dart';
 import 'package:sembast/sembast_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -163,6 +164,7 @@ class TestApp {
     // İlk karede ayarlar ve ağ hazır olsun; bekleme ekranı ayrıca sınanır.
     await container.read(settingsServiceProvider.future);
     await container.read(networkInterfacesProvider.future);
+    container.read(scanControllerProvider);
     return TestApp._(container, controller, db);
   }
 
@@ -170,12 +172,13 @@ class TestApp {
     Widget home, {
     String language = 'tr',
     ThemeMode theme = ThemeMode.light,
+    NtBrand brand = NtBrand.current,
   }) => UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
+      theme: AppTheme.light(brand),
+      darkTheme: AppTheme.dark(brand),
       themeMode: theme,
       locale: Locale(language),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

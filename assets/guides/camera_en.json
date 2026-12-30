@@ -1,0 +1,163 @@
+{
+  "id": "camera",
+  "title": "Finding and installing IP cameras",
+  "subtitle": "Find the camera, check it, hand it over",
+  "relatedClasses": [
+    "ip_camera",
+    "nvr"
+  ],
+  "keyFact": "If a camera doesn't show up in the scan it usually isn't broken, it is on its factory address. Hikvision ships with 192.168.1.64, Dahua with 192.168.1.108. On another range, such as 192.168.10.x, you won't see it. Rule this out first.",
+  "sections": [
+    {
+      "id": "pre_install",
+      "title": "1. Before you install",
+      "summary": "Record the network as it is before you add cameras. Later you won't wonder whether an IP was free.",
+      "steps": [
+        {
+          "id": "baseline_scan",
+          "title": "Record the network as it is",
+          "body": "Run a scan before you plug in any camera, and keep the report. After the install it answers \"which ones did I add?\".\n\nNetTara compares later scans with this one and tells you on the main screen which devices are new.",
+          "expectedResult": "A device list and a saved report.",
+          "onFailure": "If nothing shows up, pick the right network connection in Settings. VMware, VirtualBox and WSL can point the scan at the wrong network.",
+          "tip": "Put the report in the customer's folder with its date. It is the first thing you'll want on a fault call.",
+          "action": {
+            "type": "startScan",
+            "label": "Start a basic scan",
+            "value": "simple"
+          }
+        },
+        {
+          "id": "find_free_ips",
+          "title": "Pick free IP addresses",
+          "body": "When the scan ends, look at the address panel: empty cells didn't answer, and the longest free run is written below. If the cameras get static IPs, choose them outside the DHCP pool.\n\nA typical layout: router on .1, cameras static from .10 to .60, DHCP pool from .100 to .200.",
+          "expectedResult": "As many free addresses in a row as you have cameras.",
+          "onFailure": "If there is no room, shrink the DHCP pool or move the cameras to their own VLAN.",
+          "tip": "A device that is switched off also looks free, so check the DHCP list too. Number the cameras by location: entrance .11, car park .12."
+        },
+        {
+          "id": "poe_budget",
+          "title": "Check the PoE budget",
+          "body": "The switch must supply more PoE power than all the cameras draw. PTZ cameras and cameras with heaters draw 25 W to 30 W.\n\nToo small a budget looks like a network fault: the camera starts, shows up for a few seconds and disappears.",
+          "expectedResult": "The cameras together stay below 80% of the budget.",
+          "onFailure": "If it isn't enough, add a PoE injector or split the cameras between two switches.",
+          "tip": "If a camera comes and goes between scans, suspect the PoE budget first.",
+          "action": {
+            "type": "openPoeCalculator",
+            "label": "Open the PoE calculator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery",
+      "title": "2. Find the camera",
+      "summary": "Starts with the most reliable way. Once one works, skip the rest.",
+      "steps": [
+        {
+          "id": "onvif_scan",
+          "title": "Search with ONVIF",
+          "body": "NetTara broadcasts an ONVIF question and cameras answer with their own model name. It isn't a guess, it is what the camera says about itself. It works in every scan mode.",
+          "expectedResult": "The camera appears in the list with a blue tag and its model name.",
+          "onFailure": "If there is no answer, ONVIF may be off on the camera, the network may block multicast, or the camera is on another subnet. Go to the next step.",
+          "tip": "Some cameras ship with ONVIF off. Turn it on during the install and later visits get easier.",
+          "action": {
+            "type": "startScan",
+            "label": "Start a basic scan",
+            "value": "simple"
+          }
+        },
+        {
+          "id": "port_scan",
+          "title": "Recognise it by its ports",
+          "body": "An extreme scan checks the ports of every device. The ports that give a camera away:\n\n- 554: RTSP, the video\n- 8899: ONVIF\n- 80 and 443: web page\n- 37777: Dahua\n- 34567: XiongMai",
+          "expectedResult": "Devices with 554 open are marked as cameras.",
+          "onFailure": "If 554 is closed, RTSP may be off, or it isn't a camera. Look at its web page.",
+          "action": {
+            "type": "startScan",
+            "label": "Start an extreme scan",
+            "value": "extreme"
+          }
+        },
+        {
+          "id": "default_subnet",
+          "title": "Scan the factory addresses",
+          "body": "If the camera still isn't there, it is most likely on its factory address, on another subnet.\n\n- Hikvision: 192.168.1.64\n- Dahua: 192.168.1.108\n- Uniview: 192.168.1.13\n- Axis: 192.168.0.90 or DHCP\n- Reolink and Amcrest: DHCP\n\nThe button below adds these ranges. Give your computer a temporary IP from the same range too, or you can't reach the camera.",
+          "expectedResult": "You find the camera and give it an IP for your network from its web page.",
+          "onFailure": "If it isn't there either, it isn't connected or has no power. Go to the next step.",
+          "tip": "A second IP such as 192.168.1.250 will do. Remove the added ranges in Settings when you are done.",
+          "action": {
+            "type": "addDefaultCameraRanges",
+            "label": "Add the factory ranges",
+            "value": "192.168.1.0/24,192.168.0.0/24"
+          }
+        },
+        {
+          "id": "physical_check",
+          "title": "Check the cable and power",
+          "body": "If you got this far, the problem is the cable.\n\n- Is the link light on the switch port on?\n- Is the PoE light on?\n- Plug the camera into a port you know works\n- Swap the cable for one you know works",
+          "expectedResult": "The link light comes on and the camera shows up in the scan.",
+          "onFailure": "If the light never comes on, the cable, the connector or the camera is faulty. Try the camera somewhere that works.",
+          "tip": "The most common cause on site is a badly crimped RJ45. If in doubt, crimp it again, testers don't always catch it."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "3. Check it and secure it",
+      "summary": "You found the camera. Now make sure it gives a picture and isn't left open.",
+      "steps": [
+        {
+          "id": "rtsp_check",
+          "title": "Open the picture",
+          "body": "Being in the list doesn't mean it gives a picture. Copy the RTSP address from the device page and open it in a player such as VLC.\n\n- Hikvision: rtsp://user:password@IP:554/Streaming/Channels/101\n- Dahua: rtsp://user:password@IP:554/cam/realmonitor?channel=1&subtype=0",
+          "expectedResult": "You see the live picture.",
+          "onFailure": "An authentication error means the password is wrong. If nothing comes at all, RTSP may be off on the camera."
+        },
+        {
+          "id": "change_defaults",
+          "title": "Change the factory password",
+          "body": "Anyone on the internet can watch a camera left on its factory password. This is the most important step of the install.\n\nIf Telnet (23) or FTP (21) is open, NetTara marks the device as high risk. Turn those services off.",
+          "expectedResult": "Every camera has its own strong password, and services you don't need are off.",
+          "onFailure": "If the password can't be changed, reset the camera to factory settings.",
+          "tip": "Don't use one password for every camera. If one leaks, they all go."
+        },
+        {
+          "id": "label_devices",
+          "title": "Label the cameras",
+          "body": "Tap a device and write its label: \"Camera 3, car park entrance\". The label is tied to the MAC address and shows up in later scans. You can add a photo of where it is mounted too.",
+          "expectedResult": "Every camera shows up with the name of its place.",
+          "onFailure": "A phone can't read MAC addresses, so the label stays with that scan and its report only. Use a computer for labels that last."
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "title": "4. Hand it over",
+      "summary": "The document you leave with the customer will help you on the next visit too.",
+      "steps": [
+        {
+          "id": "final_scan",
+          "title": "Run the final scan",
+          "body": "Run an extreme scan with every camera connected. It proves the install, and it is what you compare with when someone says a camera stopped working.",
+          "expectedResult": "The number of cameras you expect, on the right IPs.",
+          "onFailure": "If one is missing, go back to section 2.",
+          "action": {
+            "type": "startScan",
+            "label": "Start an extreme scan",
+            "value": "extreme"
+          }
+        },
+        {
+          "id": "export_report",
+          "title": "Make the handover report",
+          "body": "The PDF is for the customer: it holds the address panel, the cameras, the other devices and the security findings. The CSV is for your own records.",
+          "expectedResult": "A saved report.",
+          "action": {
+            "type": "exportReport",
+            "label": "Make a report"
+          }
+        }
+      ]
+    }
+  ]
+}

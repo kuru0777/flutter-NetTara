@@ -199,6 +199,12 @@ class DeviceClassification {
 
   bool get isUnknown => deviceClass == DeviceClass.unknown || score < 20;
 
+  /// Gösterilecek ve sayılacak tür: puanı yetmeyen tahmin "tanınmayan"dır.
+  ///
+  /// [deviceClass] ham tahmini taşır; sayaç ve filtre onu kullanınca listede
+  /// "tanınmayan" görünen cihaz özette "telefon" diye sayılıyordu.
+  DeviceClass get shownClass => isUnknown ? DeviceClass.unknown : deviceClass;
+
   DeviceClassification copyWith({
     DeviceClass? deviceClass,
     int? score,

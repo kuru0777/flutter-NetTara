@@ -196,7 +196,7 @@ class TopologyBuilder {
 
   static TopoNodeKind _kindForDevice(Device d, String? gatewayIp) {
     if (d.ip == gatewayIp) return TopoNodeKind.gateway;
-    switch (d.classification.deviceClass) {
+    switch (d.classification.shownClass) {
       case DeviceClass.router:
         return TopoNodeKind.gateway;
       case DeviceClass.managedSwitch:

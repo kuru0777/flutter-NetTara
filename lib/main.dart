@@ -37,8 +37,8 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp(
       title: 'NetTara',
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: theme.value ?? ThemeMode.system,
       locale: locale.value,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

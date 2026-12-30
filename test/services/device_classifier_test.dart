@@ -230,7 +230,7 @@ void main() {
       final result = classifier.classify(device());
 
       expect(result.isUnknown, isTrue);
-      expect(result.summary, DeviceClass.unknown.label);
+      expect(result.shownClass, DeviceClass.unknown);
     });
 
     test('boş katalog her zaman unknown döner', () {

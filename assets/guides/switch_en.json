@@ -1,0 +1,138 @@
+{
+  "id": "switch",
+  "title": "Finding switches and mapping the cabling",
+  "subtitle": "Find the switch, uncover the hidden one, draw the map",
+  "relatedClasses": [
+    "managed_switch",
+    "router",
+    "access_point"
+  ],
+  "keyFact": "An unmanaged switch never shows up in any scan: it has no IP and no MAC address of its own. NetTara not showing it isn't a fault. A managed or smart switch has an IP and can be found. Section 3 shows how to uncover the hidden one.",
+  "sections": [
+    {
+      "id": "identify_type",
+      "title": "1. Which kind of switch?",
+      "summary": "Before you search, learn whether it can be found at all.",
+      "steps": [
+        {
+          "id": "managed_vs_unmanaged",
+          "title": "See whether it is managed",
+          "body": "A managed switch has an IP, a web page and VLAN settings. NetTara can find it.\n\nAn unmanaged switch only passes packets on. No network scanner can find it.\n\nA console port, a reset button or the words \"managed\" or \"smart\" on the case mean it is managed. Only RJ45 ports and a power socket mean it isn't.",
+          "expectedResult": "You know the kind of every switch.",
+          "tip": "Search for the model online, it's the quickest way. The TL-SG108 is unmanaged, the TL-SG108E is managed: one letter makes the difference."
+        }
+      ]
+    },
+    {
+      "id": "find_managed",
+      "title": "2. Find the managed switch",
+      "summary": "It has an IP, so it shows up in the scan.",
+      "steps": [
+        {
+          "id": "scan_for_switch",
+          "title": "Recognise it by its ports",
+          "body": "Run an extreme scan. What gives a switch away:\n\n- A networking brand as the vendor\n- 22 (SSH) or 23 (Telnet)\n- 80 and 443: web page",
+          "expectedResult": "The switch appears in the list with a green tag.",
+          "onFailure": "If it doesn't, its management IP may be on another subnet. Most switches ship with 192.168.0.1, 192.168.1.1 or 192.168.2.1.",
+          "action": {
+            "type": "startScan",
+            "label": "Start an extreme scan",
+            "value": "extreme"
+          }
+        },
+        {
+          "id": "lldp_port",
+          "title": "Learn which port you are on",
+          "body": "Connect your computer to the switch with a cable, turn on LLDP/CDP in Settings and scan. The switch tells you its own name and the port you are on. The map shows this link as a solid line.\n\nOn Windows you need Npcap. Listening takes about 45 seconds.",
+          "expectedResult": "Its name and the port number on the switch's page.",
+          "onFailure": "If nothing comes, LLDP is off on the switch. You can turn it on from its web page.",
+          "tip": "It is the quickest way to find the other end of a wall socket: plug in, scan, read the port.",
+          "action": {
+            "type": "openSettings",
+            "label": "Open settings"
+          }
+        },
+        {
+          "id": "snmp_query",
+          "title": "Read the model with SNMP",
+          "body": "If SNMP is on, NetTara reads the exact model and firmware version of the switch.\n\nThis query is off by default. On corporate networks, security software may take it for an unauthorised access attempt. Turn it on in Settings only where you have permission to scan.",
+          "expectedResult": "The exact model on the switch's page.",
+          "onFailure": "No answer means SNMP is off or its community isn't \"public\". Read the model from the web page.",
+          "tip": "Tell the customer before you turn it on in their network.",
+          "action": {
+            "type": "openSettings",
+            "label": "Open settings"
+          }
+        },
+        {
+          "id": "web_interface",
+          "title": "Get the port table",
+          "body": "Open the web page of the switch and find its MAC address table. It shows which device is on which port. When a camera fails, it tells you which cable to pull.",
+          "expectedResult": "A table of port numbers and MAC addresses.",
+          "onFailure": "If you don't know the password, ask the customer. A reset wipes every VLAN setting."
+        }
+      ]
+    },
+    {
+      "id": "find_unmanaged",
+      "title": "3. Uncover the hidden switch",
+      "summary": "It never shows up in a scan, you know it by its traces.",
+      "steps": [
+        {
+          "id": "device_cluster",
+          "title": "Look for devices that vanish together",
+          "body": "When a switch loses power or its cable, everything behind it vanishes at once. Compare two scans under History: devices that left together sit on the same switch.\n\nExample: cameras 3, 4 and 5 went at the same time and the rest stayed. Those three share a switch.",
+          "expectedResult": "A list of devices that left together.",
+          "onFailure": "You need at least two scans to compare.",
+          "tip": "It works during an install too: unplug a switch briefly and scan. Whatever vanished is connected to it."
+        },
+        {
+          "id": "mac_table_upstream",
+          "title": "Read the table of the switch above",
+          "body": "You can't see an unmanaged switch, but you can see what is behind it. If the MAC table of the managed switch above shows several addresses on one port, there is a switch at the end of that port. This is the surest method.",
+          "expectedResult": "Three or four MACs on one port: there is a switch, and you know how many devices it carries.",
+          "onFailure": "If there is no managed switch above, trace the cable.",
+          "tip": "An access point also puts many MACs on one port, don't mix them up."
+        },
+        {
+          "id": "count_ports",
+          "title": "Count the ports",
+          "body": "If the router has 4 LAN ports but you see 12 wired devices, there is at least one switch in between.",
+          "expectedResult": "More wired devices than known ports means a hidden switch.",
+          "tip": "Don't count wireless devices, they use no port."
+        },
+        {
+          "id": "physical_trace",
+          "title": "Trace the cable",
+          "body": "The last resort, but the surest. Switches usually hide here:\n\n- Network cabinet\n- Above a dropped ceiling\n- Behind the till or the TV unit\n- Inside a socket box\n\nA tone generator follows the cable inside the wall too.",
+          "expectedResult": "You find the switch and write down where it is.",
+          "tip": "Note where it is and how many ports are in use. It saves hours on the next visit."
+        }
+      ]
+    },
+    {
+      "id": "topology",
+      "title": "4. Draw the map",
+      "summary": "Turn what you found into a lasting document.",
+      "steps": [
+        {
+          "id": "draw_map",
+          "title": "Complete the wiring map",
+          "body": "The Map section draws a diagram from the scan. A solid line is a link the switch reported, a dashed line is a guess.\n\nThe map can't know about an unmanaged switch. Add it yourself: where it is, which port feeds it, which cameras it carries.",
+          "expectedResult": "A map of devices, switches and ports.",
+          "tip": "Tape a printout to the door of the network cabinet."
+        },
+        {
+          "id": "export_topology",
+          "title": "Put the list in a report",
+          "body": "The report holds the devices, their IP and MAC addresses and your labels. Keep it with the map, each completes the other.",
+          "expectedResult": "A saved report.",
+          "action": {
+            "type": "exportReport",
+            "label": "Make a report"
+          }
+        }
+      ]
+    }
+  ]
+}

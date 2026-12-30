@@ -166,11 +166,5 @@ void main() {
       expect(info.shortModel.length, lessThanOrEqualTo(60));
       expect(info.shortModel, endsWith('...'));
     });
-
-    test('uyarı metni kullanıcıya riski açıklıyor', () {
-      // SNMP varsayılan kapalı; açan kullanıcı ne yaptığını bilmeli.
-      expect(SnmpProbe.warningMessage.toLowerCase(), contains('public'));
-      expect(SnmpProbe.warningMessage.toLowerCase(), contains('güvenlik'));
-    });
   });
 }

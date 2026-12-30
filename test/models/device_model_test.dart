@@ -1,7 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nettara/l10n/app_localizations_tr.dart';
+import 'package:nettara/l10n/labels.dart';
 import 'package:nettara/models/device_model.dart';
 
 void main() {
+  final t = AppLocalizationsTr();
+
   Device makeDevice({
     String ip = '192.168.1.10',
     String mac = 'a0:b1:c2:d3:e4:f5',
@@ -19,23 +23,23 @@ void main() {
     );
   }
 
-  group('displayName', () {
+  group('Ekranda görünen ad', () {
     test('etiket varsa etiketi kullanır', () {
       final device = makeDevice(hostname: 'cam-01', label: 'Giriş Kamerası');
-      expect(device.displayName, 'Giriş Kamerası');
+      expect(device.titleOf(t), 'Giriş Kamerası');
     });
 
     test('etiket yoksa hostname kullanır', () {
-      expect(makeDevice(hostname: 'cam-01').displayName, 'cam-01');
+      expect(makeDevice(hostname: 'cam-01').titleOf(t), 'cam-01');
     });
 
     test('ikisi de yoksa vendor kullanır', () {
-      expect(makeDevice().displayName, 'Hikvision');
+      expect(makeDevice().titleOf(t), 'Hikvision');
     });
 
     test('boş etiketi yok sayar', () {
       final device = makeDevice(label: '   ', hostname: 'cam-01');
-      expect(device.displayName, 'cam-01');
+      expect(device.titleOf(t), 'cam-01');
     });
   });
 

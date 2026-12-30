@@ -64,9 +64,7 @@ class DeviceTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NtColors.of(context);
-    final deviceClass = device.classification.isUnknown
-        ? DeviceClass.unknown
-        : device.classification.deviceClass;
+    final deviceClass = device.classification.shownClass;
     final filled = device.isOnline;
     final foreground = filled ? Colors.white : c.text;
 

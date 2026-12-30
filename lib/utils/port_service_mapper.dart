@@ -64,6 +64,8 @@ class PortServiceMapper {
     ),
     8899: PortInfo(port: 8899, service: 'ONVIF', risk: PortRisk.medium),
     9100: PortInfo(port: 9100, service: 'JetDirect', risk: PortRisk.low),
+    34567: PortInfo(port: 34567, service: 'Xiongmai', risk: PortRisk.low),
+    37777: PortInfo(port: 37777, service: 'Dahua', risk: PortRisk.low),
   };
 
   static PortInfo? lookup(int port) => _portMap[port];

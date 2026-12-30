@@ -542,7 +542,7 @@ final filteredDevicesProvider = Provider<List<Device>>((ref) {
       return false;
     }
     if (classFilter != null &&
-        device.classification.deviceClass != classFilter) {
+        device.classification.shownClass != classFilter) {
       return false;
     }
     if (query.isEmpty) return true;
@@ -684,7 +684,7 @@ final networkStatsProvider = Provider<NetworkStats>((ref) {
 
   final classCounts = <DeviceClass, int>{};
   for (final device in devices) {
-    final deviceClass = device.classification.deviceClass;
+    final deviceClass = device.classification.shownClass;
     if (deviceClass == DeviceClass.unknown) continue;
     classCounts[deviceClass] = (classCounts[deviceClass] ?? 0) + 1;
   }

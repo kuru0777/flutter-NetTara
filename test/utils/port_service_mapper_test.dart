@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nettara/l10n/app_localizations_en.dart';
+import 'package:nettara/l10n/app_localizations_tr.dart';
+import 'package:nettara/l10n/labels.dart';
 import 'package:nettara/models/device_model.dart';
 import 'package:nettara/models/scan_config.dart';
 import 'package:nettara/utils/port_service_mapper.dart';
@@ -12,8 +15,8 @@ void main() {
       expect(PortServiceMapper.serviceName(9100), 'JetDirect');
     });
 
-    test('bilinmeyen portlar için varsayılan döner', () {
-      expect(PortServiceMapper.serviceName(12345), 'Bilinmiyor');
+    test('bilinmeyen port için ad uydurmaz', () {
+      expect(PortServiceMapper.serviceName(12345), isNull);
     });
 
     test('port listesini okunabilir metne çevirir', () {
@@ -71,9 +74,18 @@ void main() {
     });
 
     test('riskli bulgular açıklama içerir', () {
-      final findings = PortServiceMapper.findingsFor([23]);
-
-      expect(findings.single.description, isNotEmpty);
+      // Orta ve yüksek riskli her port neden riskli olduğunu iki dilde söyler.
+      for (final t in [AppLocalizationsTr(), AppLocalizationsEn()]) {
+        for (final info in PortServiceMapper.findingsFor(
+          List.generate(65536, (port) => port),
+        )) {
+          expect(
+            portDescription(t, info.port),
+            isNotEmpty,
+            reason: '${info.port} açıklamasız',
+          );
+        }
+      }
     });
   });
 

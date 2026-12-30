@@ -1,11 +1,61 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Uygulamanın marka rengi ve ondan türeyen tonlar.
+///
+/// Rengin tek yeri burasıdır: [current] değişince ekranlar, logo ve PDF
+/// raporu birlikte değişir. Uygulama simgesi ayrı üretilir
+/// (`brand/make_icons.py`, aynı adlı seçenekle).
+@immutable
+class NtBrand {
+  const NtBrand({
+    required this.color,
+    required this.soft,
+    required this.cellSilent,
+    required this.cellPending,
+    required this.tint,
+    required this.tintDark,
+  });
+
+  final Color color;
+
+  /// Marka zemininde ikinci derecedeki yazı.
+  final Color soft;
+  final Color cellSilent;
+  final Color cellPending;
+
+  /// Seçili satır ve uyarı dolgusu (açık / koyu tema).
+  final Color tint;
+  final Color tintDark;
+
+  /// Etiket makinesi bandı.
+  static const yellow = NtBrand(
+    color: Color(0xFFFFC400),
+    soft: Color(0xFF453A00),
+    cellSilent: Color(0xFFE3AE00),
+    cellPending: Color(0xFFF1B900),
+    tint: Color(0xFFFFF0BF),
+    tintDark: Color(0xFF453A12),
+  );
+
+  /// Ağ kablosunun açık mavisi.
+  static const sky = NtBrand(
+    color: Color(0xFF7CCBFF),
+    soft: Color(0xFF0B3B59),
+    cellSilent: Color(0xFF5BB3EE),
+    cellPending: Color(0xFF6CC0F8),
+    tint: Color(0xFFD9EFFF),
+    tintDark: Color(0xFF17394F),
+  );
+
+  static const current = yellow;
+}
+
 /// NetTara'nın renkleri.
 ///
-/// Zemin, etiket makinesi bandının sarısı ve üstündeki siyah baskıdır: merdiven
-/// üstünde, güneşte bile okunur. Koyu temada sarı alan söner, rack dolabının
-/// grisi gelir; sarı yalnızca başlıkta ve ana düğmede kalır. Cihaz türlerinin
-/// renkleri `DeviceClass.argb` içindedir.
+/// Zemin etiket bandı gibi parlak, üstündeki yazı siyah baskıdır: merdiven
+/// üstünde, güneşte bile okunur. Koyu temada zemin söner, rack dolabının
+/// grisi gelir; marka rengi yalnızca başlıkta ve ana düğmede kalır. Cihaz
+/// türlerinin renkleri `DeviceClass.argb` içindedir.
 @immutable
 class NtColors extends ThemeExtension<NtColors> {
   const NtColors({
@@ -31,7 +81,7 @@ class NtColors extends ThemeExtension<NtColors> {
     required this.goodFill,
   });
 
-  /// Üst alan: açık temada etiket sarısı, koyu temada rack grisi.
+  /// Üst alan: açık temada marka rengi, koyu temada rack grisi.
   final Color field;
   final Color onField;
   final Color onFieldSoft;
@@ -62,57 +112,57 @@ class NtColors extends ThemeExtension<NtColors> {
   final Color goodFill;
 
   static const ink = Color(0xFF16191B);
-  static const yellow = Color(0xFFFFC400);
-
-  static const light = NtColors(
-    field: yellow,
+  factory NtColors.light([NtBrand brand = NtBrand.current]) => NtColors(
+    field: brand.color,
     onField: ink,
-    onFieldSoft: Color(0xFF453A00),
+    onFieldSoft: brand.soft,
     fieldHeadline: ink,
     fieldAction: ink,
-    onFieldAction: Color(0xFFFFFFFF),
-    cellSilent: Color(0xFFE3AE00),
-    cellPending: Color(0xFFF1B900),
-    page: Color(0xFFEFF1F2),
-    surface: Color(0xFFFFFFFF),
-    line: Color(0xFFD3D9DC),
+    onFieldAction: const Color(0xFFFFFFFF),
+    cellSilent: brand.cellSilent,
+    cellPending: brand.cellPending,
+    page: const Color(0xFFEFF1F2),
+    surface: const Color(0xFFFFFFFF),
+    line: const Color(0xFFD3D9DC),
     text: ink,
-    textSoft: Color(0xFF4C575D),
-    accent: yellow,
+    textSoft: const Color(0xFF4C575D),
+    accent: brand.color,
     onAccent: ink,
-    danger: Color(0xFFB91C1C),
-    dangerFill: Color(0xFFFCE4E2),
-    warningFill: Color(0xFFFFF0BF),
-    good: Color(0xFF0A7A43),
-    goodFill: Color(0xFFDDF3E6),
+    danger: const Color(0xFFB91C1C),
+    dangerFill: const Color(0xFFFCE4E2),
+    warningFill: brand.tint,
+    good: const Color(0xFF0A7A43),
+    goodFill: const Color(0xFFDDF3E6),
   );
 
-  static const dark = NtColors(
-    field: Color(0xFF27313A),
-    onField: Color(0xFFF3F6F7),
-    onFieldSoft: Color(0xFFBCC7CD),
-    fieldHeadline: yellow,
-    fieldAction: yellow,
+  factory NtColors.dark([NtBrand brand = NtBrand.current]) => NtColors(
+    field: const Color(0xFF27313A),
+    onField: const Color(0xFFF3F6F7),
+    onFieldSoft: const Color(0xFFBCC7CD),
+    fieldHeadline: brand.color,
+    fieldAction: brand.color,
     onFieldAction: ink,
-    cellSilent: Color(0xFF3B4853),
-    cellPending: Color(0xFF2E3942),
-    page: Color(0xFF151B20),
-    surface: Color(0xFF1D252B),
-    line: Color(0xFF36424B),
-    text: Color(0xFFF1F4F5),
-    textSoft: Color(0xFFAEBAC1),
-    accent: yellow,
+    cellSilent: const Color(0xFF3B4853),
+    cellPending: const Color(0xFF2E3942),
+    page: const Color(0xFF151B20),
+    surface: const Color(0xFF1D252B),
+    line: const Color(0xFF36424B),
+    text: const Color(0xFFF1F4F5),
+    textSoft: const Color(0xFFAEBAC1),
+    accent: brand.color,
     onAccent: ink,
-    danger: Color(0xFFFF9A93),
-    dangerFill: Color(0xFF4A2424),
-    warningFill: Color(0xFF453A12),
-    good: Color(0xFF7ADBA3),
-    goodFill: Color(0xFF1D3F2D),
+    danger: const Color(0xFFFF9A93),
+    dangerFill: const Color(0xFF4A2424),
+    warningFill: brand.tintDark,
+    good: const Color(0xFF7ADBA3),
+    goodFill: const Color(0xFF1D3F2D),
   );
 
   static NtColors of(BuildContext context) =>
       Theme.of(context).extension<NtColors>() ??
-      (Theme.of(context).brightness == Brightness.dark ? dark : light);
+      (Theme.of(context).brightness == Brightness.dark
+          ? NtColors.dark()
+          : NtColors.light());
 
   @override
   NtColors copyWith() => this;
