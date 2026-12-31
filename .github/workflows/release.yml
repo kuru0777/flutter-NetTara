@@ -1,16 +1,23 @@
-name: Sürüm taslağı
+name: Sürüm
 
-# `v2.0.0` gibi bir etiket gönderilince paketleri derler ve TASLAK bir GitHub
-# sürümüne ekler. Taslağı yalnız depo sahibi görür; yayınlamak elle yapılır.
+# `v2.0.0` gibi bir etiket gelince paketleri derler ve o sürüme ekler. Sürüm
+# GitHub'ın Releases sayfasından açıldıysa dosyalar oraya konur; yalnız etiket
+# gönderildiyse TASLAK bir sürüm açılır ve yayınlamak elle yapılır.
+#
+# Bu dosya bir PR'da değişince paketler yalnız denemek için derlenir, hiçbir
+# şey yayınlanmaz.
 on:
   push:
     tags: ['v*']
+  pull_request:
+    paths: ['.github/workflows/release.yml', '.github/surume-ekle.sh']
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   FLUTTER_VERSION: 3.50.4
+  VERSION: ${{ github.event_name == 'push' && github.ref_name || 'pr' }}
 
 jobs:
   build:
@@ -41,6 +48,7 @@ jobs:
 
       - run: flutter pub get
       - run: flutter test
+        if: matrix.target == 'android'
 
       # Anahtar depo sırlarındadır (bkz. docs/YAYIN.md). Yoksa sürüm hata
       # ayıklama anahtarıyla imzalanır ve dosya adı bunu söyler.
@@ -53,7 +61,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE" ]; then
-            echo "SUFFIX=-imzasiz" >> "$GITHUB_ENV"
+            echo "SUFFIX=-deneme" >> "$GITHUB_ENV"
             exit 0
           fi
           echo "$KEYSTORE" | base64 -d > android/release.jks
@@ -71,7 +79,7 @@ jobs:
           mkdir dist
           for abi in arm64-v8a armeabi-v7a; do
             cp "build/app/outputs/flutter-apk/app-$abi-release.apk" \
-              "dist/NetTara-$GITHUB_REF_NAME-$abi$SUFFIX.apk"
+              "dist/NetTara-$VERSION-$abi$SUFFIX.apk"
           done
 
       - name: Windows paketi
@@ -81,7 +89,7 @@ jobs:
           flutter build windows --release
           mkdir dist
           Compress-Archive build/windows/x64/runner/Release/* `
-            "dist/NetTara-$env:GITHUB_REF_NAME-windows-x64.zip"
+            "dist/NetTara-$env:VERSION-windows-x64.zip"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -89,18 +97,20 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  draft:
+  publish:
     needs: build
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - name: Taslak sürüm oluştur
+      - name: Dosyaları sürüme ekle
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --draft \
-            --repo "$GITHUB_REPOSITORY" --title "NetTara $GITHUB_REF_NAME" \
-            --notes "Değişiklikler için CHANGELOG.md dosyasına bakın."
+          GH_REPO: ${{ github.repository }}
+        run: bash .github/surume-ekle.sh "$VERSION" dist
