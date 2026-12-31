@@ -14,12 +14,16 @@ import 'ui/home_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LegacySettings.migrate();
-  LicenseRegistry.addLicense(_bundledLicenses);
+  LicenseRegistry.addLicense(bundledLicenses);
   runApp(const ProviderScope(child: MyApp()));
 }
 
-/// Yazı tipi ve ikon setinin lisansları, "Açık kaynak lisansları" sayfası için.
-Stream<LicenseEntry> _bundledLicenses() async* {
+/// NetTara'nın, yazı tipinin ve ikon setinin lisansları; Ayarlar > Lisanslar
+/// sayfası için.
+Stream<LicenseEntry> bundledLicenses() async* {
+  yield LicenseEntryWithLineBreaks(const [
+    'NetTara',
+  ], await rootBundle.loadString('LICENSE'));
   yield LicenseEntryWithLineBreaks(const [
     'Sora',
   ], await rootBundle.loadString('assets/fonts/OFL-Sora.txt'));

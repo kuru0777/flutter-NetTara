@@ -81,7 +81,8 @@ flutter:
     - assets/mac-vendors.compact
     - assets/fingerprints.json
     - assets/guides/
-    # Yazı tipi ve ikon lisansları; Ayarlar > Açık kaynak lisansları gösterir.
+    # NetTara, yazı tipi ve ikon lisansları; Ayarlar > Lisanslar gösterir.
+    - LICENSE
     - assets/fonts/LICENSE-tabler.txt
     - assets/fonts/OFL-Sora.txt
     # PDF raporu yazı tiplerini dosya olarak okur.

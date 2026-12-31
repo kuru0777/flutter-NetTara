@@ -1946,7 +1946,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutLicenses.
   ///
   /// In tr, this message translates to:
-  /// **'Açık kaynak lisansları'**
+  /// **'Lisanslar'**
   String get aboutLicenses;
 
   /// No description provided for @emailCopied.

@@ -41,6 +41,9 @@ gerçek kamera ve switch ile denenmesi gerekiyor (docs/SAHA_TESTI.md).
   eski ayarlar ve cihaz adları ilk açılışta taşınıyor.
 - Derleme Flutter 3.50, Gradle 9.5 ve Kotlin 2.4 ile yapılıyor.
 - Android hedef sürümü 36'da sabit. 37'de yerel ağ için ayrı izin gerekiyor.
+- **Lisans netleşti.** MIT metniyle altındaki ticari kısıt çelişiyordu. Artık tek
+  metin var: kişilere ve 10'dan az çalışanı olan işletmelere ücretsiz, daha büyük
+  kuruluşlara ücretli.
 
 ### Düzeltildi
 
