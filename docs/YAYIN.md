@@ -43,8 +43,16 @@ Android derlemesi JDK 21 ister (17 ile lint aşaması çöküyor).
 
 1. [Saha listesini](SAHA_TESTI.md) geç.
 2. `pubspec.yaml` içindeki sürümü ve `kAppVersion`'ı yükselt, `CHANGELOG.md`'ye
-   yaz. İkisi farklıysa test uyarır.
-3. Etiketi gönder: `git tag v2.0.0 && git push origin v2.0.0`
-4. **Sürüm taslağı** iş akışı APK'ları ve Windows zip'ini taslak bir sürüme
-   ekler. Dosya adında `-imzasiz` yazıyorsa sırlar eksiktir; o dosyayı dağıtma.
-5. Taslağı GitHub'da gözden geçir ve kendin yayınla.
+   yaz. İkisi farklıysa test uyarır. `docs/surum-notu.md`'yi bu sürüme göre
+   güncelle.
+3. GitHub'da **Releases > Draft a new release** aç, etiket kutusuna `v2.0.0`
+   yazıp **Create new tag** de, hedef `main` kalsın ve yayınla. Telefondan da
+   olur. Deneme sürümünde etiket `v2.0.0-beta.1` gibi yazılır ve
+   **Set as a pre-release** işaretlenir.
+4. **Sürüm** iş akışı APK'ları ve Windows zip'ini o sürüme ekler. Açıklamayı
+   boş bıraktıysan `docs/surum-notu.md`'yi yazar.
+5. APK adında `-deneme` yazıyorsa sırlar eksiktir: her derleme ayrı bir geçici
+   anahtarla imzalanır, üstüne güncelleme kurulmaz. Asıl sürüm olarak dağıtma.
+
+Bilgisayardan `git push origin v2.0.0` ile yalnız etiket gönderirsen dosyalar
+taslak bir sürüme eklenir, yayınlamak yine sende kalır.
