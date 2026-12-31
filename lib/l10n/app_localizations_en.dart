@@ -387,11 +387,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mobileLimitTitle => 'MAC addresses are hidden on phones';
+  String get mobileLimitTitle => 'Most MAC addresses are hidden on phones';
 
   @override
   String get mobileLimitBody =>
-      'Android does not let apps read the ARP table. Devices and ports are found, but MAC addresses and vendor names stay empty. Scan from a computer to see them.';
+      'Android does not let apps read the ARP table. MAC addresses and vendors appear only for devices that state them: Windows, Ubiquiti, many cameras. If your router has SNMP enabled, turning it on in settings can read them all. Scan from a computer for the full list.';
 
   @override
   String get webLimitBody =>
@@ -497,7 +497,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unknownWhyPhone =>
-      'This device did not introduce itself. A phone cannot read MAC addresses, so the vendor is missing too; scanning the same network from a computer usually reveals it.';
+      'This device did not introduce itself. The phone could not read its MAC address, so the vendor is missing too; scanning the same network from a computer usually reveals it.';
 
   @override
   String get reportOutside => 'Outside the scanned network';
@@ -1093,7 +1093,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDesktopOnly => 'Computer only';
 
   @override
-  String get settingsSnmp => 'Read the switch model with SNMP';
+  String get settingsSnmp => 'Read the switch model and MAC list with SNMP';
 
   @override
   String get settingsSnmpHint =>

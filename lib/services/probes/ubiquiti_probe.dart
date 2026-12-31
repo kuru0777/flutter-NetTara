@@ -2,12 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../utils/mac_text.dart';
 import 'udp_query.dart';
 
 /// Bir Ubiquiti cihazının keşif yanıtı.
 @immutable
 class UbiquitiDevice {
-  const UbiquitiDevice({this.name, this.model});
+  const UbiquitiDevice({this.name, this.model, this.mac});
+
+  final String? mac;
 
   /// Cihaza verilen ad.
   final String? name;
@@ -66,6 +69,8 @@ class UbiquitiProbe {
     isCancelled: isCancelled,
   );
 
+  static const _mac = 0x01;
+  static const _macAndIp = 0x02;
   static const _name = 0x0B;
   static const _shortModel = 0x0C;
   static const _fullModel = 0x14;
@@ -77,6 +82,7 @@ class UbiquitiProbe {
     String? name;
     String? shortModel;
     String? fullModel;
+    String? mac;
     var offset = 4;
     while (offset + 3 <= data.length) {
       final type = data[offset];
@@ -86,6 +92,10 @@ class UbiquitiProbe {
       final value = Uint8List.sublistView(data, offset, offset + length);
       offset += length;
       switch (type) {
+        case _mac when length == 6:
+          mac ??= macFromBytes(value);
+        case _macAndIp when length == 10:
+          mac ??= macFromBytes(value.sublist(0, 6));
         case _name:
           name = _text(value);
         case _shortModel:
@@ -95,7 +105,7 @@ class UbiquitiProbe {
       }
     }
     if (name == null && shortModel == null && fullModel == null) return null;
-    return UbiquitiDevice(name: name, model: fullModel ?? shortModel);
+    return UbiquitiDevice(name: name, model: fullModel ?? shortModel, mac: mac);
   }
 
   static String? _text(Uint8List value) {

@@ -263,6 +263,9 @@ class NetworkScanService {
       duration: stopwatch.elapsed,
       maxScans: config.maxStoredScans,
       ranges: [for (final range in config.ranges) range.label],
+      gatewayIp: config.gatewayIp,
+      localIp: config.localIp,
+      neighbors: l2Neighbors,
     );
 
     yield ScanProgress(
@@ -347,14 +350,34 @@ class NetworkScanService {
             lastSeen: now,
           ),
     ];
-    final all = [...devices, ...outsideRange]
-      ..sort((a, b) => IpUtils.compareIps(a.ip, b.ip));
+    final all = [
+      for (final device in [...devices, ...outsideRange])
+        withSaidMac(device, signals[device.ip], _macVendorService.lookup),
+    ]..sort((a, b) => IpUtils.compareIps(a.ip, b.ip));
 
     return (
       devices: classifier.classifyAll(all, signalsByIp: signals),
       neighbors: neighbors,
       notices: notices,
     );
+  }
+
+  /// ARP'tan okunamayan MAC'i cihazın kendi söylediğiyle doldurur.
+  @visibleForTesting
+  static Device withSaidMac(
+    Device device,
+    DeviceSignals? signals,
+    String Function(String mac) vendorOf,
+  ) {
+    if (device.mac.isNotEmpty || signals == null) return device;
+    var mac = signals.mac;
+    final possible = signals.possibleMac;
+    if (mac == null && possible != null) {
+      if (vendorOf(possible) != kUnknownVendor) mac = possible;
+    }
+    return mac == null
+        ? device
+        : device.copyWith(mac: mac, vendor: vendorOf(mac));
   }
 
   /// Parmak izi kataloğunu bir kez yükleyip saklar.

@@ -344,11 +344,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get mobileLimitTitle => 'Telefonda MAC adresi görünmez';
+  String get mobileLimitTitle => 'Telefonda çoğu MAC adresi görünmez';
 
   @override
   String get mobileLimitBody =>
-      'Android, uygulamalara ARP tablosunu göstermiyor. Cihazlar ve portlar bulunur ama MAC adresi ile üretici adı boş kalır. Onları görmek için bilgisayardan tara.';
+      'Android, uygulamalara ARP tablosunu göstermiyor. MAC adresi ve üretici yalnız kendini söyleyen cihazlarda çıkar: Windows, Ubiquiti, birçok kamera. Modemde SNMP açıksa ayarlardan açınca hepsi okunabilir. Eksiksiz liste için bilgisayardan tara.';
 
   @override
   String get webLimitBody =>
@@ -454,7 +454,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get unknownWhyPhone =>
-      'Bu cihaz kendini tanıtmadı. Telefonda MAC adresi okunamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.';
+      'Bu cihaz kendini tanıtmadı. Telefon MAC adresini okuyamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.';
 
   @override
   String get reportOutside => 'Taranan ağın dışında';
@@ -1013,7 +1013,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsDesktopOnly => 'Yalnız bilgisayarda';
 
   @override
-  String get settingsSnmp => 'SNMP ile switch modelini oku';
+  String get settingsSnmp => 'SNMP ile switch modelini ve MAC listesini oku';
 
   @override
   String get settingsSnmpHint =>

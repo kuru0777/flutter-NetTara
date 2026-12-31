@@ -21,6 +21,11 @@ kurallarına dayanır.
   gösteriliyor, cihazın neden tanınmadığı yazıyor.
 - Taramayı yapan telefon ya da bilgisayar kendini tanıyor.
 - Ubiquiti cihazlara (airMAX, UniFi, EdgeMAX) modeli ve adı soruluyor.
+- Geçmişteki tarama artık yalnız liste değil: o günün haritası, bağlantıları
+  ve adres paneliyle açılıyor.
+- Telefonda, MAC adresini kendisi söyleyen cihazların (Windows, Ubiquiti,
+  birçok kamera, AirPlay) adresi ve üreticisi okunuyor. SNMP açıksa modemin MAC
+  tablosundan bütün ağ okunabiliyor.
 - Adından belli olan switch, erişim noktası, modem ve telefonlar türünü alıyor
   (Reyee, TP-Link, Zyxel, MikroTik, Samsung, Huawei ve diğerleri).
 - Taranan ağın dışında adres kullanan cihaz raporda ve kendi sayfasında

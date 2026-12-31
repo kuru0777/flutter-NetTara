@@ -24,7 +24,11 @@ class AddressPanel extends ConsumerStatefulWidget {
     super.key,
     required this.onOpenDevice,
     this.maxCellHeight = 22,
+    this.plan,
   });
+
+  /// Kayıtlı taramanın planı; null ise süren ya da son tarama gösterilir.
+  final AddressPlan? plan;
 
   final ValueChanged<Device> onOpenDevice;
 
@@ -43,10 +47,12 @@ class _AddressPanelState extends ConsumerState<AddressPanel> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final plan = ref.watch(addressPlanProvider);
+    final AddressPlan plan = widget.plan ?? ref.watch(addressPlanProvider);
     if (plan.blocks.isEmpty) return const SizedBox.shrink();
 
-    final phase = ref.watch(scanControllerProvider.select((p) => p.phase));
+    final isRunning =
+        widget.plan == null &&
+        ref.watch(scanControllerProvider.select((p) => p.phase.isRunning));
     final chosen = plan.blocks.indexWhere((b) => b.base == _blockBase);
     final block = plan.blocks[chosen < 0 ? plan.initialIndex : chosen];
     final octet = _octet;
@@ -79,10 +85,37 @@ class _AddressPanelState extends ConsumerState<AddressPanel> {
         _PanelCaption(
           block: block,
           octet: octet,
-          isRunning: phase.isRunning,
+          isRunning: isRunning,
           onOpenDevice: widget.onOpenDevice,
         ),
       ],
+    );
+  }
+}
+
+/// Adres panelinin tek başına durduğu kart.
+class AddressPanelCard extends StatelessWidget {
+  const AddressPanelCard({super.key, required this.onOpenDevice, this.plan});
+
+  final ValueChanged<Device> onOpenDevice;
+  final AddressPlan? plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NtColors.of(context);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
+      decoration: BoxDecoration(
+        color: c.field,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.cellPending, width: 1.5),
+      ),
+      child: AddressPanel(
+        onOpenDevice: onOpenDevice,
+        maxCellHeight: 26,
+        plan: plan,
+      ),
     );
   }
 }

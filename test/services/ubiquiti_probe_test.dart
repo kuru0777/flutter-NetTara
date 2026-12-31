@@ -32,6 +32,7 @@ void main() {
     expect(device.name, 'Depo köprüsü');
     expect(device.model, 'LiteBeam 5AC');
     expect(device.protocol, 'ubnt_radio');
+    expect(device.mac, '00:00:5e:00:53:01');
   });
 
   test('ürün ailesi modelden anlaşılır', () {

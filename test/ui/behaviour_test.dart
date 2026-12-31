@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nettara/main.dart';
@@ -11,16 +12,18 @@ import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/ui/design/device_visuals.dart';
 import 'package:nettara/ui/design/nt_icons.dart';
+import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
 import 'package:nettara/ui/screens/comparison_screen.dart';
 import 'package:nettara/ui/screens/history_detail_screen.dart';
 import 'package:nettara/ui/screens/poe_calculator_screen.dart';
 import 'package:nettara/ui/screens/topology_screen.dart';
+import 'package:nettara/ui/widgets/address_panel.dart';
 import 'package:nettara/ui/widgets/change_list.dart';
 import 'package:nettara/ui/widgets/device_detail.dart';
 import 'package:nettara/ui/widgets/device_list.dart';
+import 'package:nettara/ui/widgets/link_tree.dart';
 import 'package:nettara/ui/widgets/network_map.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../support/demo.dart';
 import '../support/harness.dart';
@@ -271,11 +274,11 @@ void main() {
         const HomeScreen(),
         capabilities: PlatformCapabilities.mobile,
       );
-      expect(find.text('Telefonda MAC adresi görünmez'), findsOneWidget);
+      expect(find.text('Telefonda çoğu MAC adresi görünmez'), findsOneWidget);
       await tester.ensureVisible(find.byTooltip('Kapat'));
       await tester.tap(find.byTooltip('Kapat'));
       await tester.pumpAndSettle();
-      expect(find.text('Telefonda MAC adresi görünmez'), findsNothing);
+      expect(find.text('Telefonda çoğu MAC adresi görünmez'), findsNothing);
     });
 
     testWidgets('bilgisayarda satıra tıklayınca ayrıntı yanda açılır', (
@@ -489,6 +492,51 @@ void main() {
   });
 
   group('Geçmiş', () {
+    testWidgets('kayıt haritasıyla açılır, dört görünümü de gösterir', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        HistoryDetailScreen(scan: demoScans.first),
+        size: tall,
+      );
+      expect(find.byType(NetworkMap), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(NetworkMap),
+          matching: find.byIcon(DeviceClass.printer.icon),
+        ),
+        findsOneWidget,
+      );
+
+      Future<void> show(String view) async {
+        final chip = find.byWidgetPredicate(
+          (w) => w is NtChip && w.label == view,
+        );
+        await tester.ensureVisible(chip);
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+      }
+
+      await show('Cihazlar');
+      expect(find.byType(DeviceRow), findsWidgets);
+      await show('Bağlantılar');
+      expect(find.byType(LinkTree), findsOneWidget);
+      // Switch'in o gün bildirdiği port kayıttan okunur.
+      expect(find.textContaining(demoNeighbor.portId!), findsWidgets);
+      await show('Adresler');
+      expect(find.byType(AddressPanel), findsOneWidget);
+      expect(find.textContaining('.138'), findsWidgets);
+    });
+
+    testWidgets('eski kayıt (ağ geçidi yazılmamış) da haritayla açılır', (
+      tester,
+    ) async {
+      await pump(tester, HistoryDetailScreen(scan: demoScans.last), size: tall);
+      expect(find.byType(NetworkMap), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('kayıt silmeden önce sorar', (tester) async {
       final history = FakeHistory(scans: demoScans);
       await pump(
@@ -724,14 +772,18 @@ void main() {
       final app = await openSettings(tester);
       final settings = app.container.read(settingsServiceProvider).value!;
 
-      await tester.tap(find.text('SNMP ile switch modelini oku'));
+      await tester.tap(
+        find.text('SNMP ile switch modelini ve MAC listesini oku'),
+      );
       await tester.pumpAndSettle();
       expect(find.textContaining('izinsiz erişim'), findsOneWidget);
       await tester.tap(find.text('Vazgeç'));
       await tester.pumpAndSettle();
       expect(settings.getQuerySnmp(), isFalse);
 
-      await tester.tap(find.text('SNMP ile switch modelini oku'));
+      await tester.tap(
+        find.text('SNMP ile switch modelini ve MAC listesini oku'),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text("SNMP'yi aç"));
       await tester.pumpAndSettle();

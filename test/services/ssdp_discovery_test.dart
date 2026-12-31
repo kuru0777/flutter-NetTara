@@ -37,6 +37,16 @@ void main() {
       expect(device!.bannerText, contains('IpBridge'));
     });
 
+    test('cihaz kimliğindeki MAC okunur', () {
+      final device = SsdpDiscovery.parseResponse(
+        'HTTP/1.1 200 OK\r\nST: upnp:rootdevice\r\n'
+            'USN: uuid:12345678-1234-1234-1234-00005e005301::upnp:rootdevice'
+            '\r\n\r\n',
+        '192.168.50.1',
+      );
+      expect(device!.possibleMac, '00:00:5e:00:53:01');
+    });
+
     test('tanıtım adresi yalnız cihazın kendisindeyse izlenir', () {
       Uri? location(String url) =>
           parse(response(st: 'upnp:rootdevice', location: url))!.location;

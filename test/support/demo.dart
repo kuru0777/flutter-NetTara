@@ -240,6 +240,9 @@ final demoScans = [
     scanType: ScanType.extreme,
     duration: const Duration(seconds: 48),
     ranges: const ['192.168.50.0/24'],
+    gatewayIp: '192.168.50.1',
+    localIp: '192.168.50.101',
+    neighbors: const [demoNeighbor],
   ),
   ScanHistoryEntry(
     id: 2,

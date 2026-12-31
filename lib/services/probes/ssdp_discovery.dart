@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../utils/mac_text.dart';
 import 'multicast_socket.dart';
 
 /// Bir cihazın UPnP duyurusundan okunanlar.
@@ -17,7 +18,11 @@ class SsdpDevice {
     this.name,
     this.manufacturer,
     this.model,
+    this.possibleMac,
   });
+
+  /// USN'deki cihaz kimliğinin sonundaki adres.
+  final String? possibleMac;
 
   final String ip;
 
@@ -45,6 +50,7 @@ class SsdpDevice {
     name: name ?? other.name,
     manufacturer: manufacturer ?? other.manufacturer,
     model: model ?? other.model,
+    possibleMac: possibleMac ?? other.possibleMac,
   );
 }
 
@@ -141,6 +147,7 @@ class SsdpDiscovery {
       ip: sourceAddress,
       protocols: protocolsOf('${headers['st']} ${headers['usn']}'),
       server: server == null || server.isEmpty ? null : server,
+      possibleMac: macFromUuid(headers['usn'] ?? ''),
       location: _ownLocation(headers['location'], sourceAddress),
     );
   }

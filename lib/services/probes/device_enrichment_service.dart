@@ -182,6 +182,8 @@ class DeviceEnrichmentService {
             banners: [camera.bannerText],
             confirmedProtocols: const {'onvif'},
             model: camera.displayModel,
+            mac: camera.mac,
+            possibleMac: camera.possibleMac,
           ),
         );
       }
@@ -200,6 +202,7 @@ class DeviceEnrichmentService {
             banners: [service.bannerText],
             confirmedProtocols: service.protocols,
             hostname: service.deviceName,
+            mac: service.mac,
           ),
         );
       }
@@ -219,6 +222,7 @@ class DeviceEnrichmentService {
             confirmedProtocols: device.protocols,
             model: device.model,
             hostname: device.name,
+            possibleMac: device.possibleMac,
           ),
         );
       }
@@ -231,9 +235,13 @@ class DeviceEnrichmentService {
         isCancelled: isCancelled,
       );
       names.forEach(
-        (ip, name) => add(
+        (ip, answer) => add(
           ip,
-          DeviceSignals(confirmedProtocols: const {'netbios'}, hostname: name),
+          DeviceSignals(
+            confirmedProtocols: const {'netbios'},
+            hostname: answer.name,
+            mac: answer.mac,
+          ),
         ),
       );
       debugPrint('NetBIOS ${names.length} ad verdi.');
@@ -251,6 +259,7 @@ class DeviceEnrichmentService {
             confirmedProtocols: {device.protocol},
             model: device.model,
             hostname: device.name,
+            mac: device.mac,
           ),
         ),
       );
@@ -297,6 +306,7 @@ class DeviceEnrichmentService {
 
     // --- Cihaz başına probe'lar -----------------------------------------
     var completed = 0;
+    final known = {for (final d in devices) d.ip};
     final queue = List<Device>.of(devices);
 
     Future<void> worker() async {
@@ -317,6 +327,13 @@ class DeviceEnrichmentService {
                 model: info.shortModel,
               ),
             );
+            // Modem ve switch bütün ağın MAC tablosunu tutar.
+            if (device.ip == options.gatewayIp || info.looksLikeSwitch) {
+              final table = await _snmpProbe.arpTable(device.ip);
+              for (final MapEntry(key: ip, value: mac) in table.entries) {
+                if (known.contains(ip)) add(ip, DeviceSignals(mac: mac));
+              }
+            }
           }
         }
 

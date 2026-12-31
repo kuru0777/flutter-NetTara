@@ -58,6 +58,26 @@ void main() {
     expect(entry.ranges, ['192.168.50.0/24']);
   });
 
+  test('haritayı kuran bilgiler kayıtla döner', () async {
+    await history.saveScan(
+      demoDevices,
+      gatewayIp: '192.168.50.1',
+      localIp: '192.168.50.101',
+      neighbors: const [demoNeighbor],
+    );
+    final entry = (await history.getScanHistory()).single;
+    expect(entry.gatewayIp, '192.168.50.1');
+    expect(entry.localIp, '192.168.50.101');
+    final neighbor = entry.neighbors.single;
+    expect(neighbor.toMap(), demoNeighbor.toMap());
+    expect(neighbor.isSwitch, demoNeighbor.isSwitch);
+    // O günkü tür de saklanır; harita simgeleri buradan çizilir.
+    expect(
+      [for (final d in entry.devices) d.classification.shownClass],
+      [for (final d in demoDevices) d.classification.shownClass],
+    );
+  });
+
   test('sınırı aşan en eski kayıtlar budanır', () async {
     for (var i = 1; i <= 5; i++) {
       await history.saveScan([demoDevice(i)], maxScans: 3);
