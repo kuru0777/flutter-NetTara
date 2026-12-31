@@ -7,22 +7,21 @@ import 'package:nettara/services/fingerprint/fingerprint_catalog_service.dart';
 void main() {
   String catalogJson(int version, List<String> ids) => jsonEncode({
     'version': version,
-    'classes':
-        ids
-            .map(
-              (id) => {
-                'id': id,
-                'rules': [
-                  {
-                    'type': 'portAny',
-                    'values': [80],
-                    'score': 10,
-                    'reason': 'x',
-                  },
-                ],
+    'classes': ids
+        .map(
+          (id) => {
+            'id': id,
+            'rules': [
+              {
+                'type': 'portAny',
+                'values': [80],
+                'score': 10,
+                'reason': 'x',
               },
-            )
-            .toList(),
+            ],
+          },
+        )
+        .toList(),
   });
 
   FingerprintCatalog cat(int version, List<String> ids) =>
@@ -85,25 +84,24 @@ void main() {
   group('katalog sürüm alanı türden bağımsız okunur', () {
     // Uzaktan gelen JSON'da version int/ondalık/string olabilir; `as int`
     // cast'i throttle'ı kırıp tüm güncellemeleri bloklardı.
-    int parsedVersion(Object version) =>
-        FingerprintCatalog.parse(
-          jsonEncode({
-            'version': version,
-            'classes': [
+    int parsedVersion(Object version) => FingerprintCatalog.parse(
+      jsonEncode({
+        'version': version,
+        'classes': [
+          {
+            'id': 'ip_camera',
+            'rules': [
               {
-                'id': 'ip_camera',
-                'rules': [
-                  {
-                    'type': 'portAny',
-                    'values': [80],
-                    'score': 10,
-                    'reason': 'x',
-                  },
-                ],
+                'type': 'portAny',
+                'values': [80],
+                'score': 10,
+                'reason': 'x',
               },
             ],
-          }),
-        ).version;
+          },
+        ],
+      }),
+    ).version;
 
     test('int, ondalık ve string sürümler çözülür', () {
       expect(parsedVersion(10), 10);

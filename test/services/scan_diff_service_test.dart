@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nettara/models/device_model.dart';
+import 'package:nettara/models/scan_history_model.dart';
 import 'package:nettara/services/scan_diff_service.dart';
 
 void main() {
@@ -13,10 +14,9 @@ void main() {
   }) {
     return Device(
       ip: ip,
-      mac:
-          mac.isEmpty
-              ? 'a0:b1:c2:d3:e4:${ip.split('.').last.padLeft(2, "0")}'
-              : mac,
+      mac: mac.isEmpty
+          ? 'a0:b1:c2:d3:e4:${ip.split('.').last.padLeft(2, "0")}'
+          : mac,
       vendor: vendor,
       arpType: ArpEntryType.dynamic,
       openPorts: ports,
@@ -81,8 +81,9 @@ void main() {
       ],
     );
 
-    final opened =
-        diff.changes.where((c) => c.kind == ChangeKind.portsOpened).toList();
+    final opened = diff.changes
+        .where((c) => c.kind == ChangeKind.portsOpened)
+        .toList();
 
     expect(opened, hasLength(1));
     expect(opened.single.affectedPorts, [23]);
@@ -101,8 +102,9 @@ void main() {
       ],
     );
 
-    final closed =
-        diff.changes.where((c) => c.kind == ChangeKind.portsClosed).toList();
+    final closed = diff.changes
+        .where((c) => c.kind == ChangeKind.portsClosed)
+        .toList();
 
     expect(closed, hasLength(1));
     expect(closed.single.affectedPorts, [23]);
@@ -157,5 +159,35 @@ void main() {
     // .99 yeni cihaz (dikkat gerektirir), .20 kayboldu (bilgi).
     expect(diff.changes.first.kind, ChangeKind.appeared);
     expect(diff.changes.last.kind, ChangeKind.disappeared);
+  });
+
+  test('biri Ekstrem değilse port farkı bildirilmez', () {
+    Device camera(List<int> ports) => Device(
+      ip: '192.168.1.10',
+      mac: 'aa:bb:cc:dd:ee:01',
+      vendor: 'Test',
+      arpType: ArpEntryType.dynamic,
+      openPorts: ports,
+    );
+    ScanHistoryEntry entry(int id, ScanType type, List<int> ports) =>
+        ScanHistoryEntry(
+          id: id,
+          scanDate: DateTime(2026, 8, id),
+          devices: [camera(ports)],
+          scanType: type,
+        );
+    const service = ScanDiffService();
+
+    final mixed = service.compareScans(
+      older: entry(1, ScanType.simple, [80]),
+      newer: entry(2, ScanType.extreme, [22, 80, 554]),
+    );
+    expect(mixed.isEmpty, isTrue);
+
+    final same = service.compareScans(
+      older: entry(1, ScanType.extreme, [80]),
+      newer: entry(2, ScanType.extreme, [80, 554]),
+    );
+    expect(same.portsOpened.single.affectedPorts, [554]);
   });
 }

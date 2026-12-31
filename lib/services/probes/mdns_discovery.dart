@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
+import 'multicast_socket.dart';
+
 /// mDNS (Bonjour/Zeroconf) yanıtından çıkarılan cihaz sinyali.
 @immutable
 class MdnsResponse {
@@ -101,16 +103,8 @@ class MdnsDiscovery {
       // edilir ve keşif sessizce boş döner. Ephemeral porttan sorunca
       // kaynak port 5353 olmadığı için cihaz "legacy unicast" yanıtını
       // doğrudan bize yollar (RFC 6762 §6.7); QCLASS'taki QU biti bunu ister.
-      socket = await RawDatagramSocket.bind(
-        bindAddress == null
-            ? InternetAddress.anyIPv4
-            : InternetAddress(bindAddress),
-        0,
-        reuseAddress: true,
-      );
       // RFC 6762: mDNS paketleri bağlantı-yerel; giden TTL 255 olmalıdır.
-      socket.multicastHops = 255;
-      socket.broadcastEnabled = true;
+      socket = await bindMulticastSocket(localIp: bindAddress, hops: 255);
 
       final completer = Completer<void>();
       final subscription = socket.listen((event) {
@@ -124,8 +118,9 @@ class MdnsDiscovery {
         );
         if (response == null) return;
         final existing = found[response.ip];
-        found[response.ip] =
-            existing == null ? response : existing.merge(response);
+        found[response.ip] = existing == null
+            ? response
+            : existing.merge(response);
       });
 
       final query = buildQuery(serviceProtocols.keys);

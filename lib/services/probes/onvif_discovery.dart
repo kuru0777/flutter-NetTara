@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'multicast_socket.dart';
+
 /// ONVIF WS-Discovery ile bulunan bir cihaz.
 @immutable
 class OnvifDevice {
@@ -30,12 +32,8 @@ class OnvifDevice {
   final List<String> scopes;
 
   /// Sınıflandırıcıya verilecek banner metni.
-  String get bannerText => [
-    'ONVIF',
-    if (manufacturer != null) manufacturer!,
-    if (model != null) model!,
-    ...scopes,
-  ].join(' ');
+  String get bannerText =>
+      ['ONVIF', ?manufacturer, ?model, ...scopes].join(' ');
 
   String? get displayModel {
     if (manufacturer != null && model != null) return '$manufacturer $model';
@@ -101,15 +99,7 @@ class OnvifDiscovery {
     final found = <String, OnvifDevice>{};
 
     try {
-      socket = await RawDatagramSocket.bind(
-        bindAddress == null
-            ? InternetAddress.anyIPv4
-            : InternetAddress(bindAddress),
-        0,
-        reuseAddress: true,
-      );
-      socket.multicastHops = 2;
-      socket.broadcastEnabled = true;
+      socket = await bindMulticastSocket(localIp: bindAddress, hops: 2);
 
       final completer = Completer<void>();
       final subscription = socket.listen((event) {

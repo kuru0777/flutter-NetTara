@@ -1,11 +1,11 @@
 {
-    "name": "ip_scanner_app",
-    "short_name": "ip_scanner_app",
+    "name": "NetTara",
+    "short_name": "NetTara",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#12264A",
+    "theme_color": "#12264A",
+    "description": "Ağda ne var, hangi adres boş",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

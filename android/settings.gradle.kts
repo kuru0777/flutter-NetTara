@@ -18,10 +18,9 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "8.11.1" apply false
-    // Kotlin 2.x gerekli: share_plus 13.x ve diğer güncel eklentiler
-    // Kotlin 1.8 ile derlenmiyor. Flutter 3.44 en az 2.2.20 istiyor.
-    id("org.jetbrains.kotlin.android") version "2.2.20" apply false
+    id("com.android.application") version "9.3.1" apply false
+    // Flutter 3.50 en az Gradle 9.3.1, AGP 9.1.1 ve Kotlin 2.4.10 ister.
+    id("org.jetbrains.kotlin.android") version "2.4.20" apply false
 }
 
 include(":app")

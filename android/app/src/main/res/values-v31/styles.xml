@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 ve sonrası açılış ekranını kendisi çizer; zemini verilir. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/brand</item>
+        <item name="android:windowBackground">@color/brand</item>
+    </style>
+</resources>

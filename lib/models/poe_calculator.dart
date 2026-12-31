@@ -23,43 +23,32 @@ enum PoeClass {
   final double deviceWatts;
 }
 
-/// Tek bir PoE yükü kalemi (ör. "4 × sabit kamera").
-@immutable
-class PoeLoad {
-  const PoeLoad({
-    required this.label,
-    required this.count,
-    required this.wattsEach,
-  });
-
-  final String label;
-  final int count;
-  final double wattsEach;
-
-  double get totalWatts => count * wattsEach;
-
-  PoeLoad copyWith({String? label, int? count, double? wattsEach}) {
-    return PoeLoad(
-      label: label ?? this.label,
-      count: count ?? this.count,
-      wattsEach: wattsEach ?? this.wattsEach,
-    );
-  }
-}
-
-/// Sahada sık karşılaşılan kamera tiplerinin tipik güç tüketimleri.
+/// Sahada sık karşılaşılan kamera tipleri ve tipik güç tüketimleri.
 ///
 /// Kesin değer üreticiye göre değişir; bunlar planlama için güvenli
 /// üst-orta tahminlerdir.
-class PoePresets {
-  PoePresets._();
+enum PoeCamera {
+  fixed(7),
+  infrared(12),
+  ptz(25),
+  heated(30);
 
-  static const List<PoeLoad> cameraTypes = [
-    PoeLoad(label: 'Sabit kamera (bullet/dome)', count: 1, wattsEach: 7),
-    PoeLoad(label: 'IR gece görüşlü kamera', count: 1, wattsEach: 12),
-    PoeLoad(label: 'PTZ / motorlu kamera', count: 1, wattsEach: 25),
-    PoeLoad(label: 'Isıtıcılı dış mekan kamerası', count: 1, wattsEach: 30),
-  ];
+  const PoeCamera(this.watts);
+
+  final double watts;
+}
+
+/// Tek bir PoE yükü kalemi (ör. "4 × sabit kamera").
+@immutable
+class PoeLoad {
+  const PoeLoad({required this.camera, required this.count});
+
+  final PoeCamera camera;
+  final int count;
+
+  double get wattsEach => camera.watts;
+
+  double get totalWatts => count * wattsEach;
 }
 
 /// PoE bütçe hesaplama sonucu.
@@ -87,10 +76,9 @@ class PoeBudgetResult {
   double get usableBudgetWatts => switchBudgetWatts * headroomFactor;
 
   /// Yükün kullanılabilir bütçeye oranı (1.0 = tam sınırda).
-  double get utilization =>
-      usableBudgetWatts <= 0
-          ? double.infinity
-          : totalLoadWatts / usableBudgetWatts;
+  double get utilization => usableBudgetWatts <= 0
+      ? double.infinity
+      : totalLoadWatts / usableBudgetWatts;
 
   /// Emniyet payı içinde kalıyor mu.
   bool get fitsWithinHeadroom => totalLoadWatts <= usableBudgetWatts;
@@ -109,34 +97,6 @@ class PoeBudgetResult {
 }
 
 enum PoeBudgetStatus { ok, tight, overBudget }
-
-extension PoeBudgetStatusMeta on PoeBudgetStatus {
-  String get label {
-    switch (this) {
-      case PoeBudgetStatus.ok:
-        return 'Bütçe yeterli';
-      case PoeBudgetStatus.tight:
-        return 'Sınırda — emniyet payı yok';
-      case PoeBudgetStatus.overBudget:
-        return 'Bütçe yetersiz';
-    }
-  }
-
-  String get advice {
-    switch (this) {
-      case PoeBudgetStatus.ok:
-        return 'Kameralar bu switch ile güvenle beslenebilir.';
-      case PoeBudgetStatus.tight:
-        return 'Toplam yük bütçenin %80\'ini aşıyor. Kameralar açılış '
-            'anında veya IR devreye girince güç dalgalanması yaşayabilir. '
-            'Bir üst model switch veya ek PoE enjektör önerilir.';
-      case PoeBudgetStatus.overBudget:
-        return 'Toplam yük switch bütçesini aşıyor. Kameralar bir görünüp '
-            'bir kaybolur. Yükü iki switch\'e bölün veya daha yüksek '
-            'bütçeli bir switch kullanın.';
-    }
-  }
-}
 
 /// PoE bütçe hesaplayıcısı.
 class PoeCalculator {

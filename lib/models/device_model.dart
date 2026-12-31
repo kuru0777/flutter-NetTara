@@ -2,6 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import 'device_class.dart';
 
+/// Üreticisi bulunamayan cihazların kayıtlardaki işareti.
+///
+/// Eski veritabanı kayıtlarıyla uyum için sabit kalır; ekranda dile göre
+/// gösterilir, bu metin kullanıcıya hiç yazılmaz.
+const kUnknownVendor = 'Bilinmiyor';
+
 /// ARP tablosundan okunan adres tahsis tipi.
 ///
 /// Bu, cihazın DHCP mi statik IP mi kullandığını *kesin* olarak söylemez;
@@ -64,12 +70,8 @@ class Device {
   /// Parmak izi kataloğuna göre cihaz sınıfı ve güven seviyesi.
   final DeviceClassification classification;
 
-  /// Listede gösterilecek isim: kullanıcı etiketi > hostname > vendor.
-  String get displayName {
-    if (label != null && label!.trim().isNotEmpty) return label!;
-    if (hostname != null && hostname!.trim().isNotEmpty) return hostname!;
-    return vendor;
-  }
+  bool get hasKnownVendor =>
+      vendor.trim().isNotEmpty && vendor != kUnknownVendor;
 
   Device copyWith({
     String? ip,
@@ -100,6 +102,32 @@ class Device {
       isOnline: isOnline ?? this.isOnline,
       responseTimeMs: responseTimeMs ?? this.responseTimeMs,
       classification: classification ?? this.classification,
+    );
+  }
+
+  /// Etiketi ve notu değiştirir; boş metin siler.
+  ///
+  /// [copyWith] null'ı "değiştirme" saydığı için silme onunla yapılamaz.
+  Device withLabel({String? label, String? note}) {
+    String? clean(String? value) {
+      final trimmed = value?.trim() ?? '';
+      return trimmed.isEmpty ? null : trimmed;
+    }
+
+    return Device(
+      ip: ip,
+      mac: mac,
+      vendor: vendor,
+      arpType: arpType,
+      openPorts: openPorts,
+      hostname: hostname,
+      label: clean(label),
+      note: clean(note),
+      firstSeen: firstSeen,
+      lastSeen: lastSeen,
+      isOnline: isOnline,
+      responseTimeMs: responseTimeMs,
+      classification: classification,
     );
   }
 
@@ -148,7 +176,7 @@ class SerializableDevice {
     return Device(
       ip: map['ip'] as String? ?? '',
       mac: map['mac'] as String? ?? '',
-      vendor: map['vendor'] as String? ?? 'Bilinmiyor',
+      vendor: map['vendor'] as String? ?? kUnknownVendor,
       arpType: _parseArpType(map['type']),
       openPorts:
           (map['openPorts'] as List?)?.map((e) => e as int).toList() ??

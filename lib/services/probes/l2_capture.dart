@@ -174,12 +174,11 @@ class PcapBindings {
   }
 
   static DynamicLibrary? _openLibrary() {
-    final candidates =
-        Platform.isWindows
-            ? const ['wpcap.dll']
-            : Platform.isMacOS
-            ? const ['libpcap.dylib', '/usr/lib/libpcap.A.dylib']
-            : const ['libpcap.so.1', 'libpcap.so'];
+    final candidates = Platform.isWindows
+        ? const ['wpcap.dll']
+        : Platform.isMacOS
+        ? const ['libpcap.dylib', '/usr/lib/libpcap.A.dylib']
+        : const ['libpcap.so.1', 'libpcap.so'];
     for (final name in candidates) {
       try {
         return DynamicLibrary.open(name);
@@ -208,14 +207,16 @@ class PcapBindings {
   /// (ileride) kullanıcıya arayüz seçtirmek için. Ana isolate'te güvenli
   /// (engelleyici değil).
   List<({String name, List<String> ips})> listDevices() {
-    final findAllDevs = _lib.lookupFunction<
-      Int32 Function(Pointer<Pointer<Void>>, Pointer<Uint8>),
-      int Function(Pointer<Pointer<Void>>, Pointer<Uint8>)
-    >('pcap_findalldevs');
-    final freeAllDevs = _lib.lookupFunction<
-      Void Function(Pointer<Void>),
-      void Function(Pointer<Void>)
-    >('pcap_freealldevs');
+    final findAllDevs = _lib
+        .lookupFunction<
+          Int32 Function(Pointer<Pointer<Void>>, Pointer<Uint8>),
+          int Function(Pointer<Pointer<Void>>, Pointer<Uint8>)
+        >('pcap_findalldevs');
+    final freeAllDevs = _lib
+        .lookupFunction<
+          Void Function(Pointer<Void>),
+          void Function(Pointer<Void>)
+        >('pcap_freealldevs');
 
     final errbuf = calloc<Uint8>(256);
     final alldevsPP = calloc<Pointer<Void>>();
@@ -257,58 +258,66 @@ class PcapBindings {
     required int timeoutMs,
     String? bpfFilter,
   }) {
-    final findAllDevs = _lib.lookupFunction<
-      Int32 Function(Pointer<Pointer<Void>>, Pointer<Uint8>),
-      int Function(Pointer<Pointer<Void>>, Pointer<Uint8>)
-    >('pcap_findalldevs');
-    final freeAllDevs = _lib.lookupFunction<
-      Void Function(Pointer<Void>),
-      void Function(Pointer<Void>)
-    >('pcap_freealldevs');
-    final openLive = _lib.lookupFunction<
-      Pointer<Void> Function(
-        Pointer<Utf8>,
-        Int32,
-        Int32,
-        Int32,
-        Pointer<Uint8>,
-      ),
-      Pointer<Void> Function(Pointer<Utf8>, int, int, int, Pointer<Uint8>)
-    >('pcap_open_live');
-    final compile = _lib.lookupFunction<
-      Int32 Function(
-        Pointer<Void>,
-        Pointer<Void>,
-        Pointer<Utf8>,
-        Int32,
-        Uint32,
-      ),
-      int Function(Pointer<Void>, Pointer<Void>, Pointer<Utf8>, int, int)
-    >('pcap_compile');
-    final setFilter = _lib.lookupFunction<
-      Int32 Function(Pointer<Void>, Pointer<Void>),
-      int Function(Pointer<Void>, Pointer<Void>)
-    >('pcap_setfilter');
-    final freeCode = _lib.lookupFunction<
-      Void Function(Pointer<Void>),
-      void Function(Pointer<Void>)
-    >('pcap_freecode');
-    final nextEx = _lib.lookupFunction<
-      Int32 Function(
-        Pointer<Void>,
-        Pointer<Pointer<Void>>,
-        Pointer<Pointer<Uint8>>,
-      ),
-      int Function(
-        Pointer<Void>,
-        Pointer<Pointer<Void>>,
-        Pointer<Pointer<Uint8>>,
-      )
-    >('pcap_next_ex');
-    final close = _lib.lookupFunction<
-      Void Function(Pointer<Void>),
-      void Function(Pointer<Void>)
-    >('pcap_close');
+    final findAllDevs = _lib
+        .lookupFunction<
+          Int32 Function(Pointer<Pointer<Void>>, Pointer<Uint8>),
+          int Function(Pointer<Pointer<Void>>, Pointer<Uint8>)
+        >('pcap_findalldevs');
+    final freeAllDevs = _lib
+        .lookupFunction<
+          Void Function(Pointer<Void>),
+          void Function(Pointer<Void>)
+        >('pcap_freealldevs');
+    final openLive = _lib
+        .lookupFunction<
+          Pointer<Void> Function(
+            Pointer<Utf8>,
+            Int32,
+            Int32,
+            Int32,
+            Pointer<Uint8>,
+          ),
+          Pointer<Void> Function(Pointer<Utf8>, int, int, int, Pointer<Uint8>)
+        >('pcap_open_live');
+    final compile = _lib
+        .lookupFunction<
+          Int32 Function(
+            Pointer<Void>,
+            Pointer<Void>,
+            Pointer<Utf8>,
+            Int32,
+            Uint32,
+          ),
+          int Function(Pointer<Void>, Pointer<Void>, Pointer<Utf8>, int, int)
+        >('pcap_compile');
+    final setFilter = _lib
+        .lookupFunction<
+          Int32 Function(Pointer<Void>, Pointer<Void>),
+          int Function(Pointer<Void>, Pointer<Void>)
+        >('pcap_setfilter');
+    final freeCode = _lib
+        .lookupFunction<
+          Void Function(Pointer<Void>),
+          void Function(Pointer<Void>)
+        >('pcap_freecode');
+    final nextEx = _lib
+        .lookupFunction<
+          Int32 Function(
+            Pointer<Void>,
+            Pointer<Pointer<Void>>,
+            Pointer<Pointer<Uint8>>,
+          ),
+          int Function(
+            Pointer<Void>,
+            Pointer<Pointer<Void>>,
+            Pointer<Pointer<Uint8>>,
+          )
+        >('pcap_next_ex');
+    final close = _lib
+        .lookupFunction<
+          Void Function(Pointer<Void>),
+          void Function(Pointer<Void>)
+        >('pcap_close');
 
     final errbuf = calloc<Uint8>(256);
     final alldevsPP = calloc<Pointer<Void>>();

@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nettara/l10n/app_localizations_tr.dart';
+import 'package:nettara/l10n/labels.dart';
 import 'package:nettara/models/device_model.dart';
 import 'package:nettara/models/l2_neighbor.dart';
 import 'package:nettara/models/topology_graph.dart';
@@ -86,7 +88,10 @@ void main() {
       final host = g.nodes.firstWhere((n) => n.id == '192.168.1.77');
       expect(host.kind, TopoNodeKind.host);
       expect(host.device, isNull);
-      expect(host.label, 'Bu Bilgisayar');
+      expect(host.label, isEmpty);
+      final t = AppLocalizationsTr();
+      expect(host.titleOf(t, isMobile: false), 'Bu bilgisayar');
+      expect(host.titleOf(t, isMobile: true), 'Bu telefon');
     });
 
     test('taranmayan komşu için sentetik düğüm eklenir', () {

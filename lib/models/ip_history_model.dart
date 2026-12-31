@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'device_model.dart' show kUnknownVendor;
+
 /// Bir cihazın IP adresi tahsis biçimi hakkındaki değerlendirme.
 enum IpAddressType {
   /// Gözlem süresi boyunca hep aynı IP'de görüldü.
@@ -12,34 +14,8 @@ enum IpAddressType {
   unknown,
 }
 
-extension IpAddressTypeLabel on IpAddressType {
-  String get label {
-    switch (this) {
-      case IpAddressType.static:
-        return 'Statik';
-      case IpAddressType.dynamic:
-        return 'Dinamik';
-      case IpAddressType.unknown:
-        return 'Belirsiz';
-    }
-  }
-}
-
 /// Değerlendirmenin ne kadar güvenilir olduğu.
 enum IpTypeConfidence { low, medium, high }
-
-extension IpTypeConfidenceLabel on IpTypeConfidence {
-  String get label {
-    switch (this) {
-      case IpTypeConfidence.low:
-        return 'Düşük güven';
-      case IpTypeConfidence.medium:
-        return 'Orta güven';
-      case IpTypeConfidence.high:
-        return 'Yüksek güven';
-    }
-  }
-}
 
 @immutable
 class IpHistory {
@@ -52,6 +28,7 @@ class IpHistory {
     required this.observationWindow,
     this.hostname,
     this.label,
+    this.note,
   });
 
   final String macAddress;
@@ -68,6 +45,7 @@ class IpHistory {
 
   final String? hostname;
   final String? label;
+  final String? note;
 
   /// Şu anda geçerli olan (en son görülen) IP.
   String? get currentIp => ipRecords.isEmpty ? null : ipRecords.first.ip;
@@ -75,20 +53,13 @@ class IpHistory {
   /// Cihazın kaç farklı IP aldığı.
   int get distinctIpCount => ipRecords.map((r) => r.ip).toSet().length;
 
-  DateTime? get firstSeen =>
-      ipRecords.isEmpty
-          ? null
-          : ipRecords
-              .map((r) => r.firstSeen)
-              .reduce((a, b) => a.isBefore(b) ? a : b);
+  DateTime? get firstSeen => ipRecords.isEmpty
+      ? null
+      : ipRecords
+            .map((r) => r.firstSeen)
+            .reduce((a, b) => a.isBefore(b) ? a : b);
 
   DateTime? get lastSeen => ipRecords.isEmpty ? null : ipRecords.first.lastSeen;
-
-  String get displayName {
-    if (label != null && label!.trim().isNotEmpty) return label!;
-    if (hostname != null && hostname!.trim().isNotEmpty) return hostname!;
-    return vendor;
-  }
 
   factory IpHistory.fromMap(String mac, Map<String, dynamic> map) {
     final records =
@@ -101,13 +72,14 @@ class IpHistory {
 
     return IpHistory(
       macAddress: mac,
-      vendor: map['vendor'] as String? ?? 'Bilinmiyor',
+      vendor: map['vendor'] as String? ?? kUnknownVendor,
       ipRecords: records,
       type: assessment.type,
       confidence: assessment.confidence,
       observationWindow: assessment.observationWindow,
       hostname: map['hostname'] as String?,
       label: map['label'] as String?,
+      note: map['note'] as String?,
     );
   }
 }
@@ -162,11 +134,10 @@ class IpTypeAssessment {
 
     // Son dönemde birden fazla IP kullanıldıysa cihaz kesinlikle dinamiktir.
     final recentCutoff = lastSeen.subtract(recentWindow);
-    final recentIps =
-        records
-            .where((r) => r.lastSeen.isAfter(recentCutoff))
-            .map((r) => r.ip)
-            .toSet();
+    final recentIps = records
+        .where((r) => r.lastSeen.isAfter(recentCutoff))
+        .map((r) => r.ip)
+        .toSet();
 
     if (recentIps.length > 1) {
       return IpTypeAssessment(
@@ -203,10 +174,9 @@ class IpTypeAssessment {
 
     return IpTypeAssessment(
       type: IpAddressType.static,
-      confidence:
-          window > const Duration(days: 30)
-              ? IpTypeConfidence.high
-              : IpTypeConfidence.medium,
+      confidence: window > const Duration(days: 30)
+          ? IpTypeConfidence.high
+          : IpTypeConfidence.medium,
       observationWindow: window,
     );
   }
@@ -218,9 +188,9 @@ class IpInfo {
   const IpInfo({
     required this.ip,
     required this.lastSeen,
-    DateTime? firstSeen,
+    this._firstSeen,
     this.observationCount = 1,
-  }) : _firstSeen = firstSeen;
+  });
 
   final String ip;
   final DateTime lastSeen;
@@ -250,8 +220,9 @@ class IpInfo {
     return IpInfo(
       ip: map['ip'] as String,
       lastSeen: lastSeen,
-      firstSeen:
-          rawFirstSeen == null ? lastSeen : DateTime.tryParse(rawFirstSeen),
+      firstSeen: rawFirstSeen == null
+          ? lastSeen
+          : DateTime.tryParse(rawFirstSeen),
       observationCount: map['observationCount'] as int? ?? 1,
     );
   }

@@ -1,534 +1,570 @@
-import 'dart:math';
-
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/labels.dart';
+import '../../models/device_class.dart';
 import '../../models/device_model.dart';
+import '../../models/scan_progress.dart';
 import '../../models/topology_graph.dart';
 import '../../providers/providers.dart';
-import '../common/app_colors.dart';
-import '../widgets/device_card.dart' show DeviceClassChip;
-import '../widgets/device_detail_sheet.dart';
-import '../widgets/device_icon_resolver.dart';
+import '../../utils/ip_utils.dart';
+import '../design/device_visuals.dart';
+import '../design/nt_colors.dart';
+import '../design/nt_icons.dart';
+import '../design/nt_text.dart';
+import '../design/nt_widgets.dart';
+import '../home_screen.dart';
+import '../widgets/address_panel.dart';
+import '../widgets/device_detail.dart';
+import '../widgets/network_map.dart';
 
-/// Ağ topolojisi (backlog 1.4).
+/// Son taramadan kurulan bağlantı ağacı.
+final topologyProvider = Provider<TopologyGraph?>((ref) {
+  final devices = ref.watch(scannedDevicesProvider);
+  if (devices.isEmpty) return null;
+  final iface = ref.watch(activeInterfaceProvider);
+  return TopologyBuilder.build(
+    devices: devices,
+    neighbors: ref.watch(l2NeighborsProvider),
+    localIp: iface?.address,
+    gatewayIp: iface?.probableGateway,
+  );
+});
+
+/// Harita bölümünün görünümleri.
+enum MapView { live, links, addresses }
+
+final mapViewProvider = NotifierProvider<ValueController<MapView>, MapView>(
+  () => ValueController(MapView.live),
+);
+
+/// Büyük canlı harita, bağlantı ağacı ve adres paneli.
 ///
-/// LLDP/CDP ile *ölçülen* bağlantılar düz çizgi, geri kalan *tahminî* kenarlar
-/// kesiklidir. Kök = ağ geçidi; varsa LLDP uplink switch araya girer.
+/// Ağaç router'dan aşağı, neyin nereye bağlı olduğu.
+///
+/// Switch'in LLDP/CDP ile bildirdiği bağlantı düz çizgi, gerisi kesiktir;
+/// tahmin ölçüm gibi gösterilmez.
 class TopologyScreen extends ConsumerWidget {
   const TopologyScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final devices = ref.watch(scannedDevicesProvider);
-    final neighbors = ref.watch(l2NeighborsProvider);
-    final iface = ref.watch(activeInterfaceProvider);
+    final t = AppLocalizations.of(context);
+    final c = NtColors.of(context);
+    final graph = ref.watch(topologyProvider);
 
-    final graph = TopologyBuilder.build(
-      devices: devices,
-      neighbors: neighbors,
-      localIp: iface?.address,
-      gatewayIp: iface?.probableGateway,
-    );
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ağ Haritası'),
-        actions: [
-          IconButton(
-            tooltip: 'Yakınlaştırmayı sıfırla',
-            icon: const Icon(Icons.center_focus_strong_rounded),
-            onPressed: () => _resetKey.currentState?.reset(),
-          ),
-        ],
-      ),
-      body:
-          devices.isEmpty
-              ? _EmptyState(isDark: isDark)
-              : Column(
-                children: [
-                  _Legend(isDark: isDark, hasLldp: neighbors.isNotEmpty),
-                  Expanded(
-                    child: _TopologyCanvas(
-                      key: _resetKey,
-                      graph: graph,
-                      isDark: isDark,
-                      onTapDevice:
-                          (device) => _openDetail(context, ref, device),
-                    ),
-                  ),
-                ],
-              ),
-    );
-  }
-
-  static final GlobalKey<_TopologyCanvasState> _resetKey = GlobalKey();
-
-  void _openDetail(BuildContext context, WidgetRef ref, Device device) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder:
-          (_) => DeviceDetailSheet(
-            device: device,
-            onLabelChanged: (label, note) async {
-              if (device.mac.isEmpty) return;
-              await ref
-                  .read(historyServiceProvider)
-                  .setDeviceLabel(device.mac, label: label, note: note);
-              ref.invalidate(ipHistoryProvider);
-            },
-          ),
-    );
-  }
-}
-
-/// Kesin/tahminî ayrımını anlatan üst şerit.
-class _Legend extends StatelessWidget {
-  const _Legend({required this.isDark, required this.hasLldp});
-
-  final bool isDark;
-  final bool hasLldp;
-
-  @override
-  Widget build(BuildContext context) {
-    final sub = isDark ? AppColors.slate400 : AppColors.slate600;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      color: (isDark ? AppColors.slate900 : Colors.white).withValues(
-        alpha: 0.6,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    if (graph == null) {
+      return NtPage(
+        header: NtHeader(title: t.mapTitle),
         children: [
-          Row(
-            children: [
-              _swatch(AppColors.emerald, dashed: false),
-              const SizedBox(width: 6),
-              Text(
-                'Kesin (LLDP/CDP)',
-                style: TextStyle(fontSize: 12, color: sub),
-              ),
-              const SizedBox(width: 16),
-              _swatch(AppColors.slate400, dashed: true),
-              const SizedBox(width: 6),
-              Text('Tahminî', style: TextStyle(fontSize: 12, color: sub)),
-            ],
-          ),
-          if (!hasLldp) ...[
-            const SizedBox(height: 4),
-            Text(
-              'LLDP/CDP keşfi kapalı ya da komşu bulunamadı; tüm bağlantılar '
-              'tahminî. Ayarlar\'dan açıp yönetilebilir switch\'e kabloyla '
-              'bağlanınca kesin bağlantılar çizilir.',
-              style: TextStyle(fontSize: 11, color: sub),
+          NtEmpty(
+            icon: NtIcons.map,
+            title: t.mapEmpty,
+            body: t.mapEmptyHint,
+            action: FilledButton(
+              onPressed: () => ref.read(navIndexProvider.notifier).set(0),
+              child: Text(t.scanStart),
             ),
-          ],
+          ),
         ],
-      ),
-    );
-  }
-
-  Widget _swatch(Color color, {required bool dashed}) {
-    return SizedBox(
-      width: 24,
-      height: 3,
-      child: CustomPaint(painter: _SwatchPainter(color: color, dashed: dashed)),
-    );
-  }
-}
-
-class _SwatchPainter extends CustomPainter {
-  _SwatchPainter({required this.color, required this.dashed});
-
-  final Color color;
-  final bool dashed;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint =
-        Paint()
-          ..color = color
-          ..strokeWidth = 2.5
-          ..strokeCap = StrokeCap.round;
-    final y = size.height / 2;
-    if (!dashed) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    } else {
-      var x = 0.0;
-      while (x < size.width) {
-        canvas.drawLine(Offset(x, y), Offset(min(x + 4, size.width), y), paint);
-        x += 8;
-      }
+      );
     }
-  }
 
-  @override
-  bool shouldRepaint(covariant _SwatchPainter old) =>
-      old.color != color || old.dashed != dashed;
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.isDark});
-
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.account_tree_rounded,
-            size: 56,
-            color: isDark ? Colors.white24 : AppColors.slate400,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Haritayı görmek için önce bir tarama yapın',
-            style: TextStyle(
-              fontSize: 14,
-              color: isDark ? AppColors.slate400 : AppColors.slate600,
+    final view = ref.watch(mapViewProvider);
+    final header = NtHeader(
+      title: t.mapTitle,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: NtSegments<MapView>(
+          values: MapView.values,
+          selected: view,
+          labelOf: (v) => switch (v) {
+            MapView.live => t.mapLive,
+            MapView.links => t.mapLinks,
+            MapView.addresses => t.mapAddresses,
+          },
+          onSelected: ref.read(mapViewProvider.notifier).set,
+          onField: true,
+        ),
+      ),
+    );
+    if (view == MapView.live) {
+      return ColoredBox(
+        color: c.field,
+        child: Column(
+          children: [
+            header,
+            const Expanded(child: _ZoomableMap()),
+          ],
+        ),
+      );
+    }
+    return NtPage(
+      header: header,
+      children: switch (view) {
+        MapView.live => const [],
+        MapView.links => _links(t, c, _Tree(graph)),
+        MapView.addresses => [
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
+            decoration: BoxDecoration(
+              color: c.field,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: c.cellPending, width: 1.5),
+            ),
+            child: AddressPanel(
+              onOpenDevice: (device) => openDevicePage(context, device),
+              maxCellHeight: 26,
             ),
           ),
         ],
-      ),
+      },
     );
   }
+
+  static List<Widget> _links(AppLocalizations t, NtColors c, _Tree tree) => [
+    NtBand(
+      children: [
+        Wrap(
+          spacing: 22,
+          runSpacing: 8,
+          children: [
+            _Legend(label: t.mapMeasured, confirmed: true),
+            _Legend(label: t.mapGuessed, confirmed: false),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _NodeView(tree: tree, node: tree.root, edge: null),
+      ],
+    ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+      child: Text(
+        t.mapGuessHint,
+        style: NtText.small.copyWith(color: c.textSoft),
+      ),
+    ),
+  ];
 }
 
-/// Radyal yerleşim + kenar çizimi + pan/zoom.
-class _TopologyCanvas extends StatefulWidget {
-  const _TopologyCanvas({
-    super.key,
-    required this.graph,
-    required this.isDark,
-    required this.onTapDevice,
-  });
-
-  final TopologyGraph graph;
-  final bool isDark;
-  final void Function(Device device) onTapDevice;
+/// Ekranı dolduran canlı harita: iki parmakla ya da tekerlekle büyür.
+class _ZoomableMap extends ConsumerStatefulWidget {
+  const _ZoomableMap();
 
   @override
-  State<_TopologyCanvas> createState() => _TopologyCanvasState();
+  ConsumerState<_ZoomableMap> createState() => _ZoomableMapState();
 }
 
-class _TopologyCanvasState extends State<_TopologyCanvas> {
-  final TransformationController _controller = TransformationController();
-  bool _initialized = false;
-
-  void reset() {
-    setState(() => _initialized = false);
-  }
+class _ZoomableMapState extends ConsumerState<_ZoomableMap> {
+  final _transform = TransformationController();
 
   @override
   void dispose() {
-    _controller.dispose();
+    _transform.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final layout = _layout(widget.graph);
-    final positions = layout.positions;
-    final canvas = layout.size;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (!_initialized &&
-            constraints.maxWidth.isFinite &&
-            constraints.maxHeight.isFinite) {
-          // Grafiği görünüme sığdır + ortala (build sonrası bir kez).
-          final scale = min(
-            1.0,
-            min(
-              constraints.maxWidth / canvas.width,
-              constraints.maxHeight / canvas.height,
-            ),
-          ).clamp(0.2, 1.0);
-          final tx = (constraints.maxWidth - canvas.width * scale) / 2;
-          final ty = (constraints.maxHeight - canvas.height * scale) / 2;
-          _controller.value =
-              Matrix4.identity()
-                ..translateByDouble(tx, ty, 0, 1)
-                ..scaleByDouble(scale, scale, 1, 1);
-          _initialized = true;
-        }
-
-        return InteractiveViewer(
-          transformationController: _controller,
-          constrained: false,
-          boundaryMargin: const EdgeInsets.all(600),
-          minScale: 0.2,
-          maxScale: 3,
-          child: SizedBox(
-            width: canvas.width,
-            height: canvas.height,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _EdgePainter(
-                      positions: positions,
-                      edges: widget.graph.edges,
-                      isDark: widget.isDark,
-                    ),
-                  ),
-                ),
-                for (final node in widget.graph.nodes)
-                  if (positions[node.id] != null)
-                    Positioned(
-                      left: positions[node.id]!.dx - _nodeWidth / 2,
-                      top: positions[node.id]!.dy - _nodeHeight / 2,
-                      width: _nodeWidth,
-                      child: _NodeChip(
-                        node: node,
-                        isRoot: node.id == widget.graph.rootId,
-                        isDark: widget.isDark,
-                        onTap:
-                            node.device != null
-                                ? () => widget.onTapDevice(node.device!)
-                                : null,
-                      ),
-                    ),
-              ],
+    final t = AppLocalizations.of(context);
+    final phase = ref.watch(scanControllerProvider.select((p) => p.phase));
+    final fraction = ref.watch(
+      scanControllerProvider.select((p) => p.fraction),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        InteractiveViewer(
+          transformationController: _transform,
+          minScale: 1,
+          maxScale: 5,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: NetworkMap(
+              devices: ref.watch(scannedDevicesProvider),
+              gatewayIp: ref.watch(activeInterfaceProvider)?.probableGateway,
+              progress: phase.isRunning ? fraction : null,
+              onOpenDevice: (device) => openDevicePage(context, device),
+              // Kümenin tamamı ana ekrandaki listede açılır.
+              onOpenGroup: (type) {
+                ref.read(deviceClassFilterProvider.notifier).set(type);
+                ref.read(navIndexProvider.notifier).set(NavTab.scan);
+              },
             ),
           ),
-        );
-      },
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: ListenableBuilder(
+            listenable: _transform,
+            builder: (context, _) => _transform.value.getMaxScaleOnAxis() > 1.01
+                ? FilledButton(
+                    onPressed: () => _transform.value = Matrix4.identity(),
+                    child: Text(t.mapShowAll),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ],
     );
   }
+}
 
-  static const double _nodeWidth = 136;
-  static const double _nodeHeight = 62;
-
-  ({Map<String, Offset> positions, Size size}) _layout(TopologyGraph g) {
-    final positions = <String, Offset>{};
-    final infra =
-        g.nodes.where((n) => n.isInfrastructure && n.id != g.rootId).toList();
-    final leaves =
-        g.nodes.where((n) => !n.isInfrastructure).toList()..sort((a, b) {
-          final k = a.kind.index.compareTo(b.kind.index);
-          return k != 0 ? k : a.id.compareTo(b.id);
-        });
-
-    final r2 = (leaves.length * 12.0).clamp(210.0, 900.0);
-    final r1 = infra.isEmpty ? 0.0 : (r2 * 0.46).clamp(130.0, 260.0);
-    final side = 2 * (r2 + 120);
-    final center = Offset(side / 2, side / 2);
-
-    positions[g.rootId] = center;
-    for (var i = 0; i < infra.length; i++) {
-      final a = (2 * pi * i / infra.length) - pi / 2;
-      positions[infra[i].id] = center + Offset(cos(a) * r1, sin(a) * r1);
+/// Grafiğin ağaç hali: her düğümün çocukları ve üst bağlantısı.
+class _Tree {
+  _Tree(TopologyGraph graph)
+    : _nodes = {for (final n in graph.nodes) n.id: n},
+      root = graph.nodes.firstWhere((n) => n.id == graph.rootId) {
+    for (final edge in graph.edges) {
+      if (edge.fromId == graph.rootId) continue;
+      _children.putIfAbsent(edge.toId, () => []).add(edge);
     }
-    for (var j = 0; j < leaves.length; j++) {
-      final a = (2 * pi * j / max(1, leaves.length)) - pi / 2;
-      positions[leaves[j].id] = center + Offset(cos(a) * r2, sin(a) * r2);
+  }
+
+  final TopoNode root;
+  final Map<String, TopoNode> _nodes;
+  final Map<String, List<TopoEdge>> _children = {};
+
+  /// Altında başka cihaz taşıyan ya da kendisi altyapı olan çocuklar; her
+  /// biri kendi satırını alır.
+  List<(TopoNode, TopoEdge)> branchesOf(TopoNode node) => [
+    for (final edge in _children[node.id] ?? const <TopoEdge>[])
+      if (_nodes[edge.fromId] case final child?)
+        if (_hasOwnRow(child)) (child, edge),
+  ]..sort((a, b) => _rank(a.$1).compareTo(_rank(b.$1)));
+
+  /// Uç cihazlar, türüne göre toplanmış.
+  Map<DeviceClass, List<Device>> leavesOf(TopoNode node) {
+    final groups = <DeviceClass, List<Device>>{};
+    for (final edge in _children[node.id] ?? const <TopoEdge>[]) {
+      final child = _nodes[edge.fromId];
+      final device = child?.device;
+      if (child == null || device == null || _hasOwnRow(child)) continue;
+      final key = device.classification.shownClass;
+      groups.putIfAbsent(key, () => []).add(device);
     }
-    return (positions: positions, size: Size(side, side));
+    for (final list in groups.values) {
+      list.sort((a, b) => IpUtils.compareIps(a.ip, b.ip));
+    }
+    final keys = groups.keys.toList()
+      ..sort((a, b) => a.index.compareTo(b.index));
+    return {for (final key in keys) key: groups[key]!};
+  }
+
+  bool _hasOwnRow(TopoNode node) =>
+      node.isInfrastructure ||
+      node.kind == TopoNodeKind.host ||
+      node.device == null ||
+      _children.containsKey(node.id);
+
+  static int _rank(TopoNode node) => switch (node.kind) {
+    TopoNodeKind.host => 0,
+    TopoNodeKind.networkSwitch => 1,
+    TopoNodeKind.accessPoint => 2,
+    TopoNodeKind.gateway => 3,
+    TopoNodeKind.device => 4,
+  };
+}
+
+const double _kIndent = 34;
+
+class _NodeView extends ConsumerWidget {
+  const _NodeView({required this.tree, required this.node, required this.edge});
+
+  final _Tree tree;
+  final TopoNode node;
+
+  /// Bu düğümü üstüne bağlayan çizgi; kökte null.
+  final TopoEdge? edge;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final branches = tree.branchesOf(node);
+    final leaves = tree.leavesOf(node);
+    final count = branches.length + leaves.length;
+    var index = 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _NodeRow(node: node, edge: edge),
+        for (final (child, childEdge) in branches)
+          _Branch(
+            isLast: ++index == count,
+            confirmed: childEdge.confirmed,
+            child: _NodeView(tree: tree, node: child, edge: childEdge),
+          ),
+        for (final MapEntry(key: deviceClass, value: devices) in leaves.entries)
+          _Branch(
+            isLast: ++index == count,
+            confirmed: false,
+            joinAt: 20,
+            child: _LeafGroup(deviceClass: deviceClass, devices: devices),
+          ),
+      ],
+    );
   }
 }
 
-class _EdgePainter extends CustomPainter {
-  _EdgePainter({
-    required this.positions,
-    required this.edges,
-    required this.isDark,
-  });
-
-  final Map<String, Offset> positions;
-  final List<TopoEdge> edges;
-  final bool isDark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final inferred =
-        Paint()
-          ..color = AppColors.slate400.withValues(alpha: isDark ? 0.5 : 0.6)
-          ..strokeWidth = 1.3
-          ..style = PaintingStyle.stroke;
-    final confirmed =
-        Paint()
-          ..color = AppColors.emerald
-          ..strokeWidth = 2.4
-          ..strokeCap = StrokeCap.round;
-
-    for (final edge in edges) {
-      final p1 = positions[edge.fromId];
-      final p2 = positions[edge.toId];
-      if (p1 == null || p2 == null) continue;
-
-      if (edge.confirmed) {
-        canvas.drawLine(p1, p2, confirmed);
-        if (edge.label != null) {
-          _drawLabel(canvas, edge.label!, Offset.lerp(p1, p2, 0.5)!);
-        }
-      } else {
-        _drawDashed(canvas, p1, p2, inferred);
-      }
-    }
-  }
-
-  void _drawDashed(Canvas canvas, Offset a, Offset b, Paint paint) {
-    const dash = 6.0;
-    const gap = 5.0;
-    final total = (b - a).distance;
-    if (total == 0) return;
-    final dir = (b - a) / total;
-    var d = 0.0;
-    while (d < total) {
-      final start = a + dir * d;
-      final end = a + dir * min(d + dash, total);
-      canvas.drawLine(start, end, paint);
-      d += dash + gap;
-    }
-  }
-
-  void _drawLabel(Canvas canvas, String text, Offset at) {
-    final tp = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: const TextStyle(
-          fontSize: 10,
-          color: AppColors.emerald,
-          fontWeight: FontWeight.w700,
-          backgroundColor: Color(0xCCFFFFFF),
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
-  }
-
-  @override
-  bool shouldRepaint(covariant _EdgePainter old) =>
-      old.positions != positions || old.edges != edges || old.isDark != isDark;
-}
-
-class _NodeChip extends StatelessWidget {
-  const _NodeChip({
-    required this.node,
-    required this.isRoot,
-    required this.isDark,
-    this.onTap,
-  });
+class _NodeRow extends ConsumerWidget {
+  const _NodeRow({required this.node, required this.edge});
 
   final TopoNode node;
-  final bool isRoot;
-  final bool isDark;
-  final VoidCallback? onTap;
+  final TopoEdge? edge;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final c = NtColors.of(context);
+    final isMobile = ref.watch(platformCapabilitiesProvider).isMobile;
+    final device = node.device;
+    final isHost = node.kind == TopoNodeKind.host;
+    final title = isHost
+        ? (isMobile ? t.thisPhone : t.thisComputer)
+        : node.titleOf(t, isMobile: isMobile);
+    final port = edge?.label;
+    final detail = [
+      ?node.sublabel,
+      if (port != null && port.isNotEmpty) '${t.fieldPort} $port',
+    ].join(', ');
+
+    return InkWell(
+      onTap: device == null ? null : () => openDevicePage(context, device),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            if (device != null && !isHost)
+              DeviceTag(device: device)
+            else
+              Container(
+                width: 74,
+                height: 38,
+                decoration: ShapeDecoration(
+                  shape: StadiumBorder(
+                    side: BorderSide(color: c.text, width: 2),
+                  ),
+                ),
+                child: Icon(
+                  isHost
+                      ? (isMobile ? NtIcons.mobile : NtIcons.deviceDesktop)
+                      : NtIcons.router,
+                  color: c.text,
+                ),
+              ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: NtText.strong.copyWith(color: c.text),
+                  ),
+                  if (detail.isNotEmpty)
+                    Text(
+                      detail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: NtText.small.copyWith(color: c.textSoft),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LeafGroup extends StatelessWidget {
+  const _LeafGroup({required this.deviceClass, required this.devices});
+
+  final DeviceClass deviceClass;
+  final List<Device> devices;
 
   @override
   Widget build(BuildContext context) {
-    final visual = _visualFor(node);
-    final bg = isDark ? AppColors.slate900 : Colors.white;
-    final highlight = node.kind == TopoNodeKind.host || isRoot;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color:
-                  highlight
-                      ? visual.color
-                      : visual.color.withValues(alpha: 0.4),
-              width: highlight ? 2 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+    final t = AppLocalizations.of(context);
+    final c = NtColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            deviceClass.countedOf(t, devices.length),
+            style: NtText.label.copyWith(fontSize: 15, color: c.text),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
             children: [
-              Container(
-                width: 30,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      visual.color,
-                      visual.color.withValues(alpha: 0.75),
-                    ],
+              for (final device in devices)
+                Tooltip(
+                  message: '${device.titleOf(t)}, ${device.ip}',
+                  child: InkWell(
+                    customBorder: const StadiumBorder(),
+                    onTap: () => openDevicePage(context, device),
+                    child: DeviceTag(device: device),
                   ),
-                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(visual.icon, size: 17, color: Colors.white),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      node.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : AppColors.slate900,
-                      ),
-                    ),
-                    if (node.sublabel != null)
-                      Text(
-                        node.sublabel!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 10,
-                          color: AppColors.slate400,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
+}
 
-  ({IconData icon, Color color}) _visualFor(TopoNode node) {
-    switch (node.kind) {
-      case TopoNodeKind.gateway:
-        return (icon: Icons.router_rounded, color: AppColors.primaryDark);
-      case TopoNodeKind.networkSwitch:
-        return (icon: Icons.hub_rounded, color: AppColors.purple);
-      case TopoNodeKind.accessPoint:
-        return (icon: Icons.wifi_tethering_rounded, color: AppColors.cyan);
-      case TopoNodeKind.host:
-        return (icon: Icons.desktop_windows_rounded, color: AppColors.emerald);
-      case TopoNodeKind.device:
-        final device = node.device;
-        if (device != null) {
-          return (
-            icon: DeviceIconResolver.getIconForDevice(device),
-            color: DeviceClassChip.colorFor(device.classification.deviceClass),
-          );
-        }
-        return (icon: Icons.device_unknown_rounded, color: AppColors.slate400);
+/// Üst düğümden inen dal: solda dik çizgi, içeri dönen kol.
+class _Branch extends StatelessWidget {
+  const _Branch({
+    required this.isLast,
+    required this.confirmed,
+    required this.child,
+    this.joinAt = 28,
+  });
+
+  final bool isLast;
+  final bool confirmed;
+
+  /// Kolun dik çizgiden ayrıldığı yükseklik.
+  final double joinAt;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NtColors.of(context);
+    return CustomPaint(
+      painter: _BranchPainter(
+        isLast: isLast,
+        confirmed: confirmed,
+        joinAt: joinAt,
+        solid: c.text,
+        dashed: c.textSoft,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: _kIndent),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _BranchPainter extends CustomPainter {
+  const _BranchPainter({
+    required this.isLast,
+    required this.confirmed,
+    required this.joinAt,
+    required this.solid,
+    required this.dashed,
+  });
+
+  final bool isLast;
+  final bool confirmed;
+  final double joinAt;
+  final Color solid;
+  final Color dashed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const x = 14.0;
+    final corner = Offset(x, joinAt);
+    final end = Offset(_kIndent - 6, joinAt);
+    if (confirmed) {
+      final paint = _paint(solid, 3);
+      canvas
+        ..drawLine(const Offset(x, 0), corner, paint)
+        ..drawLine(corner, end, paint);
+    } else {
+      final paint = _paint(dashed, 2);
+      drawDashed(canvas, const Offset(x, 0), corner, paint);
+      drawDashed(canvas, corner, end, paint);
+    }
+    if (!isLast) {
+      drawDashed(canvas, corner, Offset(x, size.height), _paint(dashed, 2));
     }
   }
+
+  static Paint _paint(Color color, double width) => Paint()
+    ..color = color
+    ..strokeWidth = width
+    ..strokeCap = StrokeCap.butt;
+
+  static void drawDashed(Canvas canvas, Offset from, Offset to, Paint paint) {
+    const dash = 5.0;
+    const gap = 4.0;
+    final length = (to - from).distance;
+    if (length == 0) return;
+    final step = (to - from) / length;
+    for (var at = 0.0; at < length; at += dash + gap) {
+      final stop = at + dash < length ? at + dash : length;
+      canvas.drawLine(from + step * at, from + step * stop, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BranchPainter old) =>
+      old.isLast != isLast ||
+      old.confirmed != confirmed ||
+      old.solid != solid ||
+      old.dashed != dashed;
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend({required this.label, required this.confirmed});
+
+  final String label;
+  final bool confirmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NtColors.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CustomPaint(
+          size: const Size(34, 12),
+          painter: _LegendPainter(
+            confirmed: confirmed,
+            color: confirmed ? c.text : c.textSoft,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(label, style: NtText.small.copyWith(color: c.text)),
+      ],
+    );
+  }
+}
+
+class _LegendPainter extends CustomPainter {
+  const _LegendPainter({required this.confirmed, required this.color});
+
+  final bool confirmed;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final from = Offset(0, size.height / 2);
+    final to = Offset(size.width, size.height / 2);
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = confirmed ? 3 : 2;
+    if (confirmed) {
+      canvas.drawLine(from, to, paint);
+    } else {
+      _BranchPainter.drawDashed(canvas, from, to, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LegendPainter old) =>
+      old.color != color || old.confirmed != confirmed;
 }

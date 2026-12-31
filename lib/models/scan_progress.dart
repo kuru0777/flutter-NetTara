@@ -39,40 +39,50 @@ enum ScanPhase {
   failed,
 }
 
-extension ScanPhaseLabel on ScanPhase {
-  String get label {
-    switch (this) {
-      case ScanPhase.idle:
-        return 'Hazır';
-      case ScanPhase.preparing:
-        return 'Hazırlanıyor';
-      case ScanPhase.discovering:
-        return 'Cihazlar aranıyor';
-      case ScanPhase.resolvingArp:
-        return 'MAC adresleri eşleniyor';
-      case ScanPhase.resolvingHostnames:
-        return 'Cihaz adları çözümleniyor';
-      case ScanPhase.scanningPorts:
-        return 'Portlar taranıyor';
-      case ScanPhase.identifying:
-        return 'Cihaz türleri belirleniyor';
-      case ScanPhase.saving:
-        return 'Sonuçlar kaydediliyor';
-      case ScanPhase.completed:
-        return 'Tamamlandı';
-      case ScanPhase.cancelled:
-        return 'İptal edildi';
-      case ScanPhase.failed:
-        return 'Başarısız';
-    }
-  }
-
+extension ScanPhaseMeta on ScanPhase {
   bool get isTerminal =>
       this == ScanPhase.completed ||
       this == ScanPhase.cancelled ||
       this == ScanPhase.failed;
 
   bool get isRunning => this != ScanPhase.idle && !isTerminal;
+}
+
+enum ScanErrorKind {
+  /// Taranacak ağ yok: bağlantı kesik ve özel aralık tanımlı değil.
+  noNetwork,
+  unexpected,
+}
+
+/// Taramayı durduran hata. Metni arayüz dile göre yazar.
+@immutable
+class ScanError {
+  const ScanError(this.kind, [this.detail]);
+
+  const ScanError.noNetwork() : this(ScanErrorKind.noNetwork);
+
+  final ScanErrorKind kind;
+  final String? detail;
+}
+
+enum ScanNoticeKind {
+  /// LLDP/CDP açık ama Npcap/libpcap kurulu değil.
+  captureDriverMissing,
+
+  /// LLDP/CDP dinlemesi başlatılamadı.
+  captureFailed,
+}
+
+/// Tarama tamamlandı ama kullanıcının istediği bir adım atlandı.
+///
+/// Npcap eksikken LLDP/CDP adımı yalnızca günlüğe yazılıyordu; kullanıcı
+/// özelliği açıyor, 0 komşu görüyor ve nedenini öğrenemiyordu.
+@immutable
+class ScanNotice {
+  const ScanNotice(this.kind, [this.detail]);
+
+  final ScanNoticeKind kind;
+  final String? detail;
 }
 
 /// Tarama sırasında UI'a akan anlık durum.
@@ -92,6 +102,7 @@ class ScanProgress {
     this.currentTarget,
     this.elapsed = Duration.zero,
     this.error,
+    this.notices = const [],
   });
 
   const ScanProgress.idle() : this(phase: ScanPhase.idle);
@@ -118,8 +129,11 @@ class ScanProgress {
 
   final Duration elapsed;
 
-  /// [ScanPhase.failed] durumunda hata mesajı.
-  final String? error;
+  /// [ScanPhase.failed] durumunda hata.
+  final ScanError? error;
+
+  /// Tarama sonunda gösterilecek uyarılar.
+  final List<ScanNotice> notices;
 
   /// 0.0 – 1.0 arası toplam ilerleme.
   ///
@@ -163,7 +177,8 @@ class ScanProgress {
     List<L2Neighbor>? l2Neighbors,
     String? currentTarget,
     Duration? elapsed,
-    String? error,
+    ScanError? error,
+    List<ScanNotice>? notices,
   }) {
     return ScanProgress(
       phase: phase ?? this.phase,
@@ -176,6 +191,7 @@ class ScanProgress {
       currentTarget: currentTarget ?? this.currentTarget,
       elapsed: elapsed ?? this.elapsed,
       error: error ?? this.error,
+      notices: notices ?? this.notices,
     );
   }
 }

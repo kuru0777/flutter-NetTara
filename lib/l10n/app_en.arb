@@ -1,0 +1,955 @@
+{
+  "@@locale": "en",
+  "appTagline": "What is on the network, which address is free",
+  "navScan": "Network",
+  "navMap": "Map",
+  "navHistory": "History",
+  "navGuide": "Guide",
+  "navSettings": "Settings",
+  "back": "Back",
+  "close": "Close",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "save": "Save",
+  "saved": "Saved",
+  "copy": "Copy",
+  "copied": "{x} copied",
+  "@copied": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "Add",
+  "change": "Change",
+  "remove": "Remove",
+  "unknown": "Unknown",
+  "unknownDevice": "Unknown device",
+  "readyHeadline": "{n, plural, one{{n} address to scan} other{{n} addresses to scan}}",
+  "@readyHeadline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noNetworkHeadline": "No network found",
+  "noNetworkHint": "Connect to a network, or enter a range to scan in Settings.",
+  "scanHeadline": "{n, plural, one{{n} device} other{{n} devices}}",
+  "@scanHeadline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "scanningHeadline": "{n}%",
+  "@scanningHeadline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stoppedHeadline": "Scan stopped",
+  "nothingFoundHeadline": "No devices found",
+  "nothingFoundHint": "No address answered. Check the cable and the network, then raise the wait time in Settings and try again.",
+  "stoppedHint": "Anything found before you stopped stays here.",
+  "failedHeadline": "The scan could not run",
+  "errorNoNetwork": "No network to scan. Connect to one, or enter a range in Settings.",
+  "errorUnexpected": "Something went wrong: {x}",
+  "@errorUnexpected": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "scanStart": "Scan network",
+  "scanAgain": "Scan again",
+  "scanStop": "Stop",
+  "modeSimple": "Basic",
+  "modeAdvanced": "Advanced",
+  "modeExtreme": "Extreme",
+  "modeSimpleHint": "Finds the devices on your network.",
+  "modeAdvancedHint": "Also scans common camera and office networks. Takes longer.",
+  "modeAdvancedHintOwn": "Scans your own network. Common networks can be switched on in Settings.",
+  "modeExtremeHint": "Also checks the open ports of every device it finds.",
+  "phaseIdle": "Ready",
+  "phasePreparing": "Getting ready",
+  "phaseDiscovering": "Looking for devices",
+  "phaseArp": "Matching MAC addresses",
+  "phaseHostnames": "Asking for device names",
+  "phasePorts": "Checking ports",
+  "phaseIdentifying": "Working out device types",
+  "phaseSaving": "Saving results",
+  "phaseCompleted": "Done",
+  "phaseCancelled": "Stopped",
+  "phaseFailed": "Failed",
+  "progressDetail": "{a} of {b} addresses",
+  "@progressDetail": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "remaining": "{x} left",
+  "@remaining": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinSec": "{a} min {b} s",
+  "@durationMinSec": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "durationSec": "{n} s",
+  "@durationSec": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseNetwork": "Network to scan",
+  "networkVirtual": "virtual",
+  "networkAuto": "Choose network",
+  "customRanges": "{n, plural, one{{n} custom range} other{{n} custom ranges}}",
+  "@customRanges": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "panelTitle": "Address panel",
+  "panelFree": "{x} did not answer, it may be free",
+  "@panelFree": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "panelNotScanned": "{x} has not been scanned yet",
+  "@panelNotScanned": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "panelReservedNetwork": "{x} is the network address, not for a device",
+  "@panelReservedNetwork": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "panelReservedBroadcast": "{x} is the broadcast address, not for a device",
+  "@panelReservedBroadcast": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "panelFreeRun": "Longest free run {a} – {b}",
+  "@panelFreeRun": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "panelNoFree": "No free address in this block",
+  "panelHint": "Tap an address to see if it is taken.",
+  "panelSemantics": "{n, plural, one{# address taken in block {x}} other{# addresses taken in block {x}}}",
+  "@panelSemantics": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHint": "Search IP, MAC, name or port",
+  "filterAll": "All",
+  "filterOnline": "Answering",
+  "filterPorts": "With open ports",
+  "filterRisky": "At risk",
+  "sort": "Sort",
+  "sortIp": "By IP address",
+  "sortVendor": "By vendor",
+  "sortRisk": "By risk",
+  "sortResponse": "By response time",
+  "noMatch": "No matching device",
+  "noMatchHint": "Change the search or the filter.",
+  "clearFilters": "Clear filters",
+  "notAnswering": "Not answering",
+  "notAnsweringDetail": "Has an ARP entry but does not answer connections",
+  "answering": "Answering",
+  "newTag": "New",
+  "colAddress": "Address",
+  "colDevice": "Device",
+  "colType": "Type",
+  "colPorts": "Ports",
+  "selectDevice": "Pick a device from the list to see its details",
+  "changesHeadlineBoth": "{a} new, {b} gone",
+  "@changesHeadlineBoth": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "changesHeadlineNew": "{n, plural, one{{n} new device} other{{n} new devices}}",
+  "@changesHeadlineNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "changesHeadlineGone": "{n, plural, one{{n} device no longer answers} other{{n} devices no longer answer}}",
+  "@changesHeadlineGone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "changesHeadlineOther": "The network has changed",
+  "changesSubtitle": "{n, plural, one{{n} change since the last scan} other{{n} changes since the last scan}}",
+  "@changesSubtitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileLimitTitle": "MAC addresses are hidden on phones",
+  "mobileLimitBody": "Android does not let apps read the ARP table. Devices and ports are found, but MAC addresses and vendor names stay empty. Scan from a computer to see them.",
+  "webLimitBody": "Browsers have no raw network access, so NetTara cannot scan here.",
+  "noticePcapMissing": "Switch neighbours could not be read: Npcap is not installed. Get it from npcap.com and tick \"WinPcap API-compatible Mode\".",
+  "noticePcapFailed": "Switch neighbours could not be read: {x}",
+  "@noticePcapFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionIdentity": "Device details",
+  "sectionType": "Why we say {x}",
+  "@sectionType": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionPorts": "Open ports",
+  "sectionFindings": "Security findings",
+  "sectionPhoto": "Mounting photo",
+  "sectionLabel": "Label and note",
+  "sectionNeighbor": "The switch you are plugged into",
+  "fieldIp": "IP address",
+  "fieldMac": "MAC address",
+  "fieldVendor": "Vendor",
+  "fieldHostname": "Network name",
+  "fieldStatus": "Status",
+  "fieldResponse": "Response time",
+  "fieldArp": "Address entry",
+  "fieldFirstSeen": "First seen",
+  "fieldLastSeen": "Last seen",
+  "fieldType": "Type",
+  "fieldConfidence": "Confidence",
+  "fieldModel": "Model",
+  "fieldPort": "Port",
+  "fieldCapabilities": "Capabilities",
+  "fieldPlatform": "Platform",
+  "fieldChassis": "Chassis ID",
+  "fieldSoftware": "Software",
+  "arpDynamic": "Dynamic (DHCP)",
+  "arpStatic": "Static",
+  "neighborConfirmed": "Reported by the switch itself over {x}.",
+  "@neighborConfirmed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "openWeb": "Open web page",
+  "copyRtsp": "Copy RTSP address",
+  "rtspLabel": "RTSP address",
+  "openGuide": "Open guide",
+  "noGuide": "There is no guide for this device type",
+  "unknownService": "Unknown service",
+  "noPortsChecked": "Run an Extreme scan to check ports.",
+  "labelField": "Label",
+  "labelHint": "Camera 3, car park entrance",
+  "noteField": "Note",
+  "noteHint": "Cable number, mounting place, install date",
+  "labelNotPersistent": "The MAC address could not be read. The label is saved with this scan and its report, not carried to the next scan.",
+  "photoAdd": "Add photo",
+  "photoHint": "Take a picture of where the camera is mounted, so you need not look for it next time.",
+  "photoOpenFailed": "The photo could not be opened",
+  "photoAddFailed": "The photo could not be added: {x}",
+  "@photoAddFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "photoRemoveFailed": "The photo could not be removed: {x}",
+  "@photoRemoveFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "imageGroup": "Image",
+  "mapTitle": "Map",
+  "mapLive": "Live",
+  "mapShowAll": "Show everything",
+  "lastScan": "Last scan {x}",
+  "@lastScan": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "mapLinks": "Links",
+  "mapAddresses": "Addresses",
+  "mapRouterUnknown": "The network itself",
+  "freeAddresses": "Free addresses",
+  "mapEmpty": "The map is drawn from a scan",
+  "mapEmptyHint": "Scan the network once and the devices line up here by where they connect.",
+  "mapMeasured": "Reported by a switch",
+  "mapGuessed": "Guess",
+  "mapGuessHint": "Solid lines were reported by the switch itself, dashed lines are guesses. For real links, plug the computer into the switch and turn on LLDP/CDP in Settings.",
+  "thisComputer": "This computer",
+  "thisPhone": "This phone",
+  "gateway": "Gateway",
+  "unknownNeighbor": "Unknown neighbour",
+  "historyScans": "Scans",
+  "historyDevices": "Devices",
+  "historyEmpty": "No saved scans yet",
+  "historyEmptyHint": "Every scan is saved here. Compare two of them to see what changed.",
+  "historyDevicesEmpty": "No tracked devices yet",
+  "historyDevicesEmptyHint": "The addresses each device has used build up here, for devices whose MAC can be read.",
+  "historyLoadFailed": "The history could not be read: {x}",
+  "@historyLoadFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDetailTitle": "Scan details",
+  "compare": "Compare",
+  "compareTitle": "Comparison",
+  "compareNeedTwo": "You need two scans to compare",
+  "compareNeedTwoHint": "{n, plural, one{There is {n} saved scan.} other{There are {n} saved scans.}}",
+  "@compareNeedTwoHint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "compareScanA": "Scan A",
+  "compareScanB": "Scan B",
+  "compareSame": "The same scan is selected twice. Pick two different ones.",
+  "compareNoChange": "Nothing changed between these two scans",
+  "compareNew": "New",
+  "compareGone": "Gone",
+  "compareIp": "IP changed",
+  "compareOpened": "Ports opened",
+  "compareClosed": "Ports closed",
+  "changeAppeared": "New device",
+  "changeDisappeared": "Device gone",
+  "changeIp": "IP changed",
+  "changePortsOpened": "New port opened",
+  "changePortsClosed": "Port closed",
+  "changeSummaryAppeared": "{name} ({ip}) joined the network",
+  "@changeSummaryAppeared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSummaryDisappeared": "{name} ({ip}) no longer answers",
+  "@changeSummaryDisappeared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSummaryIp": "{name}: was {from}, now {to}",
+  "@changeSummaryIp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSummaryOpened": "{ports} opened on {name} ({ip})",
+  "@changeSummaryOpened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      },
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSummaryClosed": "{ports} closed on {name} ({ip})",
+  "@changeSummaryClosed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      },
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "ipStatic": "Static",
+  "ipDynamic": "Dynamic",
+  "ipUnknown": "Unclear",
+  "confidenceLow": "Low confidence",
+  "confidenceMedium": "Medium confidence",
+  "confidenceHigh": "High confidence",
+  "observedDays": "{n, plural, one{watched for {n} day} other{watched for {n} days}}",
+  "@observedDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "observedHours": "{n, plural, one{watched for {n} hour} other{watched for {n} hours}}",
+  "@observedHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "distinctIps": "{n, plural, one{{n} address} other{{n} addresses}}",
+  "@distinctIps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "seenTimes": "{n, plural, one{{n} time} other{{n} times}}",
+  "@seenTimes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "guideTitle": "Guide",
+  "guideCamera": "Camera",
+  "guideSwitch": "Switch",
+  "guideLoadFailed": "The guide could not be opened: {x}",
+  "@guideLoadFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "guideSearchHint": "Search: RTSP, PoE, 554",
+  "guideNoResult": "\"{x}\" is not in the guide",
+  "@guideNoResult": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "guideProgress": "{a} of {b} steps done",
+  "@guideProgress": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "guideAllDone": "All steps done",
+  "guideReset": "Reset",
+  "guideKeyFact": "Know this first",
+  "guideExpected": "Expected result",
+  "guideFailure": "If it does not work",
+  "guideTip": "Field tip",
+  "guideDetails": "Details",
+  "guideHideDetails": "Hide details",
+  "guideMarkDone": "Mark as done",
+  "guideScanFirst": "Scan first, then make a report",
+  "guideRangesExist": "These ranges are already added",
+  "guideRangesAdded": "{n, plural, one{{n} range added and will be scanned.} other{{n} ranges added and will be scanned.}} You can remove them in Settings.",
+  "@guideRangesAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "poeTitle": "PoE budget",
+  "poeOpen": "Open PoE budget",
+  "poeAddCameras": "Add cameras",
+  "poeCameras": "Cameras",
+  "poeSwitchBudget": "Switch PoE budget",
+  "poeEach": "about {n} W each",
+  "@poeEach": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "poeLoad": "Camera load",
+  "poeSafeLimit": "Safe limit (80%)",
+  "poeRemaining": "Left",
+  "poeOk": "The budget is enough",
+  "poeTight": "At the limit, no headroom",
+  "poeOver": "Not enough power",
+  "poeOkAdvice": "This switch can power the cameras comfortably.",
+  "poeTightAdvice": "The load is over 80% of the budget. Cameras may drop when IR turns on at night. Use a bigger switch or add an injector.",
+  "poeOverAdvice": "The load is more than the switch can give. Cameras will come and go. Split them over two switches or use a stronger one.",
+  "poeNote": "These are typical figures. The exact number is on the camera's data sheet.",
+  "poeFixed": "Fixed camera (bullet/dome)",
+  "poeIr": "IR night vision camera",
+  "poePtz": "PTZ, motorised camera",
+  "poeHeater": "Outdoor camera with heater",
+  "decrease": "Less",
+  "increase": "More",
+  "settingsLook": "Appearance",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsLanguage": "Language",
+  "languageSystem": "System",
+  "settingsNetwork": "Network to scan",
+  "settingsInterface": "Network connection",
+  "settingsInterfaceHint": "If the wrong network is scanned, pick the right one here. Virtual ones like VMware and WSL go last.",
+  "settingsInterfaceNone": "No connected network found",
+  "settingsInterfaceFailed": "Networks could not be listed: {x}",
+  "@settingsInterfaceFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRanges": "Custom ranges",
+  "settingsRangesHint": "If you add ranges, only those are scanned. Example: 192.168.50.0/24",
+  "rangeNeedsCidr": "Write the range like 192.168.1.0/24",
+  "rangeInvalid": "The range is not valid or too wide (65536 addresses at most)",
+  "rangeExists": "This range is already added",
+  "settingsWatch": "Repeat scan",
+  "settingsWatchHint": "While NetTara is open it scans again at intervals and shows what changed on the first screen. It stops when the app closes.",
+  "watchOff": "Off",
+  "watchMinutes": "{n} min",
+  "@watchMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "watchNext": "Next scan at {x}",
+  "@watchNext": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSpeed": "Scan speed",
+  "settingsProbe": "Address wait time",
+  "settingsProbeHint": "A short wait is faster but can miss slow devices.",
+  "settingsPort": "Port wait time",
+  "settingsPortHint": "IP cameras often need longer.",
+  "settingsConcurrency": "Addresses tried at once",
+  "settingsConcurrencyHint": "A very high number can spoil the results.",
+  "settingsHostnames": "Ask for device names",
+  "settingsHostnamesHint": "Reads network names from DNS. Makes the scan a little longer.",
+  "settingsCommon": "Scan common networks too",
+  "settingsCommonHint": "Adds 12 common networks in Advanced and Extreme, more than 3000 addresses.",
+  "settingsIdentify": "Device identification",
+  "settingsIdentifyToggle": "Work out device type",
+  "settingsIdentifyHint": "Reads how a device describes itself: camera, switch, printer.",
+  "settingsOnvif": "Find cameras with ONVIF",
+  "settingsOnvifHint": "Cameras state their own model name. This is the most reliable way.",
+  "settingsMdns": "Find printers and TVs with mDNS",
+  "settingsMdnsHint": "Listens to what devices announce.",
+  "settingsLldp": "Find the switch port with LLDP/CDP",
+  "settingsLldpHint": "Learns which switch and port you are plugged into. Listens for about 45 seconds and needs Npcap on Windows.",
+  "settingsDesktopOnly": "Computer only",
+  "settingsSnmp": "Read the switch model with SNMP",
+  "settingsSnmpHint": "It can raise alarms on company networks. Read the warning first.",
+  "snmpDialogTitle": "Turn on SNMP queries?",
+  "snmpDialogBody": "Requests are sent to devices with the community name \"public\". Security software on company networks may treat this as an attempt at unauthorised access. Turn it on only where you may scan, and tell the customer first.",
+  "snmpDialogConfirm": "Turn on SNMP",
+  "settingsData": "Saved data",
+  "dataSummary": "Scans: {a}, tracked devices: {b}",
+  "@dataSummary": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "dataOldest": "Oldest entry {x}",
+  "@dataOldest": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "dataReadFailed": "Saved data could not be read: {x}",
+  "@dataReadFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "dataDeleteOld": "Delete entries older than 90 days",
+  "dataDeletedOld": "{n, plural, one{{n} old scan deleted} other{{n} old scans deleted}}",
+  "@dataDeletedOld": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dataDeleteAll": "Delete all history",
+  "dataDeleteAllTitle": "Delete all history?",
+  "dataDeleteAllBody": "Scans, the address history of devices and your labels are deleted. This cannot be undone.",
+  "dataDeletedAll": "All history deleted",
+  "deleteScan": "Delete this scan",
+  "settingsAbout": "About NetTara",
+  "aboutVersion": "Version {x}",
+  "@aboutVersion": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutEmail": "Write an email",
+  "aboutWebsite": "Website",
+  "aboutLicenses": "Open source licences",
+  "emailCopied": "Email address copied",
+  "browserFailed": "The browser could not be opened. Address copied: {x}",
+  "@browserFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTitle": "Make a report",
+  "reportCustomer": "Customer or place",
+  "reportCustomerHint": "Shown at the top of the report",
+  "reportTechnician": "Prepared by",
+  "formatPdf": "PDF report",
+  "formatPdfHint": "For handover, with the address panel and device list",
+  "formatCsv": "CSV",
+  "formatCsvHint": "Opens in Excel and Google Sheets",
+  "formatJson": "JSON",
+  "formatJsonHint": "For moving into another system",
+  "formatText": "Text",
+  "formatTextHint": "A plain summary to paste into a message",
+  "reportSaved": "Report saved: {x}",
+  "@reportSaved": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "reportReady": "Report ready",
+  "reportFailed": "The report could not be made: {x}",
+  "@reportFailed": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSubject": "NetTara network report",
+  "reportHeading": "Network report",
+  "reportDate": "Date",
+  "reportNetwork": "Network",
+  "reportMode": "Scan",
+  "reportDevices": "Devices",
+  "reportSurveillance": "Cameras, recorders and switches",
+  "reportOther": "Other devices",
+  "reportFindings": "Security findings",
+  "reportNoFindings": "No service needing attention was found on the ports checked.",
+  "reportPortsNotChecked": "Ports were not checked in this scan.",
+  "reportAddressPanel": "Address panel {x}",
+  "@reportAddressPanel": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "reportAddressPanelNote": "Filled squares answered. Empty squares did not answer at the time of the scan.",
+  "reportPage": "Page {a} of {b}",
+  "@reportPage": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFooter": "Made with NetTara",
+  "colStatus": "Status",
+  "colLabel": "Label",
+  "colArp": "ARP type",
+  "colResponseMs": "Response time (ms)",
+  "colRisk": "Risk",
+  "classIpCamera": "IP camera",
+  "classNvr": "Recorder",
+  "classSwitch": "Switch",
+  "classRouter": "Router",
+  "classAccessPoint": "Access point",
+  "classPrinter": "Printer",
+  "classNas": "Storage",
+  "classVoip": "IP phone",
+  "classComputer": "Computer",
+  "classMobile": "Phone, tablet",
+  "classMedia": "TV, media",
+  "classSmartHome": "Smart home",
+  "classUps": "UPS",
+  "classIndustrial": "Industrial",
+  "classVm": "Virtual machine",
+  "classUnknown": "Unidentified",
+  "countIpCamera": "{n, plural, one{{n} IP camera} other{{n} IP cameras}}",
+  "@countIpCamera": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countNvr": "{n, plural, one{{n} recorder} other{{n} recorders}}",
+  "@countNvr": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countSwitch": "{n, plural, one{{n} switch} other{{n} switches}}",
+  "@countSwitch": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countRouter": "{n, plural, one{{n} router} other{{n} routers}}",
+  "@countRouter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countAccessPoint": "{n, plural, one{{n} access point} other{{n} access points}}",
+  "@countAccessPoint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countPrinter": "{n, plural, one{{n} printer} other{{n} printers}}",
+  "@countPrinter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countNas": "{n, plural, one{{n} storage device} other{{n} storage devices}}",
+  "@countNas": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countVoip": "{n, plural, one{{n} IP phone} other{{n} IP phones}}",
+  "@countVoip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countComputer": "{n, plural, one{{n} computer} other{{n} computers}}",
+  "@countComputer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countMobile": "{n, plural, one{{n} phone or tablet} other{{n} phones and tablets}}",
+  "@countMobile": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countMedia": "{n, plural, one{{n} TV or media device} other{{n} TVs and media devices}}",
+  "@countMedia": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countSmartHome": "{n, plural, one{{n} smart home device} other{{n} smart home devices}}",
+  "@countSmartHome": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countUps": "{n, plural, one{{n} UPS} other{{n} UPS units}}",
+  "@countUps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countIndustrial": "{n, plural, one{{n} industrial device} other{{n} industrial devices}}",
+  "@countIndustrial": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countVm": "{n, plural, one{{n} virtual machine} other{{n} virtual machines}}",
+  "@countVm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countUnknown": "{n, plural, one{{n} unidentified device} other{{n} unidentified devices}}",
+  "@countUnknown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "certaintyNone": "Unclear",
+  "certaintyLow": "Possible",
+  "certaintyMedium": "Likely",
+  "certaintyHigh": "Very likely",
+  "certaintyConfirmed": "Confirmed",
+  "riskNone": "No risk",
+  "riskLow": "Low risk",
+  "riskMedium": "Medium risk",
+  "riskHigh": "High risk",
+  "capOther": "Other",
+  "capRepeater": "Repeater",
+  "capBridge": "Switch",
+  "capAp": "Access point",
+  "capRouter": "Router",
+  "capPhone": "Telephone",
+  "capDocsis": "DOCSIS",
+  "capStation": "End station",
+  "capHost": "Host",
+  "port21": "Passwords travel unencrypted. Use SFTP if you can.",
+  "port22": "Encrypted management access. Use keys instead of passwords.",
+  "port23": "Everything travels unencrypted. Turn it off and use SSH.",
+  "port80": "The web page is not encrypted. The camera password may travel as plain text.",
+  "port139": "Old file sharing, usually not needed.",
+  "port445": "The port ransomware uses most. Keep it closed to the outside.",
+  "port554": "The camera stream. Without a password anyone can watch.",
+  "port1883": "Unencrypted IoT messages.",
+  "port3389": "Remote desktop. A main target for password guessing.",
+  "port8899": "Camera management. The factory password is often left in place.",
+  "port9100": "Direct printing, asks for no password."
+}

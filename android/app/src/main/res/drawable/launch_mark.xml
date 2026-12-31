@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- brand/make_icons.py üretir, elle değiştirme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <path android:pathData="M27.000,93.000L27.000,27.000L93.000,93.000L93.000,27.000" android:strokeColor="#F3F7FF"
+        android:strokeWidth="12.000" android:strokeLineJoin="round"/>
+    <path android:fillColor="#12264A" android:pathData="M7.000,93.000a20.000,20.000 0 1,0 40.000,0a20.000,20.000 0 1,0 -40.000,0z"/>
+    <path android:fillColor="#63C7FF" android:pathData="M11.000,93.000a16.000,16.000 0 1,0 32.000,0a16.000,16.000 0 1,0 -32.000,0z"/>
+    <path android:fillColor="#12264A" android:pathData="M7.000,27.000a20.000,20.000 0 1,0 40.000,0a20.000,20.000 0 1,0 -40.000,0z"/>
+    <path android:fillColor="#F3F7FF" android:pathData="M11.000,27.000a16.000,16.000 0 1,0 32.000,0a16.000,16.000 0 1,0 -32.000,0z"/>
+    <path android:fillColor="#12264A" android:pathData="M73.000,93.000a20.000,20.000 0 1,0 40.000,0a20.000,20.000 0 1,0 -40.000,0z"/>
+    <path android:fillColor="#F3F7FF" android:pathData="M77.000,93.000a16.000,16.000 0 1,0 32.000,0a16.000,16.000 0 1,0 -32.000,0z"/>
+    <path android:fillColor="#12264A" android:pathData="M73.000,27.000a20.000,20.000 0 1,0 40.000,0a20.000,20.000 0 1,0 -40.000,0z"/>
+    <path android:fillColor="#FF7E5F" android:pathData="M77.000,27.000a16.000,16.000 0 1,0 32.000,0a16.000,16.000 0 1,0 -32.000,0z"/>
+</vector>

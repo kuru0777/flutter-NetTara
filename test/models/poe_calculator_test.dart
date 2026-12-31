@@ -1,32 +1,38 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nettara/l10n/app_localizations_tr.dart';
+import 'package:nettara/l10n/labels.dart';
 import 'package:nettara/models/poe_calculator.dart';
 
 void main() {
   const calculator = PoeCalculator();
+  final t = AppLocalizationsTr();
 
   PoeBudgetResult calc(List<PoeLoad> loads, double budget) =>
       calculator.calculate(loads: loads, switchBudgetWatts: budget);
 
-  PoeLoad camera(int count, double watts) =>
-      PoeLoad(label: 'Kamera', count: count, wattsEach: watts);
+  PoeLoad load(PoeCamera camera, int count) =>
+      PoeLoad(camera: camera, count: count);
 
   group('PoE bütçe hesabı', () {
     test('toplam yükü doğru hesaplar', () {
-      final result = calc([camera(4, 7), camera(2, 12)], 65);
+      final result = calc([
+        load(PoeCamera.fixed, 4),
+        load(PoeCamera.infrared, 2),
+      ], 65);
 
       // 4*7 + 2*12 = 28 + 24 = 52
       expect(result.totalLoadWatts, 52);
     });
 
     test('güvenli sınır bütçenin %80\'idir', () {
-      final result = calc([camera(1, 7)], 100);
+      final result = calc([load(PoeCamera.fixed, 1)], 100);
 
       expect(result.usableBudgetWatts, 80);
     });
 
     test('yük güvenli sınırın altındaysa "yeterli"', () {
       // 4 sabit kamera = 28 W, 65 W switch'in %80'i = 52 W.
-      final result = calc([camera(4, 7)], 65);
+      final result = calc([load(PoeCamera.fixed, 4)], 65);
 
       expect(result.status, PoeBudgetStatus.ok);
       expect(result.fitsWithinHeadroom, isTrue);
@@ -34,7 +40,10 @@ void main() {
 
     test('yük %80 ile ham bütçe arasındaysa "sınırda"', () {
       // 55 W yük, 65 W bütçe → güvenli sınır 52 W'ı aşıyor ama 65 W'ı değil.
-      final result = calc([camera(1, 55)], 65);
+      final result = calc([
+        load(PoeCamera.ptz, 1),
+        load(PoeCamera.heated, 1),
+      ], 65);
 
       expect(result.status, PoeBudgetStatus.tight);
       expect(result.fitsWithinHeadroom, isFalse);
@@ -43,14 +52,14 @@ void main() {
 
     test('yük ham bütçeyi aşıyorsa "yetersiz"', () {
       // 8 IR kamera = 96 W, 65 W bütçeyi aşıyor.
-      final result = calc([camera(8, 12)], 65);
+      final result = calc([load(PoeCamera.infrared, 8)], 65);
 
       expect(result.status, PoeBudgetStatus.overBudget);
       expect(result.exceedsRawBudget, isTrue);
     });
 
     test('kalan güç negatif olabilir', () {
-      final result = calc([camera(10, 12)], 65);
+      final result = calc([load(PoeCamera.infrared, 10)], 65);
 
       // 120 W yük, güvenli sınır 52 W → kalan negatif.
       expect(result.remainingWatts, lessThan(0));
@@ -65,35 +74,30 @@ void main() {
 
     test('her durumun tavsiye metni var', () {
       for (final status in PoeBudgetStatus.values) {
-        expect(status.label, isNotEmpty);
-        expect(status.advice, isNotEmpty);
+        expect(status.labelOf(t), isNotEmpty);
+        expect(status.adviceOf(t), isNotEmpty);
       }
     });
 
     test('sınır durumu: yük tam güvenli sınırda', () {
-      // 52 W yük, güvenli sınır tam 52 W.
-      final result = calc([camera(1, 52)], 65);
+      // 48 W yük, 60 W switch'in güvenli sınırı tam 48 W.
+      final result = calc([load(PoeCamera.infrared, 4)], 60);
 
       expect(result.fitsWithinHeadroom, isTrue);
       expect(result.status, PoeBudgetStatus.ok);
     });
   });
 
-  group('Kamera ön ayarları', () {
-    test('tüm kamera tipleri pozitif güç taşır', () {
-      for (final preset in PoePresets.cameraTypes) {
-        expect(preset.wattsEach, greaterThan(0));
-        expect(preset.label, isNotEmpty);
+  group('Kamera tipleri', () {
+    test('her tip güç çeker ve adı vardır', () {
+      for (final camera in PoeCamera.values) {
+        expect(camera.watts, greaterThan(0));
+        expect(camera.labelOf(t), isNotEmpty);
       }
     });
 
-    test('PTZ kamera sabit kameradan fazla güç çeker', () {
-      final fixed = PoePresets.cameraTypes.first;
-      final ptz = PoePresets.cameraTypes.firstWhere(
-        (p) => p.label.contains('PTZ'),
-      );
-
-      expect(ptz.wattsEach, greaterThan(fixed.wattsEach));
+    test('PTZ sabit kameradan fazla güç çeker', () {
+      expect(PoeCamera.ptz.watts, greaterThan(PoeCamera.fixed.watts));
     });
   });
 

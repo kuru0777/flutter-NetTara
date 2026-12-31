@@ -117,14 +117,30 @@ class ScanConfig {
     8443, // HTTPS-Alt
     8899, // ONVIF (IP kamera)
     9100, // JetDirect (yazıcı)
+    34567, // Xiongmai (kamera/DVR)
+    37777, // Dahua (kamera/DVR)
   ];
 
   /// Bu yapılandırmayla taranacak toplam adres sayısı.
   int get totalHosts =>
       ranges.fold<int>(0, (sum, range) => sum + range.hostCount);
 
-  /// Port taraması yapılacak mı.
+  /// Tam port taraması yapılacak mı.
   bool get scansPorts => scanType == ScanType.extreme;
+
+  /// Bulunan her cihazda denenecek portlar.
+  ///
+  /// Basit ve Gelişmiş modda da tür tanıma için birkaç imza portuna bakılır.
+  /// Aksi halde telefonda (MAC yok) ONVIF'i kapalı bir kamera hiçbir sinyal
+  /// vermiyor ve "tanınmayan" kalıyordu.
+  List<int> get effectivePorts {
+    if (scansPorts) return ports;
+    return identifyDevices ? signaturePorts : const [];
+  }
+
+  /// Cihaz türünü en çok ele veren portlar: web, RTSP, Hikvision ve Dahua
+  /// yönetim portları, yazıcı, SSH ve Windows paylaşımı.
+  static const signaturePorts = <int>[22, 80, 443, 445, 554, 8000, 9100, 37777];
 
   ScanConfig copyWith({
     ScanType? scanType,

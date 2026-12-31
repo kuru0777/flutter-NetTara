@@ -36,10 +36,9 @@ void main() {
     test('her sınıf kimliği DeviceClass enum karşılığına sahip', () {
       // Katalogda enum'da olmayan bir id yazılırsa o sınıf sessizce
       // atlanır; bu test yazım hatalarını yakalar.
-      final rawIds =
-          (raw['classes'] as List)
-              .map((c) => (c as Map)['id'] as String)
-              .toList();
+      final rawIds = (raw['classes'] as List)
+          .map((c) => (c as Map)['id'] as String)
+          .toList();
 
       for (final id in rawIds) {
         expect(
@@ -110,12 +109,11 @@ void main() {
       // (`mdns_printer` vb.) kataloğun bir protokol kuralında karşılık
       // bulmalı. Biri diğerinden kayarsa keşif sessizce sınıflandırma
       // üretmez — cihaz "Bilinmiyor" kalır.
-      final catalogProtocols =
-          catalog.classes
-              .expand((c) => c.rules)
-              .where((r) => r.type == FingerprintRuleType.protocol)
-              .expand((r) => r.values)
-              .toSet();
+      final catalogProtocols = catalog.classes
+          .expand((c) => c.rules)
+          .where((r) => r.type == FingerprintRuleType.protocol)
+          .expand((r) => r.values)
+          .toSet();
 
       expect(
         catalogProtocols,
@@ -157,108 +155,121 @@ void main() {
     });
   });
 
-  group('Kılavuzlar', () {
-    late List<Guide> guides;
+  for (final language in GuideService.languages) {
+    group('Kılavuzlar ($language)', () {
+      late List<Guide> guides;
 
-    setUpAll(() {
-      guides =
-          GuideService.guideAssets
-              .map((path) => GuideService.parse(readAsset(path)))
-              .whereType<Guide>()
-              .toList();
-    });
+      setUpAll(() {
+        guides = GuideService.guideIds
+            .map(
+              (id) => GuideService.parse(
+                readAsset(GuideService.assetFor(id, language)),
+              ),
+            )
+            .whereType<Guide>()
+            .toList();
+      });
 
-    test('tüm kılavuz dosyaları ayrıştırılabiliyor', () {
-      expect(guides.length, GuideService.guideAssets.length);
-    });
+      test('tüm kılavuz dosyaları ayrıştırılabiliyor', () {
+        expect(guides.length, GuideService.guideIds.length);
+      });
 
-    test('kamera ve switch kılavuzları mevcut', () {
-      final ids = guides.map((g) => g.id).toSet();
-      expect(ids, containsAll(['camera', 'switch']));
-    });
+      test('kamera ve switch kılavuzları mevcut', () {
+        final ids = guides.map((g) => g.id).toSet();
+        expect(ids, containsAll(['camera', 'switch']));
+      });
 
-    test('her kılavuzun başlığı, alt başlığı ve bölümü var', () {
-      for (final guide in guides) {
-        expect(guide.title, isNotEmpty, reason: '${guide.id}: başlık yok');
-        expect(
-          guide.subtitle,
-          isNotEmpty,
-          reason: '${guide.id}: alt başlık yok',
-        );
-        expect(guide.sections, isNotEmpty, reason: '${guide.id}: bölüm yok');
-        expect(guide.stepCount, greaterThan(0));
-      }
-    });
+      test('her kılavuzun başlığı, alt başlığı ve bölümü var', () {
+        for (final guide in guides) {
+          expect(guide.title, isNotEmpty, reason: '${guide.id}: başlık yok');
+          expect(
+            guide.subtitle,
+            isNotEmpty,
+            reason: '${guide.id}: alt başlık yok',
+          );
+          expect(guide.sections, isNotEmpty, reason: '${guide.id}: bölüm yok');
+          expect(guide.stepCount, greaterThan(0));
+        }
+      });
 
-    test('her adımın kimliği, başlığı ve gövdesi var', () {
-      for (final guide in guides) {
-        for (final section in guide.sections) {
-          for (final step in section.steps) {
-            expect(step.id, isNotEmpty, reason: '${guide.id}: kimliksiz adım');
-            expect(step.title, isNotEmpty, reason: '${guide.id}/${step.id}');
-            expect(step.body, isNotEmpty, reason: '${guide.id}/${step.id}');
+      test('her adımın kimliği, başlığı ve gövdesi var', () {
+        for (final guide in guides) {
+          for (final section in guide.sections) {
+            for (final step in section.steps) {
+              expect(
+                step.id,
+                isNotEmpty,
+                reason: '${guide.id}: kimliksiz adım',
+              );
+              expect(step.title, isNotEmpty, reason: '${guide.id}/${step.id}');
+              expect(step.body, isNotEmpty, reason: '${guide.id}/${step.id}');
+            }
           }
         }
-      }
-    });
+      });
 
-    test('adım kimlikleri kılavuz içinde benzersiz', () {
-      for (final guide in guides) {
-        final ids = <String>[];
-        for (final section in guide.sections) {
-          ids.addAll(section.steps.map((s) => s.id));
+      test('adım kimlikleri kılavuz içinde benzersiz', () {
+        for (final guide in guides) {
+          final ids = <String>[];
+          for (final section in guide.sections) {
+            ids.addAll(section.steps.map((s) => s.id));
+          }
+          expect(
+            ids.toSet().length,
+            ids.length,
+            reason: '${guide.id}: yinelenen adım kimliği var',
+          );
         }
+      });
+
+      test('switch kılavuzu yönetilemeyen switch gerçeğini vurguluyor', () {
+        // Bu bilgi olmadan teknisyen "program switch bulamıyor" diye
+        // yanlış sonuca varır.
+        final switchGuide = guides.firstWhere((g) => g.id == 'switch');
+
+        expect(switchGuide.keyFact, isNotNull);
         expect(
-          ids.toSet().length,
-          ids.length,
-          reason: '${guide.id}: yinelenen adım kimliği var',
+          switchGuide.keyFact,
+          contains(
+            language == 'tr' ? 'hiçbir taramada çıkmaz' : 'never shows up',
+          ),
         );
-      }
-    });
+      });
 
-    test('switch kılavuzu yönetilemeyen switch gerçeğini vurguluyor', () {
-      // Bu bilgi olmadan teknisyen "program switch bulamıyor" diye
-      // yanlış sonuca varır.
-      final switchGuide = guides.firstWhere((g) => g.id == 'switch');
+      test('kamera kılavuzu fabrika adresi tuzağını anlatıyor', () {
+        final cameraGuide = guides.firstWhere((g) => g.id == 'camera');
 
-      expect(switchGuide.keyFact, isNotNull);
-      expect(switchGuide.keyFact!.toLowerCase(), contains('bulunamaz'));
-    });
+        expect(cameraGuide.keyFact, isNotNull);
+        expect(cameraGuide.keyFact, contains('192.168.1.64'));
+      });
 
-    test('kamera kılavuzu fabrika adresi tuzağını anlatıyor', () {
-      final cameraGuide = guides.firstWhere((g) => g.id == 'camera');
+      test('kılavuzlar cihaz sınıflarıyla ilişkilendirilmiş', () {
+        // Cihaz detayından kılavuza atlama bu eşlemeye dayanıyor.
+        final cameraGuide = guides.firstWhere((g) => g.id == 'camera');
+        expect(cameraGuide.relatedClasses, contains(DeviceClass.ipCamera));
 
-      expect(cameraGuide.keyFact, isNotNull);
-      expect(cameraGuide.keyFact, contains('192.168.1.64'));
-    });
+        final switchGuide = guides.firstWhere((g) => g.id == 'switch');
+        expect(switchGuide.relatedClasses, contains(DeviceClass.managedSwitch));
+      });
 
-    test('kılavuzlar cihaz sınıflarıyla ilişkilendirilmiş', () {
-      // Cihaz detayından kılavuza atlama bu eşlemeye dayanıyor.
-      final cameraGuide = guides.firstWhere((g) => g.id == 'camera');
-      expect(cameraGuide.relatedClasses, contains(DeviceClass.ipCamera));
-
-      final switchGuide = guides.firstWhere((g) => g.id == 'switch');
-      expect(switchGuide.relatedClasses, contains(DeviceClass.managedSwitch));
-    });
-
-    test('eylem tanımlı adımlarda etiket var', () {
-      for (final guide in guides) {
-        for (final section in guide.sections) {
-          for (final step in section.steps) {
-            final action = step.action;
-            if (action == null) continue;
-            expect(
-              action.label,
-              isNotEmpty,
-              reason: '${guide.id}/${step.id}: etiketsiz eylem butonu',
-            );
+      test('eylem tanımlı adımlarda etiket var', () {
+        for (final guide in guides) {
+          for (final section in guide.sections) {
+            for (final step in section.steps) {
+              final action = step.action;
+              if (action == null) continue;
+              expect(
+                action.label,
+                isNotEmpty,
+                reason: '${guide.id}/${step.id}: etiketsiz eylem butonu',
+              );
+            }
           }
         }
-      }
-    });
+      });
 
-    test('tanınmayan eylem tipi none olarak ele alınır', () {
-      final guide = GuideService.parse('''
+      test('tanınmayan eylem tipi none olarak ele alınır', () {
+        final guide = GuideService.parse('''
 {
   "id": "t", "title": "T", "subtitle": "S",
   "sections": [{"id": "s", "title": "S", "steps": [
@@ -268,8 +279,44 @@ void main() {
 }
 ''');
 
-      final action = guide!.sections.single.steps.single.action!;
-      expect(action.type, GuideActionType.none);
+        final action = guide!.sections.single.steps.single.action!;
+        expect(action.type, GuideActionType.none);
+      });
     });
+  }
+
+  test('iki dildeki kılavuzlar aynı adımları ve eylemleri taşır', () {
+    // İşaretlenen adımlar kimlikle saklanır; dil değişince kaybolmamalı.
+    List<Object?> shape(String id, String language) {
+      final guide = GuideService.parse(
+        readAsset(GuideService.assetFor(id, language)),
+      )!;
+      return [
+        for (final section in guide.sections) ...[
+          section.id,
+          for (final step in section.steps) ...[
+            step.id,
+            step.action?.type,
+            step.action?.value,
+            step.onFailure == null,
+            step.tip == null,
+          ],
+        ],
+      ];
+    }
+
+    for (final id in GuideService.guideIds) {
+      expect(shape(id, 'en'), shape(id, 'tr'), reason: id);
+    }
+  });
+
+  test('katalogdaki her gerekçe iki dilde yazılı', () {
+    final raw = jsonDecode(readAsset('assets/fingerprints.json')) as Map;
+    for (final entry in raw['classes'] as List) {
+      for (final rule in (entry as Map)['rules'] as List) {
+        expect((rule as Map)['reason'], isNotEmpty);
+        expect(rule['reasonEn'], isNotEmpty, reason: '${rule['reason']}');
+      }
+    }
   });
 }

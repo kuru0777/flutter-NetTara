@@ -1,302 +1,461 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/labels.dart';
 import '../../providers/providers.dart';
-import '../../services/history_service.dart';
-import '../common/app_colors.dart';
-import '../common/app_styles.dart';
-import '../common/common_widgets.dart';
-import '../widgets/settings/identification_card.dart';
-import '../widgets/settings/scan_settings_cards.dart';
-import '../widgets/settings/support_card.dart';
-import '../widgets/settings/theme_settings_card.dart';
+import '../../providers/watch_provider.dart';
+import '../../services/settings_service.dart';
+import '../../utils/ip_utils.dart';
+import '../design/nt_colors.dart';
+import '../design/nt_icons.dart';
+import '../design/nt_logo.dart';
+import '../design/nt_text.dart';
+import '../design/nt_widgets.dart';
+import '../widgets/device_detail.dart' show openInBrowser;
+import '../widgets/network_picker.dart';
 
-class SettingsScreen extends ConsumerStatefulWidget {
+/// Uygulamanın sürümü; `pubspec.yaml` ile birlikte değiştirilir
+/// (`test/app_version_test.dart` ikisini karşılaştırır).
+const kAppVersion = '2.0.0';
+
+const _supportEmail = 'mehmetkuru0777@gmail.com';
+const _websiteUrl = 'https://mehmetkuru.org.tr';
+
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsServiceProvider).value;
+    return NtPage(
+      header: NtHeader(title: AppLocalizations.of(context).navSettings),
+      children: [
+        const SizedBox(height: 10),
+        if (settings != null) ...[
+          _NetworkSection(settings: settings),
+          const _WatchSection(),
+          _IdentifySection(settings: settings),
+          _SpeedSection(settings: settings),
+        ],
+        const _LookSection(),
+        const _DataSection(),
+        const _AboutSection(),
+      ],
+    );
+  }
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animationController;
-  late final Animation<double> _fadeAnimation;
+/// Ayar gruplarındaki küçük başlık ve açıklaması.
+class _SettingTitle extends StatelessWidget {
+  const _SettingTitle({required this.title, this.hint});
 
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
-    _animationController.forward();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
+  final String title;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
-    final settingsService = ref.watch(settingsServiceProvider).value;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: CommonWidgets.modernAppBar(
-        title: 'Ayarlar',
-        isDark: isDark,
-        onBackPressed: () => Navigator.of(context).pop(),
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.primary,
-              ...AppColors.backgroundGradient(isDark).colors,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: FadeTransition(
-            opacity: _fadeAnimation,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-              children: [
-                const ThemeSettingsCard(),
-                const SizedBox(height: 24),
-                if (settingsService != null) ...[
-                  ScanTargetCard(
-                    settingsService: settingsService,
-                    isDark: isDark,
-                  ),
-                  const SizedBox(height: 24),
-                  ScanPerformanceCard(
-                    settingsService: settingsService,
-                    isDark: isDark,
-                  ),
-                  const SizedBox(height: 24),
-                  IdentificationCard(
-                    settingsService: settingsService,
-                    isDark: isDark,
-                  ),
-                  const SizedBox(height: 24),
-                ],
-                const DataManagementCard(),
-                const SizedBox(height: 24),
-                SupportCard(isDark: isDark),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Geçmiş veritabanının durumu ve temizleme işlemleri.
-class DataManagementCard extends ConsumerWidget {
-  const DataManagementCard({super.key});
-
-  static final _dateFormat = DateFormat('dd.MM.yyyy');
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final stats = ref.watch(historyStatsProvider);
-
+    final c = NtColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CommonWidgets.sectionHeader(
-          title: 'Veri Yönetimi',
-          icon: Icons.storage_rounded,
-          isDark: isDark,
+        Text(title, style: NtText.strong.copyWith(color: c.text)),
+        if (hint != null) ...[
+          const SizedBox(height: 2),
+          Text(hint!, style: NtText.small.copyWith(color: c.textSoft)),
+        ],
+      ],
+    );
+  }
+}
+
+class _NetworkSection extends ConsumerStatefulWidget {
+  const _NetworkSection({required this.settings});
+
+  final SettingsService settings;
+
+  @override
+  ConsumerState<_NetworkSection> createState() => _NetworkSectionState();
+}
+
+class _NetworkSectionState extends ConsumerState<_NetworkSection> {
+  final _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(List<String> ranges) async {
+    await widget.settings.setCustomRanges(ranges);
+    ref.invalidate(scanConfigProvider);
+    if (mounted) setState(() {});
+  }
+
+  void _add() {
+    final t = AppLocalizations.of(context);
+    final input = _controller.text.trim();
+    if (input.isEmpty) return;
+    final ranges = widget.settings.getCustomRanges();
+    final error = !input.contains('/')
+        ? t.rangeNeedsCidr
+        : IpUtils.tryParseCidr(input) == null
+        ? t.rangeInvalid
+        : ranges.contains(input)
+        ? t.rangeExists
+        : null;
+    setState(() => _error = error);
+    if (error != null) return;
+    _controller.clear();
+    _save([...ranges, input]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = NtColors.of(context);
+    // Aralıklar kılavuzdan da eklenebilir; liste onunla birlikte yenilensin.
+    ref.watch(scanConfigProvider);
+    final ranges = widget.settings.getCustomRanges();
+    final interfaces = ref.watch(networkInterfacesProvider);
+    final active = ref.watch(activeInterfaceProvider);
+
+    return NtBand(
+      title: t.settingsNetwork,
+      children: [
+        _SettingTitle(
+          title: t.settingsInterface,
+          hint: t.settingsInterfaceHint,
+        ),
+        const SizedBox(height: 6),
+        ...interfaces.when(
+          loading: () => const [LinearProgressIndicator()],
+          error: (e, _) => [Text(t.settingsInterfaceFailed('$e'))],
+          data: (list) => list.isEmpty
+              ? [
+                  NtNotice(
+                    icon: NtIcons.plugOff,
+                    body: t.settingsInterfaceNone,
+                    tone: NtTone.warning,
+                  ),
+                ]
+              : [
+                  for (final iface in list)
+                    NetworkOption(
+                      iface: iface,
+                      selected: iface == active,
+                      onTap: () => selectInterface(ref, iface),
+                    ),
+                ],
+        ),
+        const SizedBox(height: 18),
+        _SettingTitle(title: t.settingsRanges, hint: t.settingsRangesHint),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                keyboardType: TextInputType.datetime,
+                decoration: InputDecoration(
+                  hintText: '192.168.50.0/24',
+                  errorText: _error,
+                  errorMaxLines: 3,
+                ),
+                onSubmitted: (_) => _add(),
+              ),
+            ),
+            const SizedBox(width: 10),
+            FilledButton(onPressed: _add, child: Text(t.add)),
+          ],
+        ),
+        for (final range in ranges)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  range,
+                  style: NtText.number.copyWith(fontSize: 21, color: c.text),
+                ),
+              ),
+              IconButton(
+                tooltip: '${t.remove}: $range',
+                icon: const Icon(NtIcons.trash),
+                onPressed: () =>
+                    _save(ranges.where((r) => r != range).toList()),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _WatchSection extends ConsumerWidget {
+  const _WatchSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final c = NtColors.of(context);
+    final watch = ref.watch(watchProvider);
+    return NtBand(
+      title: t.settingsWatch,
+      children: [
+        Text(
+          t.settingsWatchHint,
+          style: NtText.small.copyWith(color: c.textSoft),
         ),
         const SizedBox(height: 12),
-        CommonWidgets.modernCard(
-          isDark: isDark,
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              stats.when(
-                loading: () => const LinearProgressIndicator(),
-                error:
-                    (error, _) => Text(
-                      'İstatistikler okunamadı: $error',
-                      style: const TextStyle(color: AppColors.red),
-                    ),
-                data: (data) => _StatsSummary(stats: data, isDark: isDark),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final minutes in WatchController.choices)
+              NtChip(
+                label: minutes == 0 ? t.watchOff : t.watchMinutes(minutes),
+                selected: watch.minutes == minutes,
+                onTap: () =>
+                    ref.read(watchProvider.notifier).setMinutes(minutes),
               ),
-              const SizedBox(height: 20),
-
-              _ActionTile(
-                icon: Icons.auto_delete_outlined,
-                color: AppColors.amber,
-                title: '90 Günden Eski Kayıtları Sil',
-                subtitle: 'Eski taramaları temizleyerek yer açar',
-                isDark: isDark,
-                onTap: () => _deleteOld(context, ref),
-              ),
-              const Divider(height: 24),
-              _ActionTile(
-                icon: Icons.delete_forever_rounded,
-                color: AppColors.red,
-                title: 'Tüm Geçmişi Sil',
-                subtitle: 'Tarama geçmişi ve cihaz IP geçmişi silinir',
-                isDark: isDark,
-                onTap: () => _clearAll(context, ref),
-              ),
-            ],
-          ),
+          ],
         ),
+        if (watch.nextRun case final next?) ...[
+          const SizedBox(height: 12),
+          Text(
+            t.watchNext(DateFormat('HH:mm').format(next)),
+            style: NtText.body.copyWith(color: c.text),
+          ),
+        ],
       ],
     );
   }
-
-  Future<void> _deleteOld(BuildContext context, WidgetRef ref) async {
-    final service = ref.read(historyServiceProvider);
-    final cutoff = DateTime.now().subtract(const Duration(days: 90));
-
-    final deleted = await service.deleteScansBefore(cutoff);
-    await service.pruneIpHistory(retention: const Duration(days: 90));
-
-    ref.invalidate(scanHistoryProvider);
-    ref.invalidate(ipHistoryProvider);
-
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$deleted eski tarama kaydı silindi')),
-    );
-  }
-
-  Future<void> _clearAll(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Tüm Geçmiş Silinsin mi?'),
-            content: const Text(
-              'Tüm tarama kayıtları, cihaz IP geçmişi ve verdiğiniz '
-              'etiketler kalıcı olarak silinecek. Bu işlem geri alınamaz.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Vazgeç'),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: AppColors.red),
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Sil'),
-              ),
-            ],
-          ),
-    );
-
-    if (confirmed != true) return;
-
-    await ref.read(historyServiceProvider).clearAllHistory();
-    ref.invalidate(scanHistoryProvider);
-    ref.invalidate(ipHistoryProvider);
-
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Tüm geçmiş silindi')));
-  }
 }
 
-class _StatsSummary extends StatelessWidget {
-  const _StatsSummary({required this.stats, required this.isDark});
+class _IdentifySection extends ConsumerStatefulWidget {
+  const _IdentifySection({required this.settings});
 
-  final HistoryStats stats;
-  final bool isDark;
+  final SettingsService settings;
+
+  @override
+  ConsumerState<_IdentifySection> createState() => _IdentifySectionState();
+}
+
+class _IdentifySectionState extends ConsumerState<_IdentifySection> {
+  Future<void> _set(Future<void> Function(bool) save, bool value) async {
+    await save(value);
+    ref.invalidate(scanConfigProvider);
+    if (mounted) setState(() {});
+  }
+
+  /// SNMP açılmadan önce ne yapacağı anlatılır; kapatmak sorulmaz.
+  Future<void> _setSnmp(bool value) async {
+    if (value) {
+      final t = AppLocalizations.of(context);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(t.snmpDialogTitle),
+          content: Text(t.snmpDialogBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(t.snmpDialogConfirm),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    await _set(widget.settings.setQuerySnmp, value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final t = AppLocalizations.of(context);
+    final s = widget.settings;
+    final isDesktop = ref.watch(platformCapabilitiesProvider).isDesktop;
+    // Tanıma kapalıyken alt seçeneklerin etkisi yoktur.
+    final on = s.getIdentifyDevices();
+
+    return NtBand(
+      title: t.settingsIdentify,
       children: [
-        Expanded(
-          child: _StatBox(
-            label: 'Tarama',
-            value: stats.scanCount.toString(),
-            isDark: isDark,
-          ),
+        NtSwitchRow(
+          title: t.settingsIdentifyToggle,
+          hint: t.settingsIdentifyHint,
+          value: on,
+          onChanged: (v) => _set(s.setIdentifyDevices, v),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _StatBox(
-            label: 'İzlenen Cihaz',
-            value: stats.trackedDeviceCount.toString(),
-            isDark: isDark,
-          ),
+        NtSwitchRow(
+          title: t.settingsOnvif,
+          hint: t.settingsOnvifHint,
+          value: s.getDiscoverOnvif(),
+          onChanged: on ? (v) => _set(s.setDiscoverOnvif, v) : null,
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _StatBox(
-            label: 'En Eski Kayıt',
-            value:
-                stats.oldestScan == null
-                    ? '—'
-                    : DataManagementCard._dateFormat.format(stats.oldestScan!),
-            isDark: isDark,
-          ),
+        NtSwitchRow(
+          title: t.settingsMdns,
+          hint: t.settingsMdnsHint,
+          value: s.getDiscoverMdns(),
+          onChanged: on ? (v) => _set(s.setDiscoverMdns, v) : null,
+        ),
+        NtSwitchRow(
+          title: t.settingsLldp,
+          hint: t.settingsLldpHint,
+          badge: isDesktop ? null : t.settingsDesktopOnly,
+          value: s.getDiscoverLldp() && isDesktop,
+          onChanged: on && isDesktop ? (v) => _set(s.setDiscoverLldp, v) : null,
+        ),
+        NtSwitchRow(
+          title: t.settingsSnmp,
+          hint: t.settingsSnmpHint,
+          value: s.getQuerySnmp(),
+          onChanged: on ? _setSnmp : null,
         ),
       ],
     );
   }
 }
 
-class _StatBox extends StatelessWidget {
-  const _StatBox({
-    required this.label,
+class _SpeedSection extends ConsumerStatefulWidget {
+  const _SpeedSection({required this.settings});
+
+  final SettingsService settings;
+
+  @override
+  ConsumerState<_SpeedSection> createState() => _SpeedSectionState();
+}
+
+class _SpeedSectionState extends ConsumerState<_SpeedSection> {
+  late var _probe = widget.settings.getProbeTimeout();
+  late var _port = widget.settings.getPortTimeout();
+  late var _concurrency = widget.settings.getConcurrency();
+
+  Future<void> _apply(Future<void> save) async {
+    await save;
+    ref.invalidate(scanConfigProvider);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final s = widget.settings;
+    return NtBand(
+      title: t.settingsSpeed,
+      children: [
+        NtSwitchRow(
+          title: t.settingsHostnames,
+          hint: t.settingsHostnamesHint,
+          value: s.getResolveHostnames(),
+          onChanged: (v) => _apply(s.setResolveHostnames(v)),
+        ),
+        NtSwitchRow(
+          title: t.settingsCommon,
+          hint: t.settingsCommonHint,
+          value: s.getScanCommonSubnets(),
+          onChanged: (v) => _apply(s.setScanCommonSubnets(v)),
+        ),
+        const SizedBox(height: 12),
+        _SliderRow(
+          title: t.settingsProbe,
+          hint: t.settingsProbeHint,
+          unit: 'ms',
+          value: _probe,
+          min: SettingsService.minProbeTimeout,
+          max: SettingsService.maxProbeTimeout,
+          step: 100,
+          onChanged: (v) => setState(() => _probe = v),
+          onDone: (v) => _apply(s.setProbeTimeout(v)),
+        ),
+        _SliderRow(
+          title: t.settingsPort,
+          hint: t.settingsPortHint,
+          unit: 'ms',
+          value: _port,
+          min: SettingsService.minPortTimeout,
+          max: SettingsService.maxPortTimeout,
+          step: 100,
+          onChanged: (v) => setState(() => _port = v),
+          onDone: (v) => _apply(s.setPortTimeout(v)),
+        ),
+        _SliderRow(
+          title: t.settingsConcurrency,
+          hint: t.settingsConcurrencyHint,
+          value: _concurrency,
+          min: SettingsService.minConcurrency,
+          max: SettingsService.maxConcurrency,
+          step: 16,
+          onChanged: (v) => setState(() => _concurrency = v),
+          onDone: (v) => _apply(s.setConcurrency(v)),
+        ),
+      ],
+    );
+  }
+}
+
+class _SliderRow extends StatelessWidget {
+  const _SliderRow({
+    required this.title,
+    required this.hint,
     required this.value,
-    required this.isDark,
+    required this.min,
+    required this.max,
+    required this.step,
+    required this.onChanged,
+    required this.onDone,
+    this.unit,
   });
 
-  final String label;
-  final String value;
-  final bool isDark;
+  final String title;
+  final String hint;
+  final String? unit;
+  final int value;
+  final int min;
+  final int max;
+  final int step;
+  final ValueChanged<int> onChanged;
+  final ValueChanged<int> onDone;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-      ),
+    final c = NtColors.of(context);
+    final text = unit == null ? '$value' : '$value $unit';
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-              color: isDark ? Colors.white : AppColors.slate900,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _SettingTitle(title: title, hint: hint),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                text,
+                style: NtText.number.copyWith(fontSize: 22, color: c.text),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: isDark ? AppColors.slate400 : AppColors.slate600,
-            ),
-            textAlign: TextAlign.center,
+          Slider(
+            value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
+            min: min.toDouble(),
+            max: max.toDouble(),
+            divisions: (max - min) ~/ step,
+            label: text,
+            semanticFormatterCallback: (_) => '$title: $text',
+            onChanged: (v) => onChanged(v.round()),
+            onChangeEnd: (v) => onDone(v.round()),
           ),
         ],
       ),
@@ -304,52 +463,240 @@ class _StatBox extends StatelessWidget {
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.isDark,
-    required this.onTap,
-  });
+class _LookSection extends ConsumerWidget {
+  const _LookSection();
 
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
-  final bool isDark;
-  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final theme =
+        ref.watch(themeModeControllerProvider).value ?? ThemeMode.system;
+    final language = ref.watch(localeProvider).value?.languageCode;
+
+    return NtBand(
+      title: t.settingsLook,
+      children: [
+        _SettingTitle(title: t.settingsTheme),
+        const SizedBox(height: 8),
+        NtSegments<ThemeMode>(
+          values: const [ThemeMode.system, ThemeMode.light, ThemeMode.dark],
+          selected: theme,
+          labelOf: (mode) => switch (mode) {
+            ThemeMode.system => t.themeSystem,
+            ThemeMode.light => t.themeLight,
+            ThemeMode.dark => t.themeDark,
+          },
+          onSelected: ref
+              .read(themeModeControllerProvider.notifier)
+              .setThemeMode,
+        ),
+        const SizedBox(height: 18),
+        _SettingTitle(title: t.settingsLanguage),
+        const SizedBox(height: 8),
+        NtSegments<String?>(
+          values: const [null, 'tr', 'en'],
+          selected: language,
+          // Dil adları kendi dilinde yazılır; yanlış dilde kalan geri dönebilsin.
+          labelOf: (code) => switch (code) {
+            'tr' => 'Türkçe',
+            'en' => 'English',
+            _ => t.languageSystem,
+          },
+          onSelected: (code) => ref
+              .read(localeProvider.notifier)
+              .set(code == null ? null : Locale(code)),
+        ),
+      ],
+    );
+  }
+}
+
+class _DataSection extends ConsumerWidget {
+  const _DataSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final c = NtColors.of(context);
+    final stats = ref.watch(historyStatsProvider);
+
+    return NtBand(
+      title: t.settingsData,
+      children: [
+        stats.when(
+          skipLoadingOnReload: true,
+          loading: () => const LinearProgressIndicator(),
+          error: (e, _) => Text(t.dataReadFailed('$e')),
+          data: (data) => Text(
+            [
+              t.dataSummary(data.scanCount, data.trackedDeviceCount),
+              if (data.oldestScan case final oldest?)
+                t.dataOldest(DateFormat('dd.MM.yyyy').format(oldest)),
+            ].join('. '),
+            style: NtText.body.copyWith(color: c.text),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            OutlinedButton.icon(
+              icon: const Icon(NtIcons.clock),
+              label: Text(t.dataDeleteOld),
+              onPressed: () => _deleteOld(context, ref),
+            ),
+            TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: c.danger),
+              icon: const Icon(NtIcons.trash),
+              label: Text(t.dataDeleteAll),
+              onPressed: () => _deleteAll(context, ref),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _deleteOld(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final t = AppLocalizations.of(context);
+    const age = Duration(days: 90);
+    if (!await confirmDelete(context, title: t.dataDeleteOld)) return;
+
+    final service = ref.read(historyServiceProvider);
+    final deleted = await service.deleteScansBefore(
+      DateTime.now().subtract(age),
+    );
+    await service.pruneIpHistory(retention: age);
+    ref
+      ..invalidate(scanHistoryProvider)
+      ..invalidate(ipHistoryProvider);
+    messenger.showSnackBar(SnackBar(content: Text(t.dataDeletedOld(deleted))));
+  }
+
+  Future<void> _deleteAll(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final t = AppLocalizations.of(context);
+    final confirmed = await confirmDelete(
+      context,
+      title: t.dataDeleteAllTitle,
+      body: t.dataDeleteAllBody,
+    );
+    if (!confirmed) return;
+
+    await ref.read(historyServiceProvider).clearAllHistory();
+    ref
+      ..invalidate(scanHistoryProvider)
+      ..invalidate(ipHistoryProvider);
+    messenger.showSnackBar(SnackBar(content: Text(t.dataDeletedAll)));
+  }
+}
+
+class _AboutSection extends StatelessWidget {
+  const _AboutSection();
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
+    final t = AppLocalizations.of(context);
+    final c = NtColors.of(context);
+    return NtBand(
+      title: t.settingsAbout,
+      children: [
+        Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: AppStyles.iconContainer(color),
-              child: Icon(icon, color: Colors.white, size: 18),
-            ),
-            const SizedBox(width: 12),
+            NtLogo(size: 44, background: c.surface),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppStyles.cardTitle(isDark)),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: AppStyles.cardSubtitle(isDark)),
+                  Text(
+                    'NetTara',
+                    style: NtText.section.copyWith(color: c.text),
+                  ),
+                  Text(
+                    t.aboutVersion(kAppVersion),
+                    style: NtText.small.copyWith(color: c.textSoft),
+                  ),
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: isDark ? Colors.white38 : AppColors.slate400,
+          ],
+        ),
+        const SizedBox(height: 10),
+        _LinkRow(
+          icon: NtIcons.mail,
+          title: t.aboutEmail,
+          value: _supportEmail,
+          onTap: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            await Clipboard.setData(const ClipboardData(text: _supportEmail));
+            messenger.showSnackBar(SnackBar(content: Text(t.emailCopied)));
+          },
+        ),
+        _LinkRow(
+          icon: NtIcons.world,
+          title: t.aboutWebsite,
+          value: 'mehmetkuru.org.tr',
+          onTap: () => openInBrowser(context, Uri.parse(_websiteUrl)),
+        ),
+        _LinkRow(
+          icon: NtIcons.license,
+          title: t.aboutLicenses,
+          onTap: () => showLicensePage(
+            context: context,
+            applicationName: 'NetTara',
+            applicationVersion: kAppVersion,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.value,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NtColors.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: c.line)),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Icon(icon, color: c.text),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: NtText.strong.copyWith(color: c.text)),
+                  if (value != null)
+                    Text(
+                      value!,
+                      style: NtText.small.copyWith(color: c.textSoft),
+                    ),
+                ],
+              ),
             ),
+            Icon(NtIcons.chevronRight, color: c.textSoft),
           ],
         ),
       ),

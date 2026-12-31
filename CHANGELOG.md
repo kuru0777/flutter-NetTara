@@ -8,7 +8,51 @@ kurallarına dayanır.
 
 ## [Yayınlanmamış]
 
+## [2.0.0]
+
+Yeni arayüz, İngilizce ve müşteriye bırakılacak PDF rapor. Etiketlenmeden önce
+gerçek kamera ve switch ile denenmesi gerekiyor (docs/SAHA_TESTI.md).
+
 ### Eklendi
+
+- **Yeni arayüz.** Ağ, ortasında modem olan canlı bir harita olarak
+  çiziliyor; cihazlar türüne göre renkli ve kümeli, tarama ışını taranan
+  adreslerin oranı kadar dönüyor. Telefonda altta, geniş pencerede yanda
+  gezinme. Sora yazı tipi ve Tabler simgeleri pakete gömülü.
+- **Adres paneli:** 256 adres tek bakışta, Harita bölümünde.
+- **Logo ve uygulama simgesi**, bütün platformlar için; Android'de uyarlanır ve
+  tek renkli simge.
+- **PDF rapor:** adres paneli, cihazlar, güvenlik bulguları; müşteri ve
+  teknisyen adıyla.
+- **İngilizce.** Arayüz, kılavuzlar ve cihaz tanıma nedenleri iki dilde.
+- **Düzenli tarama:** uygulama açıkken seçilen aralıkla yeniden tarar.
+- **En uzun boş aralık** ana ekranda; dokununca adres paneli açılıyor.
+- Xiongmai (34567) ve Dahua (37777) kayıt cihazı portları tanınıyor.
+- Yayın anahtarı desteği (`key.properties`) ve taslak sürüm iş akışı.
+
+### Değişti
+
+- Uygulama ilk açılışta koyu temada; Ayarlar'dan açık tema ya da sistem
+  teması seçilebiliyor.
+- "Ağ Gözlemi" ekranı Geçmiş bölümündeki "Cihazlar" sekmesine taşındı.
+- Emin olunmayan tür tahminleri artık "Bilinmiyor" sayılıyor; önceden özette
+  kamera ya da switch diye sayılabiliyordu.
+- Windows ve Linux'ta uygulama artık `com.example` yerine kendi adını taşıyor;
+  eski ayarlar ve cihaz adları ilk açılışta taşınıyor.
+- Derleme Flutter 3.50, Gradle 9.5 ve Kotlin 2.4 ile yapılıyor.
+- Android hedef sürümü 36'da sabit. 37'de yerel ağ için ayrı izin gerekiyor.
+
+### Düzeltildi
+
+- Tarama hızı ayarları uygulama yeniden açılana kadar etkisiz kalıyordu.
+
+### Kaldırıldı
+
+- Android'de kullanılmayan konum ve Wi-Fi bilgisi izinleri.
+
+### Bu sürümle gelen önceki çalışmalar
+
+#### Eklendi
 
 - **Cihaz montaj fotoğrafı.** Cihaz detayına "Montaj Fotoğrafı" bölümü
   eklendi: bir cihaza (kameranın fiziksel montaj konumu gibi) fotoğraf
@@ -47,7 +91,7 @@ kurallarına dayanır.
   Mevcut `ScanDiffService` altyapısı üzerine oturur; değişiklik satırı
   görünümü şeritle ortaklaştırıldı (`DiffChangeTile`).
 
-### Değiştirildi
+#### Değiştirildi
 
 - **Riverpod 3.x'e ve güncel paketlere geçildi.** `flutter_riverpod` 2.6.1 →
   3.4.2: `StateNotifier` sınıfları `Notifier`'a, `StateProvider`'lar tek bir
@@ -85,7 +129,7 @@ kurallarına dayanır.
   (`lib/services/vendor_text.dart`) taşındı; hem çalışma zamanı hem asset
   üretim aracı aynı kaynağı kullanır, böylece asla farklı biçim üretemezler.
 
-### Düzeltildi
+#### Düzeltildi
 
 - **Gerçek ağ maskesi kullanılıyor (yalnızca /24 varsaymak yerine).** Dart
   arayüz maskesini vermediği için tüm ağlar /24 taranıyordu; /23, /25, /26

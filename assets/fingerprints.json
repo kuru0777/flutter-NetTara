@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "description": "NetTara cihaz parmak izi kataloğu. Kurallar toplamalı puanlanır: her eşleşen kural puanını ekler, toplam 100'de sınırlanır. 100 puan yalnızca cihazın kendini protokol düzeyinde tanıttığı durumlarda (ONVIF/RTSP/SNMP/LLDP/CDP yanıtı) oluşur.",
   "ruleTypes": {
     "vendor": "Üretici adında geçen anahtar kelimeler (küçük harf, içerir)",
@@ -18,13 +18,15 @@
           "type": "protocol",
           "values": ["onvif"],
           "score": 100,
-          "reason": "ONVIF keşfine yanıt verdi"
+          "reason": "ONVIF keşfine yanıt verdi",
+          "reasonEn": "Answered ONVIF discovery"
         },
         {
           "type": "banner",
           "patterns": ["rtsp/1\\.0", "onvif", "ipcam", "netsurveillance"],
           "score": 90,
-          "reason": "RTSP/ONVIF banner'ı döndürdü"
+          "reason": "RTSP ya da ONVIF ile kendini tanıttı",
+          "reasonEn": "Introduced itself over RTSP or ONVIF"
         },
         {
           "type": "vendor",
@@ -40,25 +42,29 @@
             "ring", "ubiquiti unifi video", "verkada", "rhombus"
           ],
           "score": 55,
-          "reason": "Bilinen IP kamera üreticisi"
+          "reason": "Bilinen IP kamera üreticisi",
+          "reasonEn": "Known IP camera vendor"
         },
         {
           "type": "portAny",
           "values": [554],
           "score": 40,
-          "reason": "RTSP portu (554) açık"
+          "reason": "RTSP portu (554) açık",
+          "reasonEn": "RTSP port (554) is open"
         },
         {
           "type": "portAny",
           "values": [8899, 3702, 37777, 34567],
           "score": 35,
-          "reason": "Kamera yönetim portu açık (ONVIF/özel protokol)"
+          "reason": "Kamera yönetim portu açık (ONVIF/özel protokol)",
+          "reasonEn": "A camera management port is open"
         },
         {
           "type": "hostname",
           "patterns": ["^ipc", "^hik", "^cam", "kamera", "camera", "^ds-2", "^ipcam"],
           "score": 30,
-          "reason": "Cihaz adı kamera desenine uyuyor"
+          "reason": "Cihaz adı kamera adına benziyor",
+          "reasonEn": "Its name looks like a camera"
         }
       ]
     },
@@ -69,7 +75,8 @@
           "type": "banner",
           "patterns": ["nvr", "dvr", "\\bxvr\\b", "recorder", "kayıt cihaz"],
           "score": 85,
-          "reason": "Kayıt cihazı banner'ı döndürdü"
+          "reason": "Kayıt cihazı olduğunu kendi söyledi",
+          "reasonEn": "Introduced itself as a recorder"
         },
         {
           "type": "vendor",
@@ -78,25 +85,29 @@
             "milesight", "lorex", "swann", "annke", "qvis", "provision-isr"
           ],
           "score": 30,
-          "reason": "Kayıt cihazı üreticisi olabilir"
+          "reason": "Kayıt cihazı üreticisi olabilir",
+          "reasonEn": "The vendor makes recorders"
         },
         {
           "type": "portAll",
           "values": [554, 8000],
           "score": 45,
-          "reason": "RTSP ve SDK portu birlikte açık (NVR imzası)"
+          "reason": "RTSP ve SDK portu birlikte açık, kayıt cihazlarında tipik",
+          "reasonEn": "RTSP and SDK ports are both open, typical of an NVR"
         },
         {
           "type": "portAny",
           "values": [37777, 34567, 9000],
           "score": 35,
-          "reason": "Kayıt cihazı özel portu açık"
+          "reason": "Kayıt cihazı özel portu açık",
+          "reasonEn": "A recorder port is open"
         },
         {
           "type": "hostname",
           "patterns": ["^nvr", "^dvr", "^xvr", "recorder"],
           "score": 45,
-          "reason": "Cihaz adı kayıt cihazı desenine uyuyor"
+          "reason": "Cihaz adı kayıt cihazı adına benziyor",
+          "reasonEn": "Its name looks like a recorder"
         }
       ]
     },
@@ -107,13 +118,15 @@
           "type": "protocol",
           "values": ["snmp_switch"],
           "score": 100,
-          "reason": "SNMP sorgusu switch olduğunu doğruladı"
+          "reason": "SNMP sorgusu switch olduğunu doğruladı",
+          "reasonEn": "SNMP confirmed it is a switch"
         },
         {
           "type": "protocol",
           "values": ["l2_switch"],
           "score": 100,
-          "reason": "LLDP/CDP switch olduğunu doğruladı"
+          "reason": "LLDP/CDP switch olduğunu doğruladı",
+          "reasonEn": "LLDP/CDP confirmed it is a switch"
         },
         {
           "type": "banner",
@@ -122,7 +135,8 @@
             "swos", "edgeswitch", "unifi switch", "catalyst", "powerconnect"
           ],
           "score": 80,
-          "reason": "Switch banner'ı döndürdü"
+          "reason": "Switch olduğunu kendi söyledi",
+          "reasonEn": "Introduced itself as a switch"
         },
         {
           "type": "vendor",
@@ -134,25 +148,29 @@
             "fs.com", "planet technology", "westermo", "moxa", "hirschmann"
           ],
           "score": 35,
-          "reason": "Ağ ekipmanı üreticisi"
+          "reason": "Ağ ekipmanı üreticisi",
+          "reasonEn": "Network equipment vendor"
         },
         {
           "type": "portAny",
           "values": [161],
           "score": 40,
-          "reason": "SNMP portu (161) açık"
+          "reason": "SNMP portu (161) açık",
+          "reasonEn": "SNMP port (161) is open"
         },
         {
           "type": "portAll",
           "values": [22, 443],
           "score": 20,
-          "reason": "SSH ve HTTPS yönetim arayüzü birlikte açık"
+          "reason": "SSH ve HTTPS yönetim arayüzü birlikte açık",
+          "reasonEn": "SSH and an HTTPS management page are both open"
         },
         {
           "type": "hostname",
           "patterns": ["^sw", "switch", "^sw-", "-sw\\d"],
           "score": 35,
-          "reason": "Cihaz adı switch desenine uyuyor"
+          "reason": "Cihaz adı switch adına benziyor",
+          "reasonEn": "Its name looks like a switch"
         }
       ]
     },
@@ -163,13 +181,15 @@
           "type": "protocol",
           "values": ["l2_router"],
           "score": 100,
-          "reason": "LLDP/CDP yönlendirici olduğunu doğruladı"
+          "reason": "LLDP/CDP yönlendirici olduğunu doğruladı",
+          "reasonEn": "LLDP/CDP confirmed it is a router"
         },
         {
           "type": "banner",
           "patterns": ["router", "gateway", "modem", "openwrt", "dd-wrt", "pfsense", "mikrotik"],
           "score": 75,
-          "reason": "Router banner'ı döndürdü"
+          "reason": "Router olduğunu kendi söyledi",
+          "reasonEn": "Introduced itself as a router"
         },
         {
           "type": "vendor",
@@ -180,24 +200,28 @@
             "turk telekom", "airties", "tenda", "totolink"
           ],
           "score": 30,
-          "reason": "Router üreticisi"
+          "reason": "Router üreticisi",
+          "reasonEn": "Router vendor"
         },
         {
           "type": "gateway",
           "score": 60,
-          "reason": "Ağ geçidi adresinde bulunuyor"
+          "reason": "Ağ geçidi adresinde bulunuyor",
+          "reasonEn": "It is on the gateway address"
         },
         {
           "type": "portAll",
           "values": [53, 80],
           "score": 30,
-          "reason": "DNS ve web arayüzü birlikte açık (ağ geçidi imzası)"
+          "reason": "DNS ve web arayüzü birlikte açık, ağ geçidinde tipik",
+          "reasonEn": "DNS and a web page are both open, typical of a gateway"
         },
         {
           "type": "hostname",
           "patterns": ["^gw", "gateway", "router", "^rt-", "modem"],
           "score": 35,
-          "reason": "Cihaz adı router desenine uyuyor"
+          "reason": "Cihaz adı router adına benziyor",
+          "reasonEn": "Its name looks like a router"
         }
       ]
     },
@@ -208,13 +232,15 @@
           "type": "protocol",
           "values": ["l2_ap"],
           "score": 100,
-          "reason": "LLDP/CDP erişim noktası olduğunu doğruladı"
+          "reason": "LLDP/CDP erişim noktası olduğunu doğruladı",
+          "reasonEn": "LLDP/CDP confirmed it is an access point"
         },
         {
           "type": "banner",
           "patterns": ["access point", "\\bap\\b", "unifi ap", "wireless"],
           "score": 70,
-          "reason": "Erişim noktası banner'ı döndürdü"
+          "reason": "Erişim noktası olduğunu kendi söyledi",
+          "reasonEn": "Introduced itself as an access point"
         },
         {
           "type": "vendor",
@@ -223,13 +249,15 @@
             "engenius", "grandstream networks"
           ],
           "score": 35,
-          "reason": "Kablosuz erişim noktası üreticisi"
+          "reason": "Kablosuz erişim noktası üreticisi",
+          "reasonEn": "Access point vendor"
         },
         {
           "type": "hostname",
           "patterns": ["^ap-", "^ap\\d", "unifi", "access.?point"],
           "score": 40,
-          "reason": "Cihaz adı erişim noktası desenine uyuyor"
+          "reason": "Cihaz adı erişim noktası adına benziyor",
+          "reasonEn": "Its name looks like an access point"
         }
       ]
     },
@@ -240,19 +268,22 @@
           "type": "protocol",
           "values": ["mdns_printer"],
           "score": 100,
-          "reason": "mDNS yazıcı servisi yayınlıyor"
+          "reason": "mDNS yazıcı servisi yayınlıyor",
+          "reasonEn": "Announces a printer service over mDNS"
         },
         {
           "type": "banner",
           "patterns": ["printer", "jetdirect", "\\bipp\\b", "laserjet", "officejet", "ecosys"],
           "score": 80,
-          "reason": "Yazıcı banner'ı döndürdü"
+          "reason": "Yazıcı olduğunu kendi söyledi",
+          "reasonEn": "Introduced itself as a printer"
         },
         {
           "type": "portAny",
           "values": [9100, 631],
           "score": 55,
-          "reason": "Yazdırma portu (9100/631) açık"
+          "reason": "Yazdırma portu (9100/631) açık",
+          "reasonEn": "A printing port (9100 or 631) is open"
         },
         {
           "type": "vendor",
@@ -263,13 +294,15 @@
             "samsung electronics printer"
           ],
           "score": 35,
-          "reason": "Yazıcı üreticisi"
+          "reason": "Yazıcı üreticisi",
+          "reasonEn": "Printer vendor"
         },
         {
           "type": "hostname",
           "patterns": ["print", "yazici", "yazıcı", "^npi", "laserjet"],
           "score": 35,
-          "reason": "Cihaz adı yazıcı desenine uyuyor"
+          "reason": "Cihaz adı yazıcı adına benziyor",
+          "reasonEn": "Its name looks like a printer"
         }
       ]
     },
@@ -280,7 +313,8 @@
           "type": "banner",
           "patterns": ["synology", "qnap", "truenas", "freenas", "openmediavault", "diskstation"],
           "score": 85,
-          "reason": "NAS banner'ı döndürdü"
+          "reason": "NAS olduğunu kendi söyledi",
+          "reasonEn": "Introduced itself as a NAS"
         },
         {
           "type": "vendor",
@@ -290,19 +324,22 @@
             "drobo", "thecus"
           ],
           "score": 50,
-          "reason": "Depolama cihazı üreticisi"
+          "reason": "Depolama cihazı üreticisi",
+          "reasonEn": "Storage vendor"
         },
         {
           "type": "portAll",
           "values": [445, 5000],
           "score": 40,
-          "reason": "SMB ve yönetim arayüzü birlikte açık"
+          "reason": "SMB ve yönetim arayüzü birlikte açık",
+          "reasonEn": "SMB and a management page are both open"
         },
         {
           "type": "hostname",
           "patterns": ["nas", "diskstation", "storage", "^ds\\d", "^ts-"],
           "score": 35,
-          "reason": "Cihaz adı NAS desenine uyuyor"
+          "reason": "Cihaz adı NAS adına benziyor",
+          "reasonEn": "Its name looks like a NAS"
         }
       ]
     },
@@ -313,13 +350,15 @@
           "type": "banner",
           "patterns": ["\\bsip\\b", "voip", "yealink", "grandstream", "polycom"],
           "score": 80,
-          "reason": "VoIP banner'ı döndürdü"
+          "reason": "IP telefon olduğunu kendi söyledi",
+          "reasonEn": "Introduced itself as an IP phone"
         },
         {
           "type": "portAny",
           "values": [5060, 5061],
           "score": 55,
-          "reason": "SIP portu (5060) açık"
+          "reason": "SIP portu (5060) açık",
+          "reasonEn": "SIP port (5060) is open"
         },
         {
           "type": "vendor",
@@ -329,13 +368,15 @@
             "cisco ip phone"
           ],
           "score": 50,
-          "reason": "IP telefon üreticisi"
+          "reason": "IP telefon üreticisi",
+          "reasonEn": "IP phone vendor"
         },
         {
           "type": "hostname",
           "patterns": ["phone", "telefon", "^sip", "voip"],
           "score": 35,
-          "reason": "Cihaz adı IP telefon desenine uyuyor"
+          "reason": "Cihaz adı IP telefon adına benziyor",
+          "reasonEn": "Its name looks like an IP phone"
         }
       ]
     },
@@ -346,19 +387,22 @@
           "type": "banner",
           "patterns": ["windows", "microsoft-httpapi", "ubuntu", "debian"],
           "score": 55,
-          "reason": "İşletim sistemi banner'ı döndürdü"
+          "reason": "İşletim sistemini kendi söyledi",
+          "reasonEn": "Named its operating system"
         },
         {
           "type": "portAny",
           "values": [3389],
           "score": 50,
-          "reason": "Uzak masaüstü portu (3389) açık"
+          "reason": "Uzak masaüstü portu (3389) açık",
+          "reasonEn": "Remote desktop port (3389) is open"
         },
         {
           "type": "portAll",
           "values": [139, 445],
           "score": 35,
-          "reason": "Windows dosya paylaşım portları açık"
+          "reason": "Windows dosya paylaşım portları açık",
+          "reasonEn": "Windows file sharing ports are open"
         },
         {
           "type": "vendor",
@@ -368,13 +412,15 @@
             "toshiba", "fujitsu", "supermicro", "apple"
           ],
           "score": 25,
-          "reason": "Bilgisayar üreticisi"
+          "reason": "Bilgisayar üreticisi",
+          "reasonEn": "Computer vendor"
         },
         {
           "type": "hostname",
           "patterns": ["^pc-", "^desktop-", "^laptop", "^ws-", "-pc$"],
           "score": 40,
-          "reason": "Cihaz adı bilgisayar desenine uyuyor"
+          "reason": "Cihaz adı bilgisayar adına benziyor",
+          "reasonEn": "Its name looks like a computer"
         }
       ]
     },
@@ -389,18 +435,21 @@
             "google", "nothing technology", "honor"
           ],
           "score": 40,
-          "reason": "Mobil cihaz üreticisi"
+          "reason": "Mobil cihaz üreticisi",
+          "reasonEn": "Phone or tablet vendor"
         },
         {
           "type": "hostname",
           "patterns": ["iphone", "ipad", "android", "galaxy", "-phone$"],
           "score": 55,
-          "reason": "Cihaz adı mobil cihaz desenine uyuyor"
+          "reason": "Cihaz adı mobil cihaz adına benziyor",
+          "reasonEn": "Its name looks like a phone or tablet"
         },
         {
           "type": "noOpenPorts",
           "score": 15,
-          "reason": "Hiç açık port yok (mobil cihazlarda tipik)"
+          "reason": "Hiç açık port yok, telefonlarda tipik",
+          "reasonEn": "No open ports, typical of phones"
         }
       ]
     },
@@ -411,7 +460,8 @@
           "type": "protocol",
           "values": ["mdns_airplay", "mdns_googlecast"],
           "score": 100,
-          "reason": "Medya yayın servisi (AirPlay/Chromecast) yayınlıyor"
+          "reason": "Medya yayın servisi (AirPlay/Chromecast) yayınlıyor",
+          "reasonEn": "Announces AirPlay or Chromecast"
         },
         {
           "type": "vendor",
@@ -421,19 +471,22 @@
             "philips", "hisense", "tcl", "sagem"
           ],
           "score": 30,
-          "reason": "Medya cihazı üreticisi"
+          "reason": "Medya cihazı üreticisi",
+          "reasonEn": "Media device vendor"
         },
         {
           "type": "portAny",
           "values": [8008, 8009, 1400, 7000],
           "score": 45,
-          "reason": "Medya yayın portu açık"
+          "reason": "Medya yayın portu açık",
+          "reasonEn": "A casting port is open"
         },
         {
           "type": "hostname",
           "patterns": ["\\btv\\b", "roku", "chromecast", "appletv", "sonos", "firestick"],
           "score": 45,
-          "reason": "Cihaz adı medya cihazı desenine uyuyor"
+          "reason": "Cihaz adı medya cihazı adına benziyor",
+          "reasonEn": "Its name looks like a media device"
         }
       ]
     },
@@ -444,7 +497,8 @@
           "type": "portAny",
           "values": [1883, 8883],
           "score": 45,
-          "reason": "MQTT portu açık (IoT imzası)"
+          "reason": "MQTT portu açık, IoT cihazlarında tipik",
+          "reasonEn": "MQTT port is open, typical of IoT"
         },
         {
           "type": "vendor",
@@ -454,13 +508,15 @@
             "tado", "netatmo", "ikea of sweden", "nanoleaf"
           ],
           "score": 55,
-          "reason": "Akıllı ev cihazı üreticisi"
+          "reason": "Akıllı ev cihazı üreticisi",
+          "reasonEn": "Smart home vendor"
         },
         {
           "type": "hostname",
           "patterns": ["shelly", "tasmota", "esp-", "sonoff", "^hue", "tuya"],
           "score": 55,
-          "reason": "Cihaz adı akıllı ev cihazı desenine uyuyor"
+          "reason": "Cihaz adı akıllı ev cihazı adına benziyor",
+          "reasonEn": "Its name looks like a smart home device"
         }
       ]
     },
@@ -471,7 +527,8 @@
           "type": "banner",
           "patterns": ["\\bups\\b", "apc ", "smart-ups", "powerchute"],
           "score": 75,
-          "reason": "UPS banner'ı döndürdü"
+          "reason": "UPS olduğunu kendi söyledi",
+          "reasonEn": "Introduced itself as a UPS"
         },
         {
           "type": "vendor",
@@ -480,13 +537,15 @@
             "cyberpower", "tescom", "makelsan", "inform", "riello", "legrand"
           ],
           "score": 55,
-          "reason": "UPS üreticisi"
+          "reason": "UPS üreticisi",
+          "reasonEn": "UPS vendor"
         },
         {
           "type": "hostname",
           "patterns": ["^ups", "-ups", "powerchute"],
           "score": 45,
-          "reason": "Cihaz adı UPS desenine uyuyor"
+          "reason": "Cihaz adı UPS adına benziyor",
+          "reasonEn": "Its name looks like a UPS"
         }
       ]
     },
@@ -497,7 +556,8 @@
           "type": "portAny",
           "values": [102, 502, 20000, 44818],
           "score": 65,
-          "reason": "Endüstriyel protokol portu açık (Modbus/S7/DNP3)"
+          "reason": "Endüstriyel protokol portu açık (Modbus/S7/DNP3)",
+          "reasonEn": "An industrial protocol port is open (Modbus, S7 or DNP3)"
         },
         {
           "type": "vendor",
@@ -507,13 +567,15 @@
             "delta electronics", "moxa", "advantech"
           ],
           "score": 45,
-          "reason": "Endüstriyel otomasyon üreticisi"
+          "reason": "Endüstriyel otomasyon üreticisi",
+          "reasonEn": "Industrial automation vendor"
         },
         {
           "type": "hostname",
           "patterns": ["^plc", "scada", "hmi"],
           "score": 45,
-          "reason": "Cihaz adı endüstriyel cihaz desenine uyuyor"
+          "reason": "Cihaz adı endüstriyel cihaz adına benziyor",
+          "reasonEn": "Its name looks like an industrial device"
         }
       ]
     },
@@ -531,13 +593,15 @@
             "0003FF"
           ],
           "score": 85,
-          "reason": "MAC adresi sanallaştırma platformuna ait"
+          "reason": "MAC adresi sanallaştırma platformuna ait",
+          "reasonEn": "The MAC address belongs to a virtualisation platform"
         },
         {
           "type": "vendor",
           "values": ["vmware", "virtualbox", "parallels", "xensource", "qemu", "microsoft corporation"],
           "score": 45,
-          "reason": "Sanallaştırma yazılımı üreticisi"
+          "reason": "Sanallaştırma yazılımı üreticisi",
+          "reasonEn": "Virtualisation software vendor"
         }
       ]
     }

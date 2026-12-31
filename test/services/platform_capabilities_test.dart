@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nettara/l10n/app_localizations_tr.dart';
+import 'package:nettara/l10n/labels.dart';
 import 'package:nettara/services/export_service.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/services/settings_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  final t = AppLocalizationsTr();
+
   Future<SettingsService> makeSettings(
     PlatformCapabilities capabilities, {
     Map<String, Object> initial = const {},
@@ -27,8 +31,8 @@ void main() {
     test('ARP okunamayan platform kullanıcıya açıklama sunar', () {
       // Kısıtı sessizce yutmak, kullanıcının sonucu yanlış yorumlamasına
       // yol açar; nedeni mutlaka söylenmeli.
-      expect(PlatformCapabilities.mobile.arpLimitationNotice, isNotNull);
-      expect(PlatformCapabilities.desktop.arpLimitationNotice, isNull);
+      expect(PlatformCapabilities.mobile.limitationOf(t), isNotNull);
+      expect(PlatformCapabilities.desktop.limitationOf(t), isNull);
     });
 
     test('MAC tabanlı özellikler ARP yeteneğine bağlıdır', () {
@@ -116,8 +120,8 @@ void main() {
       final desktop = ExportService(capabilities: PlatformCapabilities.desktop);
       final mobile = ExportService(capabilities: PlatformCapabilities.mobile);
 
-      final desktopCsv = desktop.serialize([], format: ExportFormat.csv);
-      final mobileCsv = mobile.serialize([], format: ExportFormat.csv);
+      final desktopCsv = desktop.serialize([], format: ExportFormat.csv, t: t);
+      final mobileCsv = mobile.serialize([], format: ExportFormat.csv, t: t);
 
       expect(desktopCsv, mobileCsv);
       // Excel'in Türkçe karakterleri doğru okuması için BOM gerekli.

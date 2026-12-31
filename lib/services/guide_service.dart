@@ -13,26 +13,26 @@ import '../models/guide.dart';
 class GuideService {
   GuideService();
 
-  /// Yüklenecek kılavuz dosyaları.
-  static const List<String> guideAssets = [
-    'assets/guides/camera.json',
-    'assets/guides/switch.json',
-  ];
+  static const languages = ['tr', 'en'];
+  static const guideIds = ['camera', 'switch'];
 
-  List<Guide>? _cache;
+  /// Bir kılavuzun dosyası: `assets/guides/camera_en.json`.
+  static String assetFor(String id, String language) =>
+      'assets/guides/${id}_$language.json';
 
-  /// Tüm kılavuzları yükler. Sonuç önbelleğe alınır.
-  Future<List<Guide>> loadAll() async {
-    if (_cache != null) return _cache!;
+  final _cache = <String, List<Guide>>{};
+
+  /// Verilen dildeki kılavuzları yükler. Dil desteklenmiyorsa İngilizce.
+  Future<List<Guide>> loadAll(String language) async {
+    final lang = languages.contains(language) ? language : 'en';
+    if (_cache[lang] case final cached?) return cached;
 
     final guides = <Guide>[];
-    for (final asset in guideAssets) {
-      final guide = await _loadOne(asset);
+    for (final id in guideIds) {
+      final guide = await _loadOne(assetFor(id, lang));
       if (guide != null) guides.add(guide);
     }
-
-    _cache = List.unmodifiable(guides);
-    return _cache!;
+    return _cache[lang] = List.unmodifiable(guides);
   }
 
   Future<Guide?> _loadOne(String assetPath) async {
@@ -55,21 +55,10 @@ class GuideService {
     return guide.sections.isEmpty ? null : guide;
   }
 
-  /// Verilen cihaz sınıfıyla ilgili kılavuzu döndürür.
-  ///
-  /// Cihaz detay panelinden "bunu nasıl doğrularım" bağlantısı için.
-  Future<Guide?> forDeviceClass(DeviceClass deviceClass) async {
-    final guides = await loadAll();
+  /// Cihaz sınıfıyla ilgili kılavuz; yoksa null.
+  static Guide? forDeviceClass(List<Guide> guides, DeviceClass deviceClass) {
     for (final guide in guides) {
       if (guide.relatedClasses.contains(deviceClass)) return guide;
-    }
-    return null;
-  }
-
-  Future<Guide?> byId(String id) async {
-    final guides = await loadAll();
-    for (final guide in guides) {
-      if (guide.id == id) return guide;
     }
     return null;
   }

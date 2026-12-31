@@ -20,6 +20,8 @@ class TopoNode {
 
   /// Benzersiz kimlik (IP ya da sentetik).
   final String id;
+
+  /// Ham ad; boşsa arayüz türe göre bir ad yazar ("Bu bilgisayar").
   final String label;
   final String? sublabel;
   final TopoNodeKind kind;
@@ -103,7 +105,7 @@ class TopologyBuilder {
       if (d.ip == localIp) kind = TopoNodeKind.host;
       nodes[d.ip] = TopoNode(
         id: d.ip,
-        label: d.displayName,
+        label: d.label ?? d.hostname ?? d.vendor,
         sublabel: d.ip,
         kind: kind,
         device: d,
@@ -114,7 +116,7 @@ class TopologyBuilder {
     if (localIp != null && !nodes.containsKey(localIp)) {
       nodes[localIp] = TopoNode(
         id: localIp,
-        label: 'Bu Bilgisayar',
+        label: '',
         sublabel: localIp,
         kind: TopoNodeKind.host,
       );
@@ -126,7 +128,7 @@ class TopologyBuilder {
       if (ip == null || nodes.containsKey(ip)) continue;
       nodes[ip] = TopoNode(
         id: ip,
-        label: n.displayName,
+        label: n.displayName ?? '',
         sublabel: ip,
         kind: _upgradeWithNeighbor(TopoNodeKind.device, n),
       );
@@ -194,7 +196,7 @@ class TopologyBuilder {
 
   static TopoNodeKind _kindForDevice(Device d, String? gatewayIp) {
     if (d.ip == gatewayIp) return TopoNodeKind.gateway;
-    switch (d.classification.deviceClass) {
+    switch (d.classification.shownClass) {
       case DeviceClass.router:
         return TopoNodeKind.gateway;
       case DeviceClass.managedSwitch:
@@ -222,7 +224,7 @@ class TopologyBuilder {
     const syntheticId = '_gateway';
     nodes[syntheticId] = TopoNode(
       id: syntheticId,
-      label: gatewayIp ?? 'Ağ Geçidi',
+      label: '',
       sublabel: gatewayIp,
       kind: TopoNodeKind.gateway,
     );

@@ -24,15 +24,11 @@ class PortInfo {
     required this.port,
     required this.service,
     required this.risk,
-    this.description,
   });
 
   final int port;
   final String service;
   final PortRisk risk;
-
-  /// Riskin neden böyle değerlendirildiğine dair kısa açıklama.
-  final String? description;
 
   String get label => '$port ($service)';
 }
@@ -46,70 +42,18 @@ class PortServiceMapper {
   const PortServiceMapper._();
 
   static const Map<int, PortInfo> _portMap = {
-    21: PortInfo(
-      port: 21,
-      service: 'FTP',
-      risk: PortRisk.high,
-      description:
-          'Kimlik bilgileri şifresiz iletilir. Mümkünse SFTP kullanın.',
-    ),
-    22: PortInfo(
-      port: 22,
-      service: 'SSH',
-      risk: PortRisk.low,
-      description: 'Şifreli yönetim erişimi. Parola yerine anahtar kullanın.',
-    ),
-    23: PortInfo(
-      port: 23,
-      service: 'Telnet',
-      risk: PortRisk.high,
-      description:
-          'Tüm trafik şifresizdir. Kapatılıp yerine SSH kullanılmalıdır.',
-    ),
+    21: PortInfo(port: 21, service: 'FTP', risk: PortRisk.high),
+    22: PortInfo(port: 22, service: 'SSH', risk: PortRisk.low),
+    23: PortInfo(port: 23, service: 'Telnet', risk: PortRisk.high),
     53: PortInfo(port: 53, service: 'DNS', risk: PortRisk.informational),
-    80: PortInfo(
-      port: 80,
-      service: 'HTTP',
-      risk: PortRisk.medium,
-      description:
-          'Şifrelenmemiş web arayüzü. Kamera parolaları düz metin gidebilir.',
-    ),
-    139: PortInfo(
-      port: 139,
-      service: 'NetBIOS',
-      risk: PortRisk.medium,
-      description: 'Eski dosya paylaşım protokolü; genellikle gereksizdir.',
-    ),
+    80: PortInfo(port: 80, service: 'HTTP', risk: PortRisk.medium),
+    139: PortInfo(port: 139, service: 'NetBIOS', risk: PortRisk.medium),
     443: PortInfo(port: 443, service: 'HTTPS', risk: PortRisk.informational),
-    445: PortInfo(
-      port: 445,
-      service: 'SMB',
-      risk: PortRisk.high,
-      description:
-          'Fidye yazılımlarının en sık kullandığı port. Dışarı kapatılmalı.',
-    ),
-    554: PortInfo(
-      port: 554,
-      service: 'RTSP',
-      risk: PortRisk.medium,
-      description:
-          'IP kamera video akışı. Kimlik doğrulaması kapalıysa görüntü '
-          'herkese açıktır.',
-    ),
+    445: PortInfo(port: 445, service: 'SMB', risk: PortRisk.high),
+    554: PortInfo(port: 554, service: 'RTSP', risk: PortRisk.medium),
     631: PortInfo(port: 631, service: 'IPP', risk: PortRisk.informational),
-    1883: PortInfo(
-      port: 1883,
-      service: 'MQTT',
-      risk: PortRisk.medium,
-      description: 'Şifrelenmemiş IoT mesajlaşması.',
-    ),
-    3389: PortInfo(
-      port: 3389,
-      service: 'RDP',
-      risk: PortRisk.high,
-      description:
-          'Uzak masaüstü. Kaba kuvvet saldırılarının başlıca hedefidir.',
-    ),
+    1883: PortInfo(port: 1883, service: 'MQTT', risk: PortRisk.medium),
+    3389: PortInfo(port: 3389, service: 'RDP', risk: PortRisk.high),
     5000: PortInfo(port: 5000, service: 'UPnP', risk: PortRisk.low),
     8000: PortInfo(port: 8000, service: 'HTTP-Alt', risk: PortRisk.medium),
     8080: PortInfo(port: 8080, service: 'HTTP-Alt', risk: PortRisk.medium),
@@ -118,25 +62,16 @@ class PortServiceMapper {
       service: 'HTTPS-Alt',
       risk: PortRisk.informational,
     ),
-    8899: PortInfo(
-      port: 8899,
-      service: 'ONVIF',
-      risk: PortRisk.medium,
-      description:
-          'IP kamera yönetim protokolü. Varsayılan parolalar sık bırakılır.',
-    ),
-    9100: PortInfo(
-      port: 9100,
-      service: 'JetDirect',
-      risk: PortRisk.low,
-      description: 'Yazıcıya doğrudan yazdırma; kimlik doğrulaması yoktur.',
-    ),
+    8899: PortInfo(port: 8899, service: 'ONVIF', risk: PortRisk.medium),
+    9100: PortInfo(port: 9100, service: 'JetDirect', risk: PortRisk.low),
+    34567: PortInfo(port: 34567, service: 'Xiongmai', risk: PortRisk.low),
+    37777: PortInfo(port: 37777, service: 'Dahua', risk: PortRisk.low),
   };
 
   static PortInfo? lookup(int port) => _portMap[port];
 
-  static String serviceName(int port) =>
-      _portMap[port]?.service ?? 'Bilinmiyor';
+  /// Servis adı; port tanınmıyorsa null.
+  static String? serviceName(int port) => _portMap[port]?.service;
 
   /// Açık port listesini okunabilir metne çevirir.
   ///
@@ -175,28 +110,12 @@ class PortServiceMapper {
 
   /// Cihaz için insan tarafından okunabilir güvenlik bulguları.
   static List<PortInfo> findingsFor(List<int> openPorts) {
-    final findings =
-        openPorts
-            .map((port) => _portMap[port])
-            .whereType<PortInfo>()
-            .where((info) => info.risk.index >= PortRisk.medium.index)
-            .toList();
+    final findings = openPorts
+        .map((port) => _portMap[port])
+        .whereType<PortInfo>()
+        .where((info) => info.risk.index >= PortRisk.medium.index)
+        .toList();
     findings.sort((a, b) => b.risk.index.compareTo(a.risk.index));
     return findings;
-  }
-}
-
-extension RiskLevelLabel on RiskLevel {
-  String get label {
-    switch (this) {
-      case RiskLevel.none:
-        return 'Risk yok';
-      case RiskLevel.low:
-        return 'Düşük risk';
-      case RiskLevel.medium:
-        return 'Orta risk';
-      case RiskLevel.high:
-        return 'Yüksek risk';
-    }
   }
 }

@@ -1,13 +1,31 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nettara/providers/providers.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'l10n/app_localizations.dart';
+import 'providers/providers.dart';
+import 'services/legacy_settings.dart';
 import 'theme/app_theme.dart';
-import 'ui/widgets/app_loading_states.dart';
+import 'ui/design/nt_colors.dart';
+import 'ui/design/nt_logo.dart';
 import 'ui/home_screen.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LegacySettings.migrate();
+  LicenseRegistry.addLicense(_bundledLicenses);
   runApp(const ProviderScope(child: MyApp()));
+}
+
+/// Yazı tipi ve ikon setinin lisansları, "Açık kaynak lisansları" sayfası için.
+Stream<LicenseEntry> _bundledLicenses() async* {
+  yield LicenseEntryWithLineBreaks(const [
+    'Sora',
+  ], await rootBundle.loadString('assets/fonts/OFL-Sora.txt'));
+  yield LicenseEntryWithLineBreaks(const [
+    'Tabler Icons',
+  ], await rootBundle.loadString('assets/fonts/LICENSE-tabler.txt'));
 }
 
 class MyApp extends ConsumerWidget {
@@ -15,30 +33,59 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settingsAsync = ref.watch(settingsServiceProvider);
-    final themeModeAsync = ref.watch(themeModeControllerProvider);
+    final settings = ref.watch(settingsServiceProvider);
+    final theme = ref.watch(themeModeControllerProvider);
+    final locale = ref.watch(localeProvider);
 
-    return settingsAsync.when(
-      data: (_) {
-        return themeModeAsync.when(
-          data: (themeMode) => _buildApp(themeMode),
-          loading: () => AppLoadingStates.loading,
-          error: (err, stack) => AppLoadingStates.themeError(err),
-        );
-      },
-      loading: () => AppLoadingStates.settingsLoading,
-      error: (err, stack) => AppLoadingStates.appError(err),
-    );
-  }
-
-  Widget _buildApp(ThemeMode themeMode) {
     return MaterialApp(
       title: 'NetTara',
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: themeMode,
-      home: const HomeScreen(),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: theme.value ?? ThemeMode.dark,
+      locale: locale.value,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      // Desteklenmeyen sistem dilinde İngilizce açılır; liste sırasına
+      // bırakılsaydı ilk dil (en) zaten gelirdi, burada niyet açık yazılı.
+      localeResolutionCallback: (system, supported) =>
+          supported.any((l) => l.languageCode == system?.languageCode)
+          ? Locale(system!.languageCode)
+          : const Locale('en'),
       debugShowCheckedModeBanner: false,
+      home: switch (settings) {
+        AsyncData() => const HomeScreen(),
+        AsyncError(:final error) => _StartError(error: error),
+        _ => const _Splash(),
+      },
     );
   }
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: NtColors.of(context).field,
+    child: const Center(child: NtLogo(size: 96)),
+  );
+}
+
+/// Ayar deposu açılamadı: uygulama bundan sonra çalışamaz, sebebi yazılır.
+class _StartError extends StatelessWidget {
+  const _StartError({required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: SelectableText(
+          AppLocalizations.of(context).errorUnexpected('$error'),
+        ),
+      ),
+    ),
+  );
 }

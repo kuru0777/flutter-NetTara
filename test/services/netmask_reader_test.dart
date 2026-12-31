@@ -159,10 +159,9 @@ Ethernet adapter LAN2:
   group('listInterfaces enjekte edilen maskeyi cap ile uygular', () {
     test('tespit edilen prefix cap üzerinden arayüzlere yansır', () async {
       // Önce bu makinedeki gerçek arayüz adreslerini bul (boş harita → /24).
-      final baseline =
-          await NetworkInterfaceService(
-            netmaskReader: const _FakeNetmaskReader({}),
-          ).listInterfaces();
+      final baseline = await NetworkInterfaceService(
+        netmaskReader: const _FakeNetmaskReader({}),
+      ).listInterfaces();
 
       // Taranabilir arayüz yoksa (bazı CI/sandbox) doğrulamayı atla.
       if (baseline.isEmpty) return;
@@ -173,19 +172,17 @@ Ethernet adapter LAN2:
       final ips = {for (final i in baseline) i.address};
 
       // /23 tespiti (>= /22) aynen kullanılır.
-      final detected23 =
-          await NetworkInterfaceService(
-            netmaskReader: _FakeNetmaskReader({for (final ip in ips) ip: 23}),
-          ).listInterfaces();
+      final detected23 = await NetworkInterfaceService(
+        netmaskReader: _FakeNetmaskReader({for (final ip in ips) ip: 23}),
+      ).listInterfaces();
       for (final iface in detected23) {
         expect(iface.prefixLength, 23);
       }
 
       // /16 tespiti çok geniş → güvenlik sınırıyla /24'e düşer.
-      final detected16 =
-          await NetworkInterfaceService(
-            netmaskReader: _FakeNetmaskReader({for (final ip in ips) ip: 16}),
-          ).listInterfaces();
+      final detected16 = await NetworkInterfaceService(
+        netmaskReader: _FakeNetmaskReader({for (final ip in ips) ip: 16}),
+      ).listInterfaces();
       for (final iface in detected16) {
         expect(iface.prefixLength, 24, reason: '/16 çok geniş → cap /24');
       }

@@ -64,42 +64,29 @@ extension DeviceClassMeta on DeviceClass {
     }
   }
 
-  String get label {
-    switch (this) {
-      case DeviceClass.ipCamera:
-        return 'IP Kamera';
-      case DeviceClass.nvr:
-        return 'Kayıt Cihazı (NVR/DVR)';
-      case DeviceClass.managedSwitch:
-        return 'Yönetilebilir Switch';
-      case DeviceClass.router:
-        return 'Router / Modem';
-      case DeviceClass.accessPoint:
-        return 'Kablosuz Erişim Noktası';
-      case DeviceClass.printer:
-        return 'Yazıcı';
-      case DeviceClass.nas:
-        return 'Depolama (NAS)';
-      case DeviceClass.voipPhone:
-        return 'IP Telefon';
-      case DeviceClass.computer:
-        return 'Bilgisayar';
-      case DeviceClass.mobileDevice:
-        return 'Mobil Cihaz';
-      case DeviceClass.mediaDevice:
-        return 'Medya Cihazı';
-      case DeviceClass.smartHome:
-        return 'Akıllı Ev Cihazı';
-      case DeviceClass.ups:
-        return 'Kesintisiz Güç Kaynağı';
-      case DeviceClass.industrial:
-        return 'Endüstriyel Cihaz';
-      case DeviceClass.virtualMachine:
-        return 'Sanal Makine';
-      case DeviceClass.unknown:
-        return 'Bilinmeyen Cihaz';
-    }
-  }
+  /// Sınıfın rengi; kablo kılıfı gibi, uzaktan türü ele verir.
+  ///
+  /// Ekran, adres paneli ve PDF raporu aynı renkleri kullansın diye burada
+  /// durur. Hepsinin üstünde koyu yazı en az 4,5:1 karşıtlık verir
+  /// (`test/ui/contrast_test.dart`).
+  int get argb => switch (this) {
+    DeviceClass.ipCamera => 0xFF63C7FF,
+    DeviceClass.nvr => 0xFFC6A4FF,
+    DeviceClass.managedSwitch => 0xFF58E0AE,
+    DeviceClass.router => 0xFFD5E2FF,
+    DeviceClass.accessPoint => 0xFF5FE3D6,
+    DeviceClass.printer => 0xFFFF93BE,
+    DeviceClass.nas => 0xFFB7AEFF,
+    DeviceClass.voipPhone => 0xFFA5E58A,
+    DeviceClass.computer => 0xFFFFAF8F,
+    DeviceClass.mobileDevice => 0xFFFFC4B0,
+    DeviceClass.mediaDevice => 0xFFFF9F9F,
+    DeviceClass.smartHome => 0xFF8FE3F2,
+    DeviceClass.ups => 0xFFFFB0E4,
+    DeviceClass.industrial => 0xFFC7D0DE,
+    DeviceClass.virtualMachine => 0xFF9FB4FF,
+    DeviceClass.unknown => 0xFFAFC0DC,
+  };
 
   /// Kamera montajcısının işiyle doğrudan ilgili sınıflar.
   ///
@@ -125,21 +112,6 @@ extension DeviceClassMeta on DeviceClass {
 enum ClassificationConfidence { none, low, medium, high, confirmed }
 
 extension ClassificationConfidenceMeta on ClassificationConfidence {
-  String get label {
-    switch (this) {
-      case ClassificationConfidence.none:
-        return 'Belirsiz';
-      case ClassificationConfidence.low:
-        return 'Olası';
-      case ClassificationConfidence.medium:
-        return 'Muhtemel';
-      case ClassificationConfidence.high:
-        return 'Yüksek olasılık';
-      case ClassificationConfidence.confirmed:
-        return 'Doğrulandı';
-    }
-  }
-
   /// Cihazın protokol düzeyinde kendini tanıttığı durum.
   ///
   /// ONVIF yanıtı veya RTSP banner'ı gibi kanıtlar tahmini kesinliğe
@@ -161,11 +133,15 @@ class ClassificationEvidence {
   const ClassificationEvidence({
     required this.reason,
     required this.score,
+    this.reasonEn,
     this.detail,
   });
 
   /// Kullanıcıya gösterilecek gerekçe ("RTSP portu (554) açık").
   final String reason;
+
+  /// Gerekçenin İngilizcesi. Eski kayıtlarda bulunmaz.
+  final String? reasonEn;
 
   /// Bu kanıtın puana katkısı.
   final int score;
@@ -175,6 +151,7 @@ class ClassificationEvidence {
 
   Map<String, dynamic> toMap() => {
     'reason': reason,
+    'reasonEn': ?reasonEn,
     'score': score,
     if (detail != null) 'detail': detail,
   };
@@ -182,6 +159,7 @@ class ClassificationEvidence {
   factory ClassificationEvidence.fromMap(Map<String, dynamic> map) {
     return ClassificationEvidence(
       reason: map['reason'] as String? ?? '',
+      reasonEn: map['reasonEn'] as String?,
       score: map['score'] as int? ?? 0,
       detail: map['detail'] as String?,
     );
@@ -221,11 +199,11 @@ class DeviceClassification {
 
   bool get isUnknown => deviceClass == DeviceClass.unknown || score < 20;
 
-  /// Kullanıcıya tek satırlık özet.
-  String get summary =>
-      isUnknown
-          ? DeviceClass.unknown.label
-          : '${deviceClass.label} · ${confidence.label}';
+  /// Gösterilecek ve sayılacak tür: puanı yetmeyen tahmin "tanınmayan"dır.
+  ///
+  /// [deviceClass] ham tahmini taşır; sayaç ve filtre onu kullanınca listede
+  /// "tanınmayan" görünen cihaz özette "telefon" diye sayılıyordu.
+  DeviceClass get shownClass => isUnknown ? DeviceClass.unknown : deviceClass;
 
   DeviceClassification copyWith({
     DeviceClass? deviceClass,
@@ -253,14 +231,13 @@ class DeviceClassification {
       deviceClass: DeviceClassMeta.fromId(map['class'] as String? ?? 'unknown'),
       score: map['score'] as int? ?? 0,
       model: map['model'] as String?,
-      evidence:
-          (map['evidence'] as List? ?? const [])
-              .map(
-                (e) => ClassificationEvidence.fromMap(
-                  Map<String, dynamic>.from(e as Map),
-                ),
-              )
-              .toList(),
+      evidence: (map['evidence'] as List? ?? const [])
+          .map(
+            (e) => ClassificationEvidence.fromMap(
+              Map<String, dynamic>.from(e as Map),
+            ),
+          )
+          .toList(),
     );
   }
 }

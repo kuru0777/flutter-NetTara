@@ -72,12 +72,6 @@ class SnmpProbe {
   ];
 
   /// Kullanıcıya gösterilecek uyarı metni.
-  static const String warningMessage =
-      'SNMP sorgusu, cihazlara "public" community string\'i ile istek '
-      'gönderir. Bu, kurumsal ağlarda güvenlik yazılımları tarafından '
-      'yetkisiz erişim denemesi olarak kaydedilebilir. Yalnızca tarama '
-      'yetkiniz olan ağlarda açın.';
-
   /// Belirtilen adrese SNMP GET gönderir. Yanıt yoksa null döner.
   Future<SnmpSystemInfo?> probe(String ip) async {
     RawDatagramSocket? socket;
