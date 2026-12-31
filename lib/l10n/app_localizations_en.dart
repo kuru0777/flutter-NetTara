@@ -511,6 +511,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The address of this device does not belong to the scanned network. It showed up because it announced itself; its web page may not open from this network.';
 
   @override
+  String get noticeDiscoverySilent =>
+      'No camera, printer or router answered the discovery requests. Windows Firewall may be blocking NetTara, so some cameras can be missing. Allow NetTara in the firewall settings and scan again.';
+
+  @override
   String get openWeb => 'Open web page';
 
   @override

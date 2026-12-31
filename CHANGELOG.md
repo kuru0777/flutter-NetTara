@@ -8,7 +8,8 @@ kurallarına dayanır.
 
 ## [Yayınlanmamış]
 
-İlk iki deneme sürümü gerçek bir telefonda çalıştırıldı; bunlar oradan çıktı.
+İlk iki deneme sürümü gerçek bir telefonda ve Windows bilgisayarda çalıştırıldı;
+bunlar oradan çıktı.
 
 ### Eklendi
 
@@ -26,6 +27,8 @@ kurallarına dayanır.
 - Telefonda, MAC adresini kendisi söyleyen cihazların (Windows, Ubiquiti,
   birçok kamera, AirPlay) adresi ve üreticisi okunuyor. SNMP açıksa modemin MAC
   tablosundan bütün ağ okunabiliyor.
+- Windows'ta hiçbir kamera, yazıcı ya da modem duyuruya yanıt vermezse güvenlik
+  duvarına bakılması gerektiği yazıyor.
 - Adından belli olan switch, erişim noktası, modem ve telefonlar türünü alıyor
   (Reyee, TP-Link, Zyxel, MikroTik, Samsung, Huawei ve diğerleri).
 - Taranan ağın dışında adres kullanan cihaz raporda ve kendi sayfasında
@@ -40,6 +43,12 @@ kurallarına dayanır.
 - Kameranın ONVIF'ten okunan modeli, web sunucusunun adıyla değişebiliyordu.
 - PDF raporda MAC okunamayan taramada boş sütun, taranmayan ağ için boş panel
   çiziliyordu.
+- Windows'ta açık portu olmayan cihaz, açık olduğu halde "yanıt vermiyor"
+  görünüyordu; artık ping ile de soruluyor.
+- Taramayı yapan bilgisayarın MAC adresi boş kalıyor, yanıt süresi olduğundan
+  çok uzun yazıyordu.
+- Adı önceki taramadan bilinen cihaz türsüz kalıyordu; HP bilgisayar yazıcı
+  görünebiliyordu.
 - Haritada bağlantı çizgisi adresin üstünden geçiyordu.
 
 ## [2.0.0]

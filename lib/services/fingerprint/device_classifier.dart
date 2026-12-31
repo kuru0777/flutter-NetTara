@@ -206,6 +206,11 @@ class DeviceClassifier {
 
       case FingerprintRuleType.noOpenPorts:
         return ports.isEmpty;
+
+      case FingerprintRuleType.randomMac:
+        if (ports.isNotEmpty || normalizedMac.length != 12) return false;
+        final first = int.tryParse(normalizedMac.substring(0, 2), radix: 16);
+        return first != null && first & 0x03 == 0x02;
     }
   }
 }

@@ -89,6 +89,20 @@ class HistoryService {
     return enriched;
   }
 
+  /// Adı okunamayan cihazlara önceki taramalardan bilinen adını verir.
+  Future<List<Device>> withKnownNames(List<Device> devices) async {
+    final db = await _database;
+    final result = <Device>[];
+    for (final device in devices) {
+      final known = device.mac.isEmpty || device.hostname != null
+          ? null
+          : await _ipHistoryStore.record(device.mac).get(db);
+      final name = known?['hostname'] as String?;
+      result.add(name == null ? device : device.copyWith(hostname: name));
+    }
+    return result;
+  }
+
   /// Kaydedilmiş etiket/not ve ilk görülme zamanını cihazlara yansıtır.
   Future<List<Device>> _enrichFromHistory(
     DatabaseClient db,

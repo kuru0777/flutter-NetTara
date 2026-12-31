@@ -309,6 +309,7 @@
   "reportOutside": "Outside the scanned network",
   "reportOutsideNote": "The addresses of these devices do not belong to the scanned network. They showed up because they announced themselves; their web pages may not open from this network.",
   "outsideNetwork": "The address of this device does not belong to the scanned network. It showed up because it announced itself; its web page may not open from this network.",
+  "noticeDiscoverySilent": "No camera, printer or router answered the discovery requests. Windows Firewall may be blocking NetTara, so some cameras can be missing. Allow NetTara in the firewall settings and scan again.",
   "openWeb": "Open web page",
   "copyRtsp": "Copy RTSP address",
   "rtspLabel": "RTSP address",

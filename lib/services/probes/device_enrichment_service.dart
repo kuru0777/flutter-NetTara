@@ -25,6 +25,7 @@ class EnrichmentOptions {
     this.discoverMdns = true,
     this.askNames = false,
     this.localProtocol,
+    this.reportSilence = false,
     this.querySnmp = false,
     this.discoverLldp = false,
     this.snmpCommunity = 'public',
@@ -49,6 +50,10 @@ class EnrichmentOptions {
   /// [localIp] adresine, yani taramayı yapan cihaza verilecek protokol
   /// etiketi (`self_mobile` ya da `self_computer`).
   final String? localProtocol;
+
+  /// Hiçbir cihaz duyuru yapmadıysa bildir. Yalnız Windows'ta anlamlı:
+  /// orada nedeni çoğu zaman güvenlik duvarıdır.
+  final bool reportSilence;
 
   /// SNMP sorgusu. **Varsayılan kapalı** — kurumsal ağlarda güvenlik
   /// alarmı üretebilir, kullanıcı bilinçli olarak açmalıdır.
@@ -85,6 +90,7 @@ class EnrichmentOptions {
     bool? discoverMdns,
     bool? askNames,
     String? localProtocol,
+    bool? reportSilence,
     bool? querySnmp,
     bool? discoverLldp,
     String? snmpCommunity,
@@ -98,6 +104,7 @@ class EnrichmentOptions {
       discoverMdns: discoverMdns ?? this.discoverMdns,
       askNames: askNames ?? this.askNames,
       localProtocol: localProtocol ?? this.localProtocol,
+      reportSilence: reportSilence ?? this.reportSilence,
       querySnmp: querySnmp ?? this.querySnmp,
       discoverLldp: discoverLldp ?? this.discoverLldp,
       snmpCommunity: snmpCommunity ?? this.snmpCommunity,
@@ -169,12 +176,15 @@ class DeviceEnrichmentService {
       );
     }
 
+    var announced = 0;
+
     // --- Ağa tek soruyla yapılan keşifler; aynı anda sorulur -------------
     Future<void> onvif() async {
       final cameras = await _onvifDiscovery.discover(
         bindAddress: options.localIp,
         isCancelled: isCancelled,
       );
+      announced += cameras.length;
       for (final camera in cameras) {
         add(
           camera.ip,
@@ -195,6 +205,7 @@ class DeviceEnrichmentService {
         bindAddress: options.localIp,
         isCancelled: isCancelled,
       );
+      announced += services.length;
       for (final service in services) {
         add(
           service.ip,
@@ -214,6 +225,7 @@ class DeviceEnrichmentService {
         bindAddress: options.localIp,
         isCancelled: isCancelled,
       );
+      announced += found.length;
       for (final device in found) {
         add(
           device.ip,
@@ -272,6 +284,14 @@ class DeviceEnrichmentService {
         if (options.discoverMdns) ...[mdns(), ssdp()],
         if (options.askNames) ...[netbios(), ubiquiti()],
       ]);
+    }
+
+    if (announced == 0 &&
+        options.reportSilence &&
+        options.discoverOnvif &&
+        options.discoverMdns &&
+        !(isCancelled?.call() ?? false)) {
+      onNotice?.call(const ScanNotice(ScanNoticeKind.discoverySilent));
     }
 
     // --- LLDP/CDP: ham L2 dinleme, cihaz başına maliyet yok -------------

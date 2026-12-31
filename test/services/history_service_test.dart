@@ -58,6 +58,20 @@ void main() {
     expect(entry.ranges, ['192.168.50.0/24']);
   });
 
+  test('şimdi okunamayan ad önceki taramadan gelir', () async {
+    await history.saveScan([demoDevice(11, hostname: 'DESKTOP-01')]);
+    final names = await history.withKnownNames([
+      demoDevice(11),
+      demoDevice(12),
+      demoDevice(11, hostname: 'yeni-ad'),
+      demoDevice(11, withMac: false),
+    ]);
+    expect(
+      [for (final d in names) d.hostname],
+      ['DESKTOP-01', null, 'yeni-ad', null],
+    );
+  });
+
   test('haritayı kuran bilgiler kayıtla döner', () async {
     await history.saveScan(
       demoDevices,

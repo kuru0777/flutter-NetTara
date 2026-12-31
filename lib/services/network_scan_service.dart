@@ -10,10 +10,12 @@ import '../models/scan_progress.dart';
 import '../utils/ip_utils.dart';
 import 'arp/arp_entry.dart';
 import 'arp/arp_table_reader.dart';
+import 'arp/local_mac_reader.dart';
 import 'fingerprint/device_classifier.dart';
 import 'fingerprint/fingerprint_catalog_service.dart';
 import 'history_service.dart';
 import 'mac_vendor_service.dart';
+import 'ping_probe.dart';
 import 'probes/device_enrichment_service.dart';
 import 'probes/snmp_probe.dart';
 
@@ -32,12 +34,16 @@ class NetworkScanService {
     ArpTableReader? arpTableReader,
     this._enrichmentService,
     this._catalogService,
+    this._pingProbe = const PingProbe(),
+    this._localMacReader = const LocalMacReader(),
   }) : _arpReader = arpTableReader ?? ArpTableReader.forCurrentPlatform();
 
   final MacVendorService _macVendorService;
   final HistoryService _historyService;
   final ArpTableReader _arpReader;
   final DeviceEnrichmentService? _enrichmentService;
+  final PingProbe _pingProbe;
+  final LocalMacReader _localMacReader;
 
   /// Katalog kaynağı. Test için enjekte edilebilir; null ise ilk yüklemede
   /// yerel bir örnek oluşturulup kullanıldıktan sonra kapatılır.
@@ -152,6 +158,26 @@ class NetworkScanService {
     final arpByIp = <String, ArpEntry>{
       for (final entry in arpEntries) entry.ip: entry,
     };
+
+    final localIp = config.localIp;
+    if (localIp != null && arpEntries.isNotEmpty) {
+      final own = await _localMacReader.read(localIp);
+      if (own != null) {
+        arpByIp[localIp] = ArpEntry(
+          ip: localIp,
+          mac: own,
+          type: ArpEntryType.unknown,
+        );
+      }
+    }
+
+    // Ağda olduğu ARP'tan belli ama hiçbir porttan yanıt vermeyenler.
+    aliveHosts.addAll(
+      await _pingProbe.ping([
+        for (final ip in arpByIp.keys)
+          if (!aliveHosts.containsKey(ip) && _isInScannedRanges(ip, config)) ip,
+      ], isCancelled: () => token.isCancelled),
+    );
 
     var devices = await _buildDevices(aliveHosts, arpByIp, config);
 
@@ -323,6 +349,7 @@ class NetworkScanService {
         localProtocol: Platform.isAndroid || Platform.isIOS
             ? 'self_mobile'
             : 'self_computer',
+        reportSilence: Platform.isWindows,
         querySnmp: config.querySnmp,
         discoverLldp: config.discoverLldp,
         snmpCommunity: config.snmpCommunity,
@@ -350,10 +377,13 @@ class NetworkScanService {
             lastSeen: now,
           ),
     ];
-    final all = [
+    // Daha önce adı okunan cihaz şimdi uyuyor olabilir; bilinen adı türünü de
+    // söyler. Ad kayıttan sonradan eklenince cihaz "tanınmayan" kalıyordu.
+    final all = await _historyService.withKnownNames([
       for (final device in [...devices, ...outsideRange])
         withSaidMac(device, signals[device.ip], _macVendorService.lookup),
-    ]..sort((a, b) => IpUtils.compareIps(a.ip, b.ip));
+    ]);
+    all.sort((a, b) => IpUtils.compareIps(a.ip, b.ip));
 
     return (
       devices: classifier.classifyAll(all, signalsByIp: signals),
@@ -461,9 +491,14 @@ class NetworkScanService {
   /// (`connection refused`) de cihazın var olduğunu kanıtlar — port kapalıdır
   /// ama makine oradadır.
   Future<_ProbeResult> _probeHost(String ip, ScanConfig config) async {
-    final stopwatch = Stopwatch()..start();
+    final stopwatch = Stopwatch();
 
     for (final port in ScanConfig.discoveryPorts) {
+      // Süre yalnız yanıt veren denemenindir; önceki portların zaman aşımı
+      // katılınca bilgisayarın kendisi 1,5 saniyede yanıtlıyor görünüyordu.
+      stopwatch
+        ..reset()
+        ..start();
       try {
         final socket = await Socket.connect(
           ip,
@@ -596,7 +631,7 @@ class NetworkScanService {
         try {
           final addresses = await InternetAddress(device.ip)
               .reverse()
-              .timeout(const Duration(milliseconds: 1200));
+              .timeout(_reverseTimeout);
           final host = addresses.host;
           // Çözümlenemeyen adresler IP'nin kendisini döndürür.
           if (host.isEmpty || host == device.ip) return device;
@@ -608,6 +643,12 @@ class NetworkScanService {
     );
     return results;
   }
+
+  /// Windows, DNS'te bulamadığı adı ağdaki bilgisayarlara da sorar; bu daha
+  /// uzun sürer.
+  static final _reverseTimeout = Duration(
+    milliseconds: Platform.isWindows ? 3000 : 1200,
+  );
 
   /// Tek bir cihazın portlarını tarar.
   Future<List<int>> _scanPorts(

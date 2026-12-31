@@ -468,6 +468,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihazın adresi taranan ağa ait değil. Kendini duyurduğu için göründü; web arayüzüne bu ağdan girilemeyebilir.';
 
   @override
+  String get noticeDiscoverySilent =>
+      'Kamera, yazıcı ve modem duyurularının hiçbirine yanıt gelmedi. Windows Güvenlik Duvarı NetTara\'yı engelliyor olabilir; bazı kameralar bu yüzden eksik kalır. Güvenlik duvarı ayarlarında NetTara\'ya izin verip yeniden tara.';
+
+  @override
   String get openWeb => 'Web arayüzünü aç';
 
   @override

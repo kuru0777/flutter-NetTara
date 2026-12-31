@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-/// Her adrese aynı UDP sorusunu bir kez gönderir, [parse] ile okunabilen
+/// Her adrese aynı UDP sorusunu gönderir, [parse] ile okunabilen
 /// yanıtları adrese göre toplar. Sorulmayan adresten gelen paket sayılmaz.
 Future<Map<String, T>> askEach<T extends Object>(
   Iterable<String> ips, {
@@ -35,17 +35,28 @@ Future<Map<String, T>> askEach<T extends Object>(
       if (answer != null) answers[datagram.address.address] = answer;
     }, onError: (Object _) {});
 
-    for (final target in targets) {
-      try {
-        open.send(query, target, port);
-      } on SocketException {
-        // Bu adrese yol yok; diğerleri sorulmaya devam eder.
+    void ask() {
+      for (final target in targets) {
+        if (answers.containsKey(target.address)) continue;
+        try {
+          open.send(query, target, port);
+        } on SocketException {
+          // Bu adrese yol yok; diğerleri sorulmaya devam eder.
+        }
       }
     }
+
+    ask();
+    // İlk paket adres çözülürken düşebilir; yanıtsızlara bir kez daha sorulur.
+    var repeated = false;
     final watch = Stopwatch()..start();
     while (watch.elapsed < timeout && answers.length < targets.length) {
       if (isCancelled?.call() ?? false) break;
       await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (!repeated && watch.elapsed > timeout ~/ 3) {
+        repeated = true;
+        ask();
+      }
     }
   } catch (e) {
     debugPrint('UDP $port sorulamadı: $e');

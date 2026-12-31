@@ -108,11 +108,14 @@ void main() {
       }
     });
 
-    test('portAll kuralları boş port listesi taşımaz', () {
+    test('port kuralları boş port listesi taşımaz', () {
       // Boş liste her cihazla eşleşirdi.
       for (final entry in catalog.classes) {
         for (final rule in entry.rules) {
-          if (rule.type != FingerprintRuleType.portAll) continue;
+          if (rule.type != FingerprintRuleType.portAll &&
+              rule.type != FingerprintRuleType.portAny) {
+            continue;
+          }
           expect(rule.ports, isNotEmpty);
         }
       }
@@ -283,6 +286,53 @@ void main() {
       // Adı bilinen cihazda sunucu yazılımı model diye gösterilmez.
       expect(of('RAP2200F-000001').model, isNull);
       expect(of('KUTU').model, isNull);
+    });
+
+    test('Windows taramasında yanlış çıkan türler', () {
+      DeviceClass of({
+        String? name,
+        String mac = '00:00:5e:00:53:01',
+        String vendor = 'Bilinmiyor',
+        List<int> ports = const [],
+        Set<String> protocols = const {},
+      }) => DeviceClassifier(catalog)
+          .classify(
+            Device(
+              ip: '192.168.50.9',
+              mac: mac,
+              vendor: vendor,
+              arpType: ArpEntryType.dynamic,
+              openPorts: ports,
+              hostname: name,
+            ),
+            signals: DeviceSignals(confirmedProtocols: protocols),
+          )
+          .shownClass;
+
+      // HP hem yazıcı hem bilgisayar üretir; ayıran açık porttur.
+      const hp = 'Hewlett Packard';
+      expect(of(vendor: hp, ports: [445]), DeviceClass.computer);
+      expect(of(vendor: hp, ports: [80, 445, 9100]), DeviceClass.printer);
+      // Ağ yazıcısı da dosya paylaşır ve Windows gibi ad söyler.
+      expect(
+        of(vendor: hp, ports: [80, 445, 9100], protocols: {'netbios'}),
+        DeviceClass.printer,
+      );
+      expect(of(name: 'DESKTOP-01', ports: [22, 445]), DeviceClass.computer);
+      expect(
+        of(
+          name: 'RAP2200F-000001',
+          vendor: 'Ruijie Networks',
+          ports: [80, 443],
+        ),
+        DeviceClass.accessPoint,
+      );
+      // Rastgele MAC ve kapalı portlar: telefon.
+      const random = '02:00:5e:00:53:01';
+      expect(of(mac: random), DeviceClass.mobileDevice);
+      expect(of(mac: random, ports: [80]), DeviceClass.unknown);
+      expect(of(mac: random, name: 'DESKTOP-01'), DeviceClass.computer);
+      expect(of(), DeviceClass.unknown);
     });
 
     test('hiçbir şey bilinmiyorsa sunucu yazılımı gösterilir', () {

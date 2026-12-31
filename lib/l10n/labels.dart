@@ -126,6 +126,7 @@ extension ScanNoticeText on ScanNotice {
   String messageOf(AppLocalizations t) => switch (kind) {
     ScanNoticeKind.captureDriverMissing => t.noticePcapMissing,
     ScanNoticeKind.captureFailed => t.noticePcapFailed(detail ?? ''),
+    ScanNoticeKind.discoverySilent => t.noticeDiscoverySilent,
   };
 }
 
