@@ -304,6 +304,8 @@
       }
     }
   },
+  "unknownWhy": "This device did not introduce itself, so its type is unknown.",
+  "unknownWhyPhone": "This device did not introduce itself. A phone cannot read MAC addresses, so the vendor is missing too; scanning the same network from a computer usually reveals it.",
   "openWeb": "Open web page",
   "copyRtsp": "Copy RTSP address",
   "rtspLabel": "RTSP address",
@@ -632,7 +634,7 @@
   "settingsConcurrency": "Addresses tried at once",
   "settingsConcurrencyHint": "A very high number can spoil the results.",
   "settingsHostnames": "Ask for device names",
-  "settingsHostnamesHint": "Reads network names from DNS. Makes the scan a little longer.",
+  "settingsHostnamesHint": "Reads them from DNS and from Windows computers. Makes the scan a little longer.",
   "settingsCommon": "Scan common networks too",
   "settingsCommonHint": "Adds 12 common networks in Advanced and Extreme, more than 3000 addresses.",
   "settingsIdentify": "Device identification",
@@ -640,8 +642,8 @@
   "settingsIdentifyHint": "Reads how a device describes itself: camera, switch, printer.",
   "settingsOnvif": "Find cameras with ONVIF",
   "settingsOnvifHint": "Cameras state their own model name. This is the most reliable way.",
-  "settingsMdns": "Find printers and TVs with mDNS",
-  "settingsMdnsHint": "Listens to what devices announce.",
+  "settingsMdns": "Find printers, TVs and routers by announcement",
+  "settingsMdnsHint": "Asks over mDNS and UPnP: devices state their own name, type and model.",
   "settingsLldp": "Find the switch port with LLDP/CDP",
   "settingsLldpHint": "Learns which switch and port you are plugged into. Listens for about 45 seconds and needs Npcap on Windows.",
   "settingsDesktopOnly": "Computer only",

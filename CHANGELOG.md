@@ -8,6 +8,25 @@ kurallarına dayanır.
 
 ## [Yayınlanmamış]
 
+İlk deneme sürümü gerçek bir telefonda çalıştırıldı; bunlar oradan çıktı.
+
+### Eklendi
+
+- Windows bilgisayarların adı (NetBIOS), modem, TV ve yazıcıların UPnP
+  duyurusu okunuyor. Telefonda MAC adresi görünmediği için tür çoğu zaman
+  yalnız buradan anlaşılıyor.
+- mDNS'te Android TV, iPhone, HomeKit, Axis kamera ve bilgisayar duyuruları;
+  duyurudaki cihaz adı da gösteriliyor.
+- Türü bilinmeyen cihazda web sayfasının başlığı ya da parola penceresinin adı
+  gösteriliyor, cihazın neden tanınmadığı yazıyor.
+- Taramayı yapan telefon ya da bilgisayar kendini tanıyor.
+
+### Düzeltildi
+
+- Ana ekrandaki harita, tarama bitip türler belli olduktan sonra da bütün
+  cihazları soru işaretiyle gösteriyordu.
+- Haritada bağlantı çizgisi adresin üstünden geçiyordu.
+
 ## [2.0.0]
 
 Yeni arayüz, İngilizce ve müşteriye bırakılacak PDF rapor. Etiketlenmeden önce

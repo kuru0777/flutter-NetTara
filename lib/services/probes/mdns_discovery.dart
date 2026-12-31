@@ -30,6 +30,25 @@ class MdnsResponse {
   /// Sınıflandırıcıya verilecek banner metni.
   String get bannerText => ['mDNS', ...instanceNames].join(' ');
 
+  /// Cihazın adı: `Salon TV._googlecast._tcp.local` -> `Salon TV`.
+  ///
+  /// `_raop` ve `_workstation` adın yanına adres yazar
+  /// (`A1B2C3D4E5F6@Salon`, `kasa [00:11:…]`); o kısımlar atılır.
+  String? get deviceName {
+    for (final instance in instanceNames) {
+      final end = instance.indexOf('._');
+      var name = end <= 0 ? instance : instance.substring(0, end);
+      name = name
+          .replaceFirst(RegExp(r'^[0-9A-Fa-f]{12}@'), '')
+          .replaceFirst(RegExp(r'\s*\[[0-9A-Fa-f:]+\]$'), '')
+          .trim();
+      // Bazı cihazlar ad yerine uzun bir kimlik yazar.
+      if (name.isEmpty || RegExp(r'[0-9a-fA-F]{16,}').hasMatch(name)) continue;
+      return name;
+    }
+    return null;
+  }
+
   MdnsResponse merge(MdnsResponse other) {
     return MdnsResponse(
       ip: ip,
@@ -79,6 +98,12 @@ class MdnsDiscovery {
     '_airplay._tcp.local': 'mdns_airplay',
     '_raop._tcp.local': 'mdns_airplay',
     '_googlecast._tcp.local': 'mdns_googlecast',
+    '_androidtvremote2._tcp.local': 'mdns_androidtv',
+    '_apple-mobdev2._tcp.local': 'mdns_apple_mobile',
+    '_hap._tcp.local': 'mdns_homekit',
+    '_axis-video._tcp.local': 'mdns_axis',
+    '_workstation._tcp.local': 'mdns_computer',
+    '_smb._tcp.local': 'mdns_computer',
   };
 
   /// Ağdaki mDNS cihazlarını arar.

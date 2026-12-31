@@ -492,6 +492,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get unknownWhy =>
+      'This device did not introduce itself, so its type is unknown.';
+
+  @override
+  String get unknownWhyPhone =>
+      'This device did not introduce itself. A phone cannot read MAC addresses, so the vendor is missing too; scanning the same network from a computer usually reveals it.';
+
+  @override
   String get openWeb => 'Open web page';
 
   @override
@@ -1030,7 +1038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsHostnamesHint =>
-      'Reads network names from DNS. Makes the scan a little longer.';
+      'Reads them from DNS and from Windows computers. Makes the scan a little longer.';
 
   @override
   String get settingsCommon => 'Scan common networks too';
@@ -1057,10 +1065,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cameras state their own model name. This is the most reliable way.';
 
   @override
-  String get settingsMdns => 'Find printers and TVs with mDNS';
+  String get settingsMdns => 'Find printers, TVs and routers by announcement';
 
   @override
-  String get settingsMdnsHint => 'Listens to what devices announce.';
+  String get settingsMdnsHint =>
+      'Asks over mDNS and UPnP: devices state their own name, type and model.';
 
   @override
   String get settingsLldp => 'Find the switch port with LLDP/CDP';

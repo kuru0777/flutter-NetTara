@@ -863,6 +863,18 @@ abstract class AppLocalizations {
   /// **'{x} ile switch\'in kendisi bildirdi.'**
   String neighborConfirmed(String x);
 
+  /// No description provided for @unknownWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz kendini tanıtmadı, türü bu yüzden bilinmiyor.'**
+  String get unknownWhy;
+
+  /// No description provided for @unknownWhyPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz kendini tanıtmadı. Telefonda MAC adresi okunamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.'**
+  String get unknownWhyPhone;
+
   /// No description provided for @openWeb.
   ///
   /// In tr, this message translates to:
@@ -1748,7 +1760,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHostnamesHint.
   ///
   /// In tr, this message translates to:
-  /// **'Ağ adını DNS\'ten okur, taramayı biraz uzatır.'**
+  /// **'DNS\'ten ve Windows bilgisayarların kendisinden okur, taramayı biraz uzatır.'**
   String get settingsHostnamesHint;
 
   /// No description provided for @settingsCommon.
@@ -1796,13 +1808,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMdns.
   ///
   /// In tr, this message translates to:
-  /// **'mDNS ile yazıcı ve TV ara'**
+  /// **'Yazıcı, TV ve modemleri duyurusundan bul'**
   String get settingsMdns;
 
   /// No description provided for @settingsMdnsHint.
   ///
   /// In tr, this message translates to:
-  /// **'Cihazların kendi duyurularını dinler.'**
+  /// **'mDNS ve UPnP ile sorar: cihaz adını, türünü ve modelini kendisi söyler.'**
   String get settingsMdnsHint;
 
   /// No description provided for @settingsLldp.

@@ -449,6 +449,14 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get unknownWhy =>
+      'Bu cihaz kendini tanıtmadı, türü bu yüzden bilinmiyor.';
+
+  @override
+  String get unknownWhyPhone =>
+      'Bu cihaz kendini tanıtmadı. Telefonda MAC adresi okunamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.';
+
+  @override
   String get openWeb => 'Web arayüzünü aç';
 
   @override
@@ -950,7 +958,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsHostnamesHint =>
-      'Ağ adını DNS\'ten okur, taramayı biraz uzatır.';
+      'DNS\'ten ve Windows bilgisayarların kendisinden okur, taramayı biraz uzatır.';
 
   @override
   String get settingsCommon => 'Yaygın ağları da tara';
@@ -977,10 +985,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kameralar kendi model adını söyler, en güvenilir yol budur.';
 
   @override
-  String get settingsMdns => 'mDNS ile yazıcı ve TV ara';
+  String get settingsMdns => 'Yazıcı, TV ve modemleri duyurusundan bul';
 
   @override
-  String get settingsMdnsHint => 'Cihazların kendi duyurularını dinler.';
+  String get settingsMdnsHint =>
+      'mDNS ve UPnP ile sorar: cihaz adını, türünü ve modelini kendisi söyler.';
 
   @override
   String get settingsLldp => 'LLDP/CDP ile switch portunu bul';
