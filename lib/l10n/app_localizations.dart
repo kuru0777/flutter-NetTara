@@ -977,6 +977,24 @@ abstract class AppLocalizations {
   /// **'Harita'**
   String get mapTitle;
 
+  /// No description provided for @mapLive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canlı'**
+  String get mapLive;
+
+  /// No description provided for @mapShowAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamını göster'**
+  String get mapShowAll;
+
+  /// No description provided for @lastScan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son tarama {x}'**
+  String lastScan(String x);
+
   /// No description provided for @mapLinks.
   ///
   /// In tr, this message translates to:

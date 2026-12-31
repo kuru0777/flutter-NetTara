@@ -555,6 +555,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapTitle => 'Map';
 
   @override
+  String get mapLive => 'Live';
+
+  @override
+  String get mapShowAll => 'Show everything';
+
+  @override
+  String lastScan(String x) {
+    return 'Last scan $x';
+  }
+
+  @override
   String get mapLinks => 'Links';
 
   @override

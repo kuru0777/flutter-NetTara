@@ -45,6 +45,8 @@ class NetworkButton extends ConsumerWidget {
 
     return Align(
       alignment: Alignment.centerLeft,
+      // Dar yerde yanına tarama modu gelir, satırı doldurmasın.
+      widthFactor: short ? 1 : null,
       child: TextButton(
         style: TextButton.styleFrom(
           foregroundColor: c.onField,

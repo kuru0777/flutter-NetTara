@@ -337,6 +337,16 @@
   },
   "imageGroup": "Görsel",
   "mapTitle": "Harita",
+  "mapLive": "Canlı",
+  "mapShowAll": "Tamamını göster",
+  "lastScan": "Son tarama {x}",
+  "@lastScan": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
   "mapLinks": "Bağlantılar",
   "mapAddresses": "Adresler",
   "mapRouterUnknown": "Ağın kendisi",

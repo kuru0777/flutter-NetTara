@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/labels.dart';
 import '../../models/device_class.dart';
 import '../../models/device_model.dart';
+import '../../models/scan_progress.dart';
 import '../../models/topology_graph.dart';
 import '../../providers/providers.dart';
 import '../../utils/ip_utils.dart';
@@ -12,8 +13,10 @@ import '../design/nt_colors.dart';
 import '../design/nt_icons.dart';
 import '../design/nt_text.dart';
 import '../design/nt_widgets.dart';
+import '../home_screen.dart';
 import '../widgets/address_panel.dart';
 import '../widgets/device_detail.dart';
+import '../widgets/network_map.dart';
 
 /// Son taramadan kurulan bağlantı ağacı.
 final topologyProvider = Provider<TopologyGraph?>((ref) {
@@ -28,14 +31,14 @@ final topologyProvider = Provider<TopologyGraph?>((ref) {
   );
 });
 
-/// Harita bölümünün iki görünümü.
-enum MapView { links, addresses }
+/// Harita bölümünün görünümleri.
+enum MapView { live, links, addresses }
 
 final mapViewProvider = NotifierProvider<ValueController<MapView>, MapView>(
-  () => ValueController(MapView.links),
+  () => ValueController(MapView.live),
 );
 
-/// Bağlantı ağacı ve adres paneli.
+/// Büyük canlı harita, bağlantı ağacı ve adres paneli.
 ///
 /// Ağaç router'dan aşağı, neyin nereye bağlı olduğu.
 ///
@@ -68,24 +71,38 @@ class TopologyScreen extends ConsumerWidget {
     }
 
     final view = ref.watch(mapViewProvider);
-    return NtPage(
-      header: NtHeader(
-        title: t.mapTitle,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: NtSegments<MapView>(
-            values: MapView.values,
-            selected: view,
-            labelOf: (v) => switch (v) {
-              MapView.links => t.mapLinks,
-              MapView.addresses => t.mapAddresses,
-            },
-            onSelected: ref.read(mapViewProvider.notifier).set,
-            onField: true,
-          ),
+    final header = NtHeader(
+      title: t.mapTitle,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: NtSegments<MapView>(
+          values: MapView.values,
+          selected: view,
+          labelOf: (v) => switch (v) {
+            MapView.live => t.mapLive,
+            MapView.links => t.mapLinks,
+            MapView.addresses => t.mapAddresses,
+          },
+          onSelected: ref.read(mapViewProvider.notifier).set,
+          onField: true,
         ),
       ),
+    );
+    if (view == MapView.live) {
+      return ColoredBox(
+        color: c.field,
+        child: Column(
+          children: [
+            header,
+            const Expanded(child: _ZoomableMap()),
+          ],
+        ),
+      );
+    }
+    return NtPage(
+      header: header,
       children: switch (view) {
+        MapView.live => const [],
         MapView.links => _links(t, c, _Tree(graph)),
         MapView.addresses => [
           Container(
@@ -129,6 +146,70 @@ class TopologyScreen extends ConsumerWidget {
       ),
     ),
   ];
+}
+
+/// Ekranı dolduran canlı harita: iki parmakla ya da tekerlekle büyür.
+class _ZoomableMap extends ConsumerStatefulWidget {
+  const _ZoomableMap();
+
+  @override
+  ConsumerState<_ZoomableMap> createState() => _ZoomableMapState();
+}
+
+class _ZoomableMapState extends ConsumerState<_ZoomableMap> {
+  final _transform = TransformationController();
+
+  @override
+  void dispose() {
+    _transform.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final phase = ref.watch(scanControllerProvider.select((p) => p.phase));
+    final fraction = ref.watch(
+      scanControllerProvider.select((p) => p.fraction),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        InteractiveViewer(
+          transformationController: _transform,
+          minScale: 1,
+          maxScale: 5,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: NetworkMap(
+              devices: ref.watch(scannedDevicesProvider),
+              gatewayIp: ref.watch(activeInterfaceProvider)?.probableGateway,
+              progress: phase.isRunning ? fraction : null,
+              onOpenDevice: (device) => openDevicePage(context, device),
+              // Kümenin tamamı ana ekrandaki listede açılır.
+              onOpenGroup: (type) {
+                ref.read(deviceClassFilterProvider.notifier).set(type);
+                ref.read(navIndexProvider.notifier).set(NavTab.scan);
+              },
+            ),
+          ),
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: ListenableBuilder(
+            listenable: _transform,
+            builder: (context, _) => _transform.value.getMaxScaleOnAxis() > 1.01
+                ? FilledButton(
+                    onPressed: () => _transform.value = Matrix4.identity(),
+                    child: Text(t.mapShowAll),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Grafiğin ağaç hali: her düğümün çocukları ve üst bağlantısı.

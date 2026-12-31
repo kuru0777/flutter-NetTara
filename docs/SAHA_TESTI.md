@@ -14,11 +14,11 @@ ve markasını bildiğin bir kamera, mümkünse yönetilebilir bir switch.
    de. Modem ve bildiğin kamera listede olmalı.
 3. [ ] **Kamera:** Listede kamerayı aç. Türü "Kamera", nedenlerde ONVIF ya da
    554 portu yazmalı. Model adı görünüyorsa doğru mu bak.
-4. [ ] **Boş adres:** Adres panelinin altındaki boş aralıktan bir adres seç, başka bir
-   uygulamadan o adrese ping at. Yanıt gelmemeli. (Kapalı bir cihaz da yanıt
+4. [ ] **Boş adres:** Ana ekranda **Boş adresler** satırına dokun, boş aralıktan bir
+   adres seç, başka bir uygulamadan o adrese ping at. Yanıt gelmemeli. (Kapalı bir cihaz da yanıt
    vermez; adres DHCP aralığındaysa modemden de bak.)
 5. [ ] **Merdiven denemesi:** Ekranı güneşte ve tek elle kullan. Başlık ve
-   adresler kol mesafesinden okunmalı.
+   adresler kol mesafesinden okunmalı, haritada cihaza dokunmak kolay olmalı.
 6. [ ] **Durdur:** **Ekstrem** ile tara, ortasında **Durdur** de. Birkaç
    saniyede durmalı, bulunanlar ekranda kalmalı.
 7. [ ] **Rapor:** PDF al, WhatsApp ya da e-posta ile kendine gönder. Türkçe
@@ -34,8 +34,8 @@ ve markasını bildiğin bir kamera, mümkünse yönetilebilir bir switch.
     Tak, bir dakika bekle, yeniden tara: geri gelmeli.
 11. [ ] **Düzenli tarama:** Ayarlar'dan en kısa aralığı seç, uygulamayı açık
     bırak. Kendi kendine tarayıp değişeni ana ekranda göstermeli.
-12. [ ] **Switch portu:** Npcap kuruluysa Harita'da LLDP/CDP araması yap. Çıkan
-    port, kablonun takılı olduğu portla aynı olmalı. (Switch'te LLDP ya da CDP
+12. [ ] **Switch portu:** Npcap kuruluysa Ayarlar'dan LLDP/CDP'yi aç,
+    yeniden tara ve **Harita > Bağlantılar**'a bak. Çıkan port, kablonun takılı olduğu portla aynı olmalı. (Switch'te LLDP ya da CDP
     açık olmalı.)
 13. [ ] **SNMP:** Ağın sahibi izin verdiyse Ayarlar'dan aç, switch'i tara. Model
     adı görünmeli. İş bitince kapat.

@@ -15,22 +15,26 @@ gerçek kamera ve switch ile denenmesi gerekiyor (docs/SAHA_TESTI.md).
 
 ### Eklendi
 
-- **Yeni arayüz.** Kablo etiketi ve patch panelden yola çıkan tasarım: büyük
-  başlık, tek bakışta 256 adresi gösteren adres paneli, türüne göre renkli cihaz
-  etiketleri. Telefonda altta, geniş pencerede yanda gezinme. Barlow yazı tipi
-  ve Tabler simgeleri pakete gömülü.
+- **Yeni arayüz.** Ağ, ortasında modem olan canlı bir harita olarak
+  çiziliyor; cihazlar türüne göre renkli ve kümeli, tarama ışını taranan
+  adreslerin oranı kadar dönüyor. Telefonda altta, geniş pencerede yanda
+  gezinme. Sora yazı tipi ve Tabler simgeleri pakete gömülü.
+- **Adres paneli:** 256 adres tek bakışta, Harita bölümünde.
 - **Logo ve uygulama simgesi**, bütün platformlar için; Android'de uyarlanır ve
   tek renkli simge.
 - **PDF rapor:** adres paneli, cihazlar, güvenlik bulguları; müşteri ve
   teknisyen adıyla.
 - **İngilizce.** Arayüz, kılavuzlar ve cihaz tanıma nedenleri iki dilde.
 - **Düzenli tarama:** uygulama açıkken seçilen aralıkla yeniden tarar.
-- **En uzun boş aralık** ana ekranda, adres panelinin altında.
+- **En uzun boş aralık** ana ekranda; dokununca adres paneli açılıyor.
 - Xiongmai (34567) ve Dahua (37777) kayıt cihazı portları tanınıyor.
 - Yayın anahtarı desteği (`key.properties`) ve taslak sürüm iş akışı.
 
 ### Değişti
 
+- Uygulama ilk açılışta koyu temada; Ayarlar'dan açık tema ya da sistem
+  teması seçilebiliyor.
+- "Ağ Gözlemi" ekranı Geçmiş bölümündeki "Cihazlar" sekmesine taşındı.
 - Emin olunmayan tür tahminleri artık "Bilinmiyor" sayılıyor; önceden özette
   kamera ya da switch diye sayılabiliyordu.
 - Windows ve Linux'ta uygulama artık `com.example` yerine kendi adını taşıyor;

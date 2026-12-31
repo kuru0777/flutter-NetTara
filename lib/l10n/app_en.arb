@@ -337,6 +337,16 @@
   },
   "imageGroup": "Image",
   "mapTitle": "Map",
+  "mapLive": "Live",
+  "mapShowAll": "Show everything",
+  "lastScan": "Last scan {x}",
+  "@lastScan": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
   "mapLinks": "Links",
   "mapAddresses": "Addresses",
   "mapRouterUnknown": "The network itself",

@@ -12,9 +12,9 @@
 
 <img src="assets/screenshots/phone-result.png" width="230" alt="Tarama sonucu"/>
 <img src="assets/screenshots/phone-device.png" width="230" alt="Cihaz ayrıntısı"/>
-<img src="assets/screenshots/phone-guide.png" width="230" alt="Kurulum kılavuzu"/>
+<img src="assets/screenshots/phone-addresses.png" width="230" alt="Adres paneli"/>
 
-<img src="assets/screenshots/desktop-result-en-dark.png" width="720" alt="NetTara on a desktop, dark theme"/>
+<img src="assets/screenshots/desktop-result-en-light.png" width="720" alt="NetTara on a desktop, light theme"/>
 
 <sub>Ekranlardaki ağ ve cihazlar uydurmadır. / The network and devices shown are invented.</sub>
 
@@ -27,6 +27,9 @@ gelmediğini gösterir, iş bitince müşteriye bırakılacak raporu çıkarır.
 
 ### Ne yapar
 
+- **Canlı harita:** Ortada modem, çevresinde türüne göre renkli ve kümelenmiş
+  cihazlar. Tarama sürerken ışın döner, bulunan cihaz yerine oturur. Cihaza
+  dokununca ayrıntısı açılır; Harita bölümünde iki parmakla büyür.
 - **Adres paneli:** 256 adresi tek bakışta gösterir. Dolu ve boş adresler
   ayrı görünür, en uzun boş aralık altında yazar. Bir kareye dokununca o
   adresteki cihaz açılır.
@@ -36,7 +39,7 @@ gelmediğini gösterir, iş bitince müşteriye bırakılacak raporu çıkarır.
 - **Ne değişti:** İki tarama arasında gelen, giden, adresi değişen cihazları ve
   yeni açılan portları listeler. NetTara açıkken ağı aralıklarla kendisi de
   tarayabilir.
-- **Harita:** Hangi cihaz neyin arkasında. Bilgisayarda LLDP/CDP ile bağlı
+- **Bağlantılar:** Hangi cihaz neyin arkasında. Bilgisayarda LLDP/CDP ile bağlı
   olduğun switch'i ve portu okur.
 - **Rapor:** PDF, CSV, JSON ya da düz metin.
 - **Kılavuz ve PoE hesabı:** Kablo ucundan kamera şifresine adım adım kurulum;
@@ -74,10 +77,11 @@ flutter run -d windows   # linux, macos ya da telefonun kimliği
 flutter analyze
 flutter test
 flutter test test/tools/render_screens.dart   # assets/screenshots'ı yeniden çizer
-python3 brand/make_icons.py yellow            # bütün simgeleri yeniden üretir
+python3 brand/make_icons.py                   # bütün simgeleri yeniden üretir
 ```
 
-- Renkler tek yerdedir: `lib/ui/design/nt_colors.dart` içinde `NtBrand.current`.
+- Renkler tek yerdedir: `lib/ui/design/nt_colors.dart`. Simgeler aynı
+  renkleri `brand/make_icons.py` içinde tutar.
 - Metinler `lib/l10n/*.arb`, cihaz kuralları `assets/fingerprints.json`,
   kılavuzlar `assets/guides/` içindedir.
 - Gerçek cihazla deneme adımları: [docs/SAHA_TESTI.md](docs/SAHA_TESTI.md)
@@ -100,6 +104,9 @@ came up afterwards, and prints the hand-over report when the job is done.
 
 ### What it does
 
+- **Live map:** the router in the middle, devices around it coloured and
+  clustered by type. A beam sweeps while scanning and each device drops into
+  place. Tap one for its details; pinch to zoom in the Map section.
 - **Address panel:** all 256 addresses at a glance, with the longest free
   range spelled out. Tap a cell to open the device on it.
 - **Device identification:** tells cameras, recorders, switches, routers,
@@ -107,7 +114,7 @@ came up afterwards, and prints the hand-over report when the job is done.
   and says why it thinks so.
 - **What changed:** devices that joined, left or moved, and newly opened ports,
   between any two scans. It can rescan on an interval while the app is open.
-- **Map:** what sits behind what. On a desktop it reads the switch and port you
+- **Links:** what sits behind what. On a desktop it reads the switch and port you
   are plugged into over LLDP/CDP.
 - **Reports:** PDF, CSV, JSON or plain text.
 - **Guides and PoE budget:** step-by-step installation, and whether the switch
@@ -144,5 +151,5 @@ passwords or look for exploits.
 
 ## Lisans / License
 
-[LICENSE](LICENSE) · Yazı tipi / Font: [Barlow](https://github.com/jpt/barlow) (OFL 1.1) ·
+[LICENSE](LICENSE) · Yazı tipi / Font: [Sora](https://github.com/sora-xor/sora-font) (OFL 1.1) ·
 Simgeler / Icons: [Tabler Icons](https://github.com/tabler/tabler-icons) (MIT)

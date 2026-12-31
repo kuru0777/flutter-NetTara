@@ -54,6 +54,12 @@ void main() {
     return app;
   }
 
+  /// Harita bölümünün "Bağlantılar" görünümüne geçer.
+  Future<void> showLinks(WidgetTester tester) async {
+    await tester.tap(find.text('Bağlantılar'));
+    await tester.pumpAndSettle();
+  }
+
   Widget detail(Device device, {bool readOnly = false}) => Scaffold(
     body: DeviceDetailView(device: device, readOnly: readOnly),
   );
@@ -549,6 +555,7 @@ void main() {
         progress: demoResult,
         size: tall,
       );
+      await showLinks(tester);
       expect(find.text('Bu bilgisayar'), findsOneWidget);
       expect(find.text('192.168.50.20, Port Gi1/0/7'), findsOneWidget);
       expect(find.text('7 IP kamera'), findsOneWidget);
@@ -564,8 +571,60 @@ void main() {
           devices: [demoDevice(50, type: DeviceClass.computer)],
         ),
       );
+      await showLinks(tester);
       expect(find.text('Ağ geçidi'), findsOneWidget);
       expect(find.text('1 bilgisayar'), findsOneWidget);
+    });
+
+    testWidgets('canlı haritada cihaza dokununca ayrıntısı açılır', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const Scaffold(body: TopologyScreen()),
+        progress: demoResult,
+      );
+      await tester.tap(find.text('.110'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cihaz bilgileri'), findsOneWidget);
+    });
+
+    testWidgets('kümeye dokununca liste o türe süzülür', (tester) async {
+      final app = await pump(
+        tester,
+        const Scaffold(body: TopologyScreen()),
+        progress: demoResult,
+      );
+      app.container.read(navIndexProvider.notifier).set(NavTab.map);
+      await tester.tap(find.text('7'));
+      await tester.pumpAndSettle();
+      expect(
+        app.container.read(deviceClassFilterProvider),
+        DeviceClass.ipCamera,
+      );
+      expect(app.container.read(navIndexProvider), NavTab.scan);
+    });
+
+    testWidgets('yakınlaştırılan harita tek dokunuşla eski haline döner', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const Scaffold(body: TopologyScreen()),
+        progress: demoResult,
+      );
+      expect(find.text('Tamamını göster'), findsNothing);
+      final center = tester.getCenter(find.byType(InteractiveViewer));
+      final a = await tester.startGesture(center - const Offset(30, 0));
+      final b = await tester.startGesture(center + const Offset(30, 0));
+      await a.moveBy(const Offset(-80, 0));
+      await b.moveBy(const Offset(80, 0));
+      await a.up();
+      await b.up();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tamamını göster'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tamamını göster'), findsNothing);
     });
   });
 

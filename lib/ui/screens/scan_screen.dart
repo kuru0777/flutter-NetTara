@@ -20,6 +20,7 @@ import '../widgets/export_sheet.dart';
 import '../widgets/network_map.dart';
 import '../widgets/network_picker.dart';
 import '../home_screen.dart';
+import 'history_screen.dart';
 import 'topology_screen.dart';
 
 /// Ana ekran: ağda ne var, kim nerede.
@@ -517,7 +518,9 @@ class _ReportButton extends ConsumerWidget {
     ),
     ScanPhase.idle when count == 0 => (
       t.readyHeadline(config!.totalHosts),
-      null,
+      stats.lastScan == null
+          ? null
+          : t.lastScan(scanDateFormat.format(stats.lastScan!)),
     ),
     ScanPhase.idle ||
     ScanPhase.completed => (t.scanHeadline(count), _classSummary(t, stats)),

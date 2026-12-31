@@ -129,6 +129,11 @@ class DeviceDetailView extends ConsumerWidget {
                           style: NtText.body.copyWith(color: c.text),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '+${evidence.score}',
+                        style: NtText.strong.copyWith(color: c.textSoft),
+                      ),
                     ],
                   ),
                 ),

@@ -512,6 +512,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mapTitle => 'Harita';
 
   @override
+  String get mapLive => 'Canlı';
+
+  @override
+  String get mapShowAll => 'Tamamını göster';
+
+  @override
+  String lastScan(String x) {
+    return 'Son tarama $x';
+  }
+
+  @override
   String get mapLinks => 'Bağlantılar';
 
   @override

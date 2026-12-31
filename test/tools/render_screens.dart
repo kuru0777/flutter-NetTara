@@ -195,5 +195,7 @@ void main() {
     app.container.read(navIndexProvider.notifier).set(NavTab.map);
     app.container.read(mapViewProvider.notifier).set(MapView.addresses);
     await shoot(tester, 'phone-addresses', app, const HomeScreen());
+    app.container.read(mapViewProvider.notifier).set(MapView.links);
+    await shoot(tester, 'phone-links', app, const HomeScreen());
   });
 }
