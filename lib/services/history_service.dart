@@ -7,6 +7,7 @@ import 'package:sembast/sembast_io.dart';
 
 import '../models/device_model.dart';
 import '../models/ip_history_model.dart';
+import '../models/l2_neighbor.dart';
 import '../models/scan_history_model.dart';
 
 /// Tarama sonuçlarını ve cihaz IP geçmişini saklar.
@@ -60,6 +61,9 @@ class HistoryService {
     Duration? duration,
     int maxScans = defaultMaxScans,
     List<String> ranges = const [],
+    String? gatewayIp,
+    String? localIp,
+    List<L2Neighbor> neighbors = const [],
   }) async {
     final db = await _database;
     final now = DateTime.now();
@@ -73,6 +77,9 @@ class HistoryService {
         'scanType': scanType?.name,
         'durationMs': duration?.inMilliseconds,
         'ranges': ranges,
+        'gatewayIp': gatewayIp,
+        'localIp': localIp,
+        'neighbors': [for (final n in neighbors) n.toMap()],
         'devices': enriched.map(SerializableDevice.toMap).toList(),
       });
       await _updateIpHistory(txn, enriched, now);
@@ -80,6 +87,20 @@ class HistoryService {
 
     await _pruneScans(maxScans: maxScans);
     return enriched;
+  }
+
+  /// Adı okunamayan cihazlara önceki taramalardan bilinen adını verir.
+  Future<List<Device>> withKnownNames(List<Device> devices) async {
+    final db = await _database;
+    final result = <Device>[];
+    for (final device in devices) {
+      final known = device.mac.isEmpty || device.hostname != null
+          ? null
+          : await _ipHistoryStore.record(device.mac).get(db);
+      final name = known?['hostname'] as String?;
+      result.add(name == null ? device : device.copyWith(hostname: name));
+    }
+    return result;
   }
 
   /// Kaydedilmiş etiket/not ve ilk görülme zamanını cihazlara yansıtır.
@@ -204,6 +225,12 @@ class HistoryService {
             ? null
             : Duration(milliseconds: durationMs),
         ranges: [...?(value['ranges'] as List?)?.whereType<String>()],
+        gatewayIp: value['gatewayIp'] as String?,
+        localIp: value['localIp'] as String?,
+        neighbors: [
+          for (final map in value['neighbors'] as List? ?? const [])
+            L2Neighbor.fromMap(Map<String, dynamic>.from(map as Map)),
+        ],
       );
     }).toList();
   }

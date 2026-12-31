@@ -251,8 +251,8 @@
       }
     }
   },
-  "mobileLimitTitle": "Telefonda MAC adresi görünmez",
-  "mobileLimitBody": "Android, uygulamalara ARP tablosunu göstermiyor. Cihazlar ve portlar bulunur ama MAC adresi ile üretici adı boş kalır. Onları görmek için bilgisayardan tara.",
+  "mobileLimitTitle": "Telefonda çoğu MAC adresi görünmez",
+  "mobileLimitBody": "Android, uygulamalara ARP tablosunu göstermiyor. MAC adresi ve üretici yalnız kendini söyleyen cihazlarda çıkar: Windows, Ubiquiti, birçok kamera. Modemde SNMP açıksa ayarlardan açınca hepsi okunabilir. Eksiksiz liste için bilgisayardan tara.",
   "webLimitBody": "Tarayıcıda ham ağ erişimi yok, NetTara burada tarama yapamaz.",
   "noticePcapMissing": "Switch komşuluğu okunamadı: bilgisayarda Npcap kurulu değil. npcap.com'dan, \"WinPcap API-compatible Mode\" seçili olarak kurulur.",
   "noticePcapFailed": "Switch komşuluğu okunamadı: {x}",
@@ -305,10 +305,11 @@
     }
   },
   "unknownWhy": "Bu cihaz kendini tanıtmadı, türü bu yüzden bilinmiyor.",
-  "unknownWhyPhone": "Bu cihaz kendini tanıtmadı. Telefonda MAC adresi okunamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.",
+  "unknownWhyPhone": "Bu cihaz kendini tanıtmadı. Telefon MAC adresini okuyamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.",
   "reportOutside": "Taranan ağın dışında",
   "reportOutsideNote": "Bu cihazların adresi taranan ağa ait değil. Kendilerini duyurdukları için göründüler; web arayüzlerine bu ağdan girilemeyebilir.",
   "outsideNetwork": "Bu cihazın adresi taranan ağa ait değil. Kendini duyurduğu için göründü; web arayüzüne bu ağdan girilemeyebilir.",
+  "noticeDiscoverySilent": "Kamera, yazıcı ve modem duyurularının hiçbirine yanıt gelmedi. Windows Güvenlik Duvarı NetTara'yı engelliyor olabilir; bazı kameralar bu yüzden eksik kalır. Güvenlik duvarı ayarlarında NetTara'ya izin verip yeniden tara.",
   "openWeb": "Web arayüzünü aç",
   "copyRtsp": "RTSP adresini kopyala",
   "rtspLabel": "RTSP adresi",
@@ -650,7 +651,7 @@
   "settingsLldp": "LLDP/CDP ile switch portunu bul",
   "settingsLldpHint": "Bağlı olduğun switch'i ve portu öğrenir. 45 saniye kadar dinler, Windows'ta Npcap ister.",
   "settingsDesktopOnly": "Yalnız bilgisayarda",
-  "settingsSnmp": "SNMP ile switch modelini oku",
+  "settingsSnmp": "SNMP ile switch modelini ve MAC listesini oku",
   "settingsSnmpHint": "Kurumsal ağlarda alarm üretebilir, açmadan önce uyarıyı oku.",
   "snmpDialogTitle": "SNMP sorgusu açılsın mı?",
   "snmpDialogBody": "Cihazlara \"public\" parolasıyla istek gönderilir. Kurumsal ağlarda güvenlik yazılımı bunu izinsiz erişim denemesi sayabilir. Yalnız tarama iznin olan ağda aç ve müşteriye önceden haber ver.",

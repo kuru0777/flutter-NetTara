@@ -4,6 +4,7 @@ import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/export_service.dart';
 import 'package:nettara/services/platform_capabilities.dart';
+import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
 import 'package:nettara/ui/screens/comparison_screen.dart';
 import 'package:nettara/ui/screens/history_detail_screen.dart';
@@ -110,6 +111,19 @@ void main() {
         }
         await check('karşılaştırma', const ComparisonScreen());
         await check('kayıt', HistoryDetailScreen(scan: demoScans.first));
+        for (final view in const [
+          ['Cihazlar', 'Devices'],
+          ['Bağlantılar', 'Connections', 'Links'],
+          ['Adresler', 'Addresses'],
+        ]) {
+          final chip = find.byWidgetPredicate(
+            (w) => w is NtChip && view.contains(w.label),
+          );
+          await tester.ensureVisible(chip);
+          await tester.tap(chip);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'kayıt ${view.first}');
+        }
         await check('PoE', const PoeCalculatorScreen());
 
         for (final open in <void Function(BuildContext)>[

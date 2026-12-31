@@ -71,6 +71,9 @@ enum ScanNoticeKind {
 
   /// LLDP/CDP dinlemesi başlatılamadı.
   captureFailed,
+
+  /// Kamera, yazıcı, modem aramalarının hiçbirine yanıt gelmedi.
+  discoverySilent,
 }
 
 /// Tarama tamamlandı ama kullanıcının istediği bir adım atlandı.

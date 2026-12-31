@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../utils/mac_text.dart';
+
 /// SNMP sorgusundan dönen sistem bilgisi.
 @immutable
 class SnmpSystemInfo {
@@ -82,16 +84,22 @@ class SnmpProbe {
       socket.send(request, InternetAddress(ip), port);
 
       final completer = Completer<SnmpSystemInfo?>();
-      final subscription = socket.listen((event) {
-        if (event != RawSocketEvent.read) return;
-        final datagram = socket?.receive();
-        if (datagram == null) return;
+      final subscription = socket.listen(
+        (event) {
+          if (event != RawSocketEvent.read) return;
+          final datagram = socket?.receive();
+          if (datagram == null) return;
 
-        final sysDescr = parseSysDescr(datagram.data);
-        if (sysDescr != null && !completer.isCompleted) {
-          completer.complete(SnmpSystemInfo(ip: ip, sysDescr: sysDescr));
-        }
-      });
+          final sysDescr = parseSysDescr(datagram.data);
+          if (sysDescr != null && !completer.isCompleted) {
+            completer.complete(SnmpSystemInfo(ip: ip, sysDescr: sysDescr));
+          }
+        },
+        onError: (Object _) {
+          // Port kapalı; Windows bunu sokete hata olarak yazar.
+          if (!completer.isCompleted) completer.complete(null);
+        },
+      );
 
       final result = await completer.future.timeout(
         timeout,
@@ -105,6 +113,130 @@ class SnmpProbe {
     } finally {
       socket?.close();
     }
+  }
+
+  /// Cihazın ARP tablosu: adres -> MAC. Desteklemiyorsa boş döner.
+  ///
+  /// Android ARP tablosunu göstermediği için telefonda bütün ağın MAC'ini
+  /// görmenin tek yolu, tabloyu tutan modeme sormaktır.
+  Future<Map<String, String>> arpTable(String ip, {int port = port}) async {
+    final table = <String, String>{};
+    final target = InternetAddress.tryParse(ip);
+    if (target == null) return table;
+    RawDatagramSocket? socket;
+    StreamSubscription<RawSocketEvent>? subscription;
+    try {
+      final open = socket = await RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        0,
+      );
+      Completer<Uint8List>? waiting;
+      subscription = open.listen((event) {
+        if (event != RawSocketEvent.read) return;
+        final datagram = open.receive();
+        if (datagram == null || datagram.address != target) return;
+        if (!(waiting?.isCompleted ?? true)) waiting!.complete(datagram.data);
+      }, onError: (Object _) {});
+
+      var next = _arpMacOid;
+      // 32 sayfa × 24 satır; döngüye giren cihaz taramayı uzatmasın.
+      for (var page = 0; page < 32; page++) {
+        waiting = Completer<Uint8List>();
+        open.send(_buildBulkRequest(next), target, port);
+        final data = await waiting.future.timeout(timeout);
+        final rows = parseArpRows(data);
+        table.addAll({for (final row in rows) ?row.ip: ?row.mac});
+        if (rows.length < _rowsPerPage ||
+            rows.last.oid.join('.') == next.join('.')) {
+          break;
+        }
+        next = rows.last.oid;
+      }
+    } on TimeoutException {
+      // Tablo yarıda kaldıysa okunanlar yine işe yarar.
+    } catch (e) {
+      debugPrint('SNMP ARP tablosu okunamadı ($ip): $e');
+    } finally {
+      await subscription?.cancel();
+      socket?.close();
+    }
+    return table;
+  }
+
+  static const _rowsPerPage = 24;
+
+  /// ipNetToMediaPhysAddress → 1.3.6.1.2.1.4.22.1.2.{arayüz}.{ip}
+  static const _arpMacOid = [0x2b, 6, 1, 2, 1, 4, 22, 1, 2];
+
+  List<int> _buildBulkRequest(List<int> oid) {
+    final varbind = _tlv(0x30, [..._tlv(0x06, oid), ..._tlv(0x05, const [])]);
+    final pdu = _tlv(0xa5, [
+      ..._tlv(0x02, const [0x02]), // istek numarası
+      ..._tlv(0x02, const [0x00]), // tekrarsız alan yok
+      ..._tlv(0x02, const [_rowsPerPage]),
+      ..._tlv(0x30, varbind),
+    ]);
+    return _tlv(0x30, [
+      ..._tlv(0x02, const [0x01]),
+      ..._tlv(0x04, utf8.encode(community)),
+      ...pdu,
+    ]);
+  }
+
+  /// Yanıttaki tablo satırları. Tablonun dışına taşan satırda durur.
+  @visibleForTesting
+  static List<({List<int> oid, String? ip, String? mac})> parseArpRows(
+    List<int> data,
+  ) {
+    final rows = <({List<int> oid, String? ip, String? mac})>[];
+    // Her satır SEQUENCE { OID, OCTET STRING(6) } biçimindedir.
+    for (var i = 0; i + 1 < data.length; i++) {
+      if (data[i] != 0x30) continue;
+      final sequence = _readLength(data, i + 1);
+      if (sequence == null || sequence.$2 >= data.length) continue;
+      final oidAt = sequence.$2;
+      if (data[oidAt] != 0x06) continue;
+      final oidLength = _readLength(data, oidAt + 1);
+      if (oidLength == null) continue;
+      final oidEnd = oidLength.$2 + oidLength.$1;
+      if (oidEnd + 2 > data.length) break;
+      final oid = data.sublist(oidLength.$2, oidEnd);
+      if (oid.length <= _arpMacOid.length ||
+          !listEquals(oid.sublist(0, _arpMacOid.length), _arpMacOid)) {
+        break;
+      }
+      final valueLength = _readLength(data, oidEnd + 1);
+      if (valueLength == null) break;
+      final valueEnd = valueLength.$2 + valueLength.$1;
+      if (valueEnd > data.length) break;
+
+      final parts = _subIds(oid.sublist(_arpMacOid.length));
+      final address = parts.length < 5 ? null : parts.sublist(parts.length - 4);
+      rows.add((
+        oid: oid,
+        ip: address == null || address.any((p) => p > 255)
+            ? null
+            : address.join('.'),
+        mac: data[oidEnd] != 0x04
+            ? null
+            : macFromBytes(data.sublist(valueLength.$2, valueEnd)),
+      ));
+      i = valueEnd - 1;
+    }
+    return rows;
+  }
+
+  /// OID parçaları 7'şer bit yazılır; 127'den büyükler birkaç bayt tutar.
+  static List<int> _subIds(List<int> bytes) {
+    final parts = <int>[];
+    var value = 0;
+    for (final byte in bytes) {
+      value = value << 7 | byte & 0x7F;
+      if (byte & 0x80 != 0) continue;
+      parts.add(value);
+      value = 0;
+    }
+    return parts;
   }
 
   /// SNMPv2c GetRequest paketini BER kodlamasıyla oluşturur.

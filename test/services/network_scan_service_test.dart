@@ -6,11 +6,13 @@ import 'package:nettara/models/device_model.dart';
 import 'package:nettara/models/scan_config.dart';
 import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/services/arp/arp_table_reader.dart';
+import 'package:nettara/services/fingerprint/device_classifier.dart';
 import 'package:nettara/services/history_service.dart';
 import 'package:nettara/services/mac_vendor_service.dart';
 import 'package:nettara/services/network_scan_service.dart';
 import 'package:nettara/utils/ip_utils.dart';
 
+import '../support/demo.dart';
 import '../support/harness.dart';
 
 class _NoVendors extends MacVendorService {
@@ -95,6 +97,34 @@ void main() {
     }
     expect(phases.last, ScanPhase.cancelled);
     expect(await history.getScanHistory(), isEmpty);
+  });
+
+  group('cihazın söylediği MAC', () {
+    const said = '00:00:5e:00:53:01';
+    String vendorOf(String mac) => mac == said ? 'Örnek AŞ' : kUnknownVendor;
+    final bare = demoDevice(9, withMac: false);
+    Device apply(Device device, DeviceSignals? signals) =>
+        NetworkScanService.withSaidMac(device, signals, vendorOf);
+
+    test('boşsa doldurur, üreticiyi bulur', () {
+      final device = apply(bare, const DeviceSignals(mac: said));
+      expect(device.mac, said);
+      expect(device.vendor, 'Örnek AŞ');
+      expect(apply(bare, null).mac, isEmpty);
+    });
+
+    test("ARP'tan okunan adresi değiştirmez", () {
+      final known = demoDevice(9);
+      expect(apply(known, const DeviceSignals(mac: said)).mac, known.mac);
+    });
+
+    test('kimlikten çıkan adres ancak üreticisi biliniyorsa sayılır', () {
+      expect(apply(bare, const DeviceSignals(possibleMac: said)).mac, said);
+      expect(
+        apply(bare, const DeviceSignals(possibleMac: '00:00:5e:00:53:02')).mac,
+        isEmpty,
+      );
+    });
   });
 
   test('aralık yoksa hata türü bildirilir', () async {

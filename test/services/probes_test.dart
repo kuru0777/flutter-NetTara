@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nettara/services/probes/banner_probe.dart';
 import 'package:nettara/services/probes/onvif_discovery.dart';
@@ -189,6 +192,26 @@ void main() {
       expect(device!.model, 'Giris Kamerasi');
     });
 
+    test('MAC kapsamdan, yoksa cihaz kimliğinden okunur', () {
+      String xml(String scopes) =>
+          '<w:MessageID>uuid:12345678-1234-1234-1234-0000aaaaaaaa</w:MessageID>'
+          '<d:ProbeMatch><w:EndpointReference><w:Address>'
+          'urn:uuid:12345678-1234-1234-1234-00005e005301'
+          '</w:Address></w:EndpointReference>'
+          '<d:Scopes>$scopes</d:Scopes></d:ProbeMatch>';
+      final said = OnvifDiscovery.parseProbeMatch(
+        xml('onvif://www.onvif.org/MAC/00:00:5e:00:53:09'),
+        '192.168.50.7',
+      )!;
+      expect(said.mac, '00:00:5e:00:53:09');
+      final silent = OnvifDiscovery.parseProbeMatch(
+        xml('onvif://www.onvif.org/name/IPC'),
+        '192.168.50.7',
+      )!;
+      expect(silent.mac, isNull);
+      expect(silent.possibleMac, '00:00:5e:00:53:01');
+    });
+
     test('ProbeMatch olmayan yanıtı reddeder', () {
       expect(
         OnvifDiscovery.parseProbeMatch('<html>hata</html>', '192.168.1.1'),
@@ -201,6 +224,75 @@ void main() {
 
       expect(device!.bannerText.toLowerCase(), contains('onvif'));
       expect(device.bannerText, contains('Hikvision'));
+    });
+  });
+
+  group('SNMP MAC tablosu', () {
+    List<int> tlv(int tag, List<int> value) => value.length < 128
+        ? [tag, value.length, ...value]
+        : [tag, 0x82, value.length >> 8, value.length & 0xFF, ...value];
+    List<int> sub(int v) => v < 128 ? [v] : [0x80 | v >> 7, v & 0x7F];
+    const column = [0x2b, 6, 1, 2, 1, 4, 22, 1, 2];
+    List<int> row(int last) => tlv(0x30, [
+      ...tlv(0x06, [
+        ...column,
+        3,
+        for (final p in [192, 168, 50, last]) ...sub(p),
+      ]),
+      ...tlv(0x04, [0, 0, 0x5E, 0, 0x53, last]),
+    ]);
+    Uint8List page(List<List<int>> rows) => Uint8List.fromList(
+      tlv(0x30, [
+        ...tlv(0x02, [1]),
+        ...tlv(0x04, 'public'.codeUnits),
+        ...tlv(0xa2, [
+          ...tlv(0x02, [2]),
+          ...tlv(0x02, [0]),
+          ...tlv(0x02, [0]),
+          ...tlv(0x30, [for (final r in rows) ...r]),
+        ]),
+      ]),
+    );
+
+    test('satırdan adres ve MAC okunur, tablo bitince durur', () {
+      final after = tlv(0x30, [
+        ...tlv(0x06, [0x2b, 6, 1, 2, 1, 4, 22, 1, 3, 3, 10, 0, 0, 1]),
+        ...tlv(0x40, [10, 0, 0, 1]),
+      ]);
+      final rows = SnmpProbe.parseArpRows(page([row(7), row(200), after]));
+      expect(
+        {for (final r in rows) r.ip: r.mac},
+        {
+          '192.168.50.7': '00:00:5e:00:53:07',
+          '192.168.50.200': '00:00:5e:00:53:c8',
+        },
+      );
+      expect(SnmpProbe.parseArpRows(const [0x30, 0x05, 0x06]), isEmpty);
+    });
+
+    test('uzun tablo sayfa sayfa istenir', () async {
+      final server = await RawDatagramSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      addTearDown(server.close);
+      var asked = 0;
+      server.listen((event) {
+        final datagram = event == RawSocketEvent.read ? server.receive() : null;
+        if (datagram == null) return;
+        final from = asked++ * 24 + 1;
+        server.send(
+          page([for (var i = from; i < from + 24 && i <= 40; i++) row(i)]),
+          datagram.address,
+          datagram.port,
+        );
+      });
+      final table = await const SnmpProbe().arpTable(
+        '127.0.0.1',
+        port: server.port,
+      );
+      expect(asked, 2);
+      expect(table, hasLength(40));
     });
   });
 

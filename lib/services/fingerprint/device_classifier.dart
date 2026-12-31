@@ -16,6 +16,8 @@ class DeviceSignals {
     this.model,
     this.software,
     this.hostname,
+    this.mac,
+    this.possibleMac,
     this.isGateway = false,
   });
 
@@ -35,6 +37,12 @@ class DeviceSignals {
   /// Cihazın kendi söylediği adı (NetBIOS, UPnP ya da mDNS).
   final String? hostname;
 
+  /// Cihazın kendi söylediği MAC adresi.
+  final String? mac;
+
+  /// Cihaz kimliğinden çıkarılan MAC; ancak üreticisi biliniyorsa kullanılır.
+  final String? possibleMac;
+
   /// Cihaz ağ geçidi adresinde mi.
   final bool isGateway;
 
@@ -47,6 +55,8 @@ class DeviceSignals {
       model: model ?? other.model,
       software: software ?? other.software,
       hostname: hostname ?? other.hostname,
+      mac: mac ?? other.mac,
+      possibleMac: possibleMac ?? other.possibleMac,
       isGateway: isGateway || other.isGateway,
     );
   }
@@ -196,6 +206,11 @@ class DeviceClassifier {
 
       case FingerprintRuleType.noOpenPorts:
         return ports.isEmpty;
+
+      case FingerprintRuleType.randomMac:
+        if (ports.isNotEmpty || normalizedMac.length != 12) return false;
+        final first = int.tryParse(normalizedMac.substring(0, 2), radix: 16);
+        return first != null && first & 0x03 == 0x02;
     }
   }
 }

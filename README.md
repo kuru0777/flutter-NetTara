@@ -51,12 +51,13 @@ gelmediğini gösterir, iş bitince müşteriye bırakılacak raporu çıkarır.
 | | Windows, Linux, macOS | Android |
 |---|---|---|
 | Cihaz bulma, port taraması, ONVIF | ✅ | ✅ |
-| MAC adresi ve üretici | ✅ | ❌ |
-| Cihaza ad, not, fotoğraf | ✅ | ❌ |
+| MAC adresi ve üretici | ✅ | Kendini söyleyen cihazlarda |
+| Cihaza ad, not, fotoğraf | ✅ | MAC'i okunan cihazlarda |
 | LLDP/CDP ile switch portu | ✅ (Windows'ta [Npcap](https://npcap.com) ister) | ❌ |
 
-Android, uygulamalara MAC adreslerini göstermez. NetTara bunu ekranda da
-söyler. Kamera markası yine de çoğu zaman ONVIF'ten okunur.
+Android, uygulamalara ağdaki MAC listesini göstermez. Telefonda yalnız MAC'ini
+kendisi söyleyen cihazlar (Windows, Ubiquiti, birçok kamera) ve SNMP açıksa
+modemin tablosu okunabilir.
 
 ### Kur
 
@@ -126,11 +127,13 @@ came up afterwards, and prints the hand-over report when the job is done.
 | | Windows, Linux, macOS | Android |
 |---|---|---|
 | Discovery, port scan, ONVIF | ✅ | ✅ |
-| MAC address and vendor | ✅ | ❌ |
-| Device names, notes, photos | ✅ | ❌ |
+| MAC address and vendor | ✅ | Only for devices that state it |
+| Device names, notes, photos | ✅ | For devices with a known MAC |
 | Switch port over LLDP/CDP | ✅ (needs [Npcap](https://npcap.com) on Windows) | ❌ |
 
-Android does not let apps read MAC addresses; NetTara says so on screen.
+Android does not let apps read the network's MAC list. On a phone, only devices
+that state their own MAC (Windows, Ubiquiti, many cameras) and, with SNMP on,
+the router's table can be read.
 
 ### Install and build
 

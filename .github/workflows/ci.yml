@@ -93,6 +93,13 @@ jobs:
           cache: true
 
       - run: flutter pub get
+
+      # Soket ve komut çıktıları işletim sistemine göre değişir; tarama
+      # motoru asıl kullanıldığı sistemde de sınanır.
+      - name: Tarama testleri
+        if: matrix.target == 'windows' || matrix.target == 'macos'
+        run: flutter test --no-pub test/services test/utils
+
       - name: Derle
         run: ${{ matrix.build }}
 

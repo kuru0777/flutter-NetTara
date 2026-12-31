@@ -6,7 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nettara/services/probes/netbios_probe.dart';
 
 /// Windows'un verdiği yanıtın aynısı: ad listesi ve ardından istatistik.
-Uint8List answer(List<(String, int, bool)> names) => Uint8List.fromList([
+Uint8List answer(
+  List<(String, int, bool)> names, {
+  List<int> mac = const [0, 0, 0, 0, 0, 0],
+}) => Uint8List.fromList([
   0x4E, 0x54, 0x84, 0x00, 0, 0, 0, 1, 0, 0, 0, 0, //
   0x20, ...ascii.encode('CK${'A' * 30}'), 0x00,
   0x00, 0x21, 0x00, 0x01, 0, 0, 0, 0, 0, 65, //
@@ -17,7 +20,8 @@ Uint8List answer(List<(String, int, bool)> names) => Uint8List.fromList([
     if (group) 0x84 else 0x04,
     0x00,
   ],
-  ...List.filled(46, 0),
+  ...mac,
+  ...List.filled(40, 0),
 ]);
 
 void main() {
@@ -27,21 +31,27 @@ void main() {
       ('KASA-1', 0x20, false),
       ('KASA-1', 0x00, false),
     ]);
-    expect(NetbiosProbe.parseName(data), 'KASA-1');
+    expect(NetbiosProbe.parseAnswer(data)!.name, 'KASA-1');
+    expect(NetbiosProbe.parseAnswer(data)!.mac, isNull, reason: 'Samba sıfır');
+    final windows = answer(
+      [('KASA-1', 0x00, false)],
+      mac: [0x00, 0x00, 0x5E, 0x00, 0x53, 0x01],
+    );
+    expect(NetbiosProbe.parseAnswer(windows)!.mac, '00:00:5e:00:53:01');
   });
 
   test('ad yoksa ya da paket bozuksa null', () {
-    expect(NetbiosProbe.parseName(answer([('GRUP', 0x00, true)])), isNull);
+    expect(NetbiosProbe.parseAnswer(answer([('GRUP', 0x00, true)])), isNull);
     final good = answer([('KASA-1', 0x00, false)]);
     for (var length = 0; length < 70; length++) {
       expect(
-        NetbiosProbe.parseName(Uint8List.sublistView(good, 0, length)),
+        NetbiosProbe.parseAnswer(Uint8List.sublistView(good, 0, length)),
         isNull,
         reason: '$length bayt',
       );
     }
     // Soru paketinin kendisi yanıt sayılmaz.
-    expect(NetbiosProbe.parseName(NetbiosProbe.buildQuery()), isNull);
+    expect(NetbiosProbe.parseAnswer(NetbiosProbe.buildQuery()), isNull);
   });
 
   test('sorulan adresin yanıtı ada bağlanır', () async {
@@ -62,6 +72,6 @@ void main() {
     });
 
     final names = await NetbiosProbe(port: server.port).namesOf(['127.0.0.1']);
-    expect(names, {'127.0.0.1': 'DEPO-PC'});
+    expect(names['127.0.0.1']!.name, 'DEPO-PC');
   });
 }

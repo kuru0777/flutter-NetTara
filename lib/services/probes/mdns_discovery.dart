@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
+import '../../utils/mac_text.dart';
 import 'multicast_socket.dart';
 
 /// mDNS (Bonjour/Zeroconf) yanıtından çıkarılan cihaz sinyali.
@@ -48,6 +49,21 @@ class MdnsResponse {
     }
     return null;
   }
+
+  /// Adın yanına yazılan MAC adresi (`A1B2C3D4E5F6@Salon`,
+  /// `kasa [00:11:…]`).
+  String? get mac {
+    for (final instance in instanceNames) {
+      final match = _macInName.firstMatch(instance);
+      final mac = macFromText(match?.group(1) ?? match?.group(2) ?? '');
+      if (mac != null) return mac;
+    }
+    return null;
+  }
+
+  static final _macInName = RegExp(
+    r'^([0-9A-Fa-f]{12})@|\[([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5})\]',
+  );
 
   MdnsResponse merge(MdnsResponse other) {
     return MdnsResponse(
@@ -146,7 +162,7 @@ class MdnsDiscovery {
         found[response.ip] = existing == null
             ? response
             : existing.merge(response);
-      });
+      }, onError: (Object _) {});
 
       final query = buildQuery(serviceProtocols.keys);
       for (var attempt = 0; attempt < retries; attempt++) {

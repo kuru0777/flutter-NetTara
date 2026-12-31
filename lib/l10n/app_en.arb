@@ -251,8 +251,8 @@
       }
     }
   },
-  "mobileLimitTitle": "MAC addresses are hidden on phones",
-  "mobileLimitBody": "Android does not let apps read the ARP table. Devices and ports are found, but MAC addresses and vendor names stay empty. Scan from a computer to see them.",
+  "mobileLimitTitle": "Most MAC addresses are hidden on phones",
+  "mobileLimitBody": "Android does not let apps read the ARP table. MAC addresses and vendors appear only for devices that state them: Windows, Ubiquiti, many cameras. If your router has SNMP enabled, turning it on in settings can read them all. Scan from a computer for the full list.",
   "webLimitBody": "Browsers have no raw network access, so NetTara cannot scan here.",
   "noticePcapMissing": "Switch neighbours could not be read: Npcap is not installed. Get it from npcap.com and tick \"WinPcap API-compatible Mode\".",
   "noticePcapFailed": "Switch neighbours could not be read: {x}",
@@ -305,10 +305,11 @@
     }
   },
   "unknownWhy": "This device did not introduce itself, so its type is unknown.",
-  "unknownWhyPhone": "This device did not introduce itself. A phone cannot read MAC addresses, so the vendor is missing too; scanning the same network from a computer usually reveals it.",
+  "unknownWhyPhone": "This device did not introduce itself. The phone could not read its MAC address, so the vendor is missing too; scanning the same network from a computer usually reveals it.",
   "reportOutside": "Outside the scanned network",
   "reportOutsideNote": "The addresses of these devices do not belong to the scanned network. They showed up because they announced themselves; their web pages may not open from this network.",
   "outsideNetwork": "The address of this device does not belong to the scanned network. It showed up because it announced itself; its web page may not open from this network.",
+  "noticeDiscoverySilent": "No camera, printer or router answered the discovery requests. Windows Firewall may be blocking NetTara, so some cameras can be missing. Allow NetTara in the firewall settings and scan again.",
   "openWeb": "Open web page",
   "copyRtsp": "Copy RTSP address",
   "rtspLabel": "RTSP address",
@@ -650,7 +651,7 @@
   "settingsLldp": "Find the switch port with LLDP/CDP",
   "settingsLldpHint": "Learns which switch and port you are plugged into. Listens for about 45 seconds and needs Npcap on Windows.",
   "settingsDesktopOnly": "Computer only",
-  "settingsSnmp": "Read the switch model with SNMP",
+  "settingsSnmp": "Read the switch model and MAC list with SNMP",
   "settingsSnmpHint": "It can raise alarms on company networks. Read the warning first.",
   "snmpDialogTitle": "Turn on SNMP queries?",
   "snmpDialogBody": "Requests are sent to devices with the community name \"public\". Security software on company networks may treat this as an attempt at unauthorised access. Turn it on only where you may scan, and tell the customer first.",

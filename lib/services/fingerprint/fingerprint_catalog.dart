@@ -33,6 +33,10 @@ enum FingerprintRuleType {
 
   /// Hiç açık port bulunmaması.
   noOpenPorts,
+
+  /// Açık portu olmayan cihazın MAC'i yazılımca üretilmiş; telefonlar
+  /// izlenmemek için böyle yapar.
+  randomMac,
 }
 
 FingerprintRuleType? _parseRuleType(String raw) {

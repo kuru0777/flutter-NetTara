@@ -674,13 +674,13 @@ abstract class AppLocalizations {
   /// No description provided for @mobileLimitTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Telefonda MAC adresi görünmez'**
+  /// **'Telefonda çoğu MAC adresi görünmez'**
   String get mobileLimitTitle;
 
   /// No description provided for @mobileLimitBody.
   ///
   /// In tr, this message translates to:
-  /// **'Android, uygulamalara ARP tablosunu göstermiyor. Cihazlar ve portlar bulunur ama MAC adresi ile üretici adı boş kalır. Onları görmek için bilgisayardan tara.'**
+  /// **'Android, uygulamalara ARP tablosunu göstermiyor. MAC adresi ve üretici yalnız kendini söyleyen cihazlarda çıkar: Windows, Ubiquiti, birçok kamera. Modemde SNMP açıksa ayarlardan açınca hepsi okunabilir. Eksiksiz liste için bilgisayardan tara.'**
   String get mobileLimitBody;
 
   /// No description provided for @webLimitBody.
@@ -872,7 +872,7 @@ abstract class AppLocalizations {
   /// No description provided for @unknownWhyPhone.
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihaz kendini tanıtmadı. Telefonda MAC adresi okunamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.'**
+  /// **'Bu cihaz kendini tanıtmadı. Telefon MAC adresini okuyamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.'**
   String get unknownWhyPhone;
 
   /// No description provided for @reportOutside.
@@ -892,6 +892,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu cihazın adresi taranan ağa ait değil. Kendini duyurduğu için göründü; web arayüzüne bu ağdan girilemeyebilir.'**
   String get outsideNetwork;
+
+  /// No description provided for @noticeDiscoverySilent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera, yazıcı ve modem duyurularının hiçbirine yanıt gelmedi. Windows Güvenlik Duvarı NetTara\'yı engelliyor olabilir; bazı kameralar bu yüzden eksik kalır. Güvenlik duvarı ayarlarında NetTara\'ya izin verip yeniden tara.'**
+  String get noticeDiscoverySilent;
 
   /// No description provided for @openWeb.
   ///
@@ -1856,7 +1862,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSnmp.
   ///
   /// In tr, this message translates to:
-  /// **'SNMP ile switch modelini oku'**
+  /// **'SNMP ile switch modelini ve MAC listesini oku'**
   String get settingsSnmp;
 
   /// No description provided for @settingsSnmpHint.

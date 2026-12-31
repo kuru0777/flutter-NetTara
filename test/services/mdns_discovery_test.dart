@@ -73,6 +73,25 @@ void main() {
     );
   });
 
+  test('addaki MAC okunur', () {
+    String? mac(String service, String instance) => MdnsDiscovery.parseResponse(
+      buildResponse([(service: service, instance: instance)]),
+      '192.168.50.8',
+    )!.mac;
+    expect(
+      mac('_raop._tcp.local', '00005E005301@Salon._raop._tcp.local'),
+      '00:00:5e:00:53:01',
+    );
+    expect(
+      mac(
+        '_workstation._tcp.local',
+        'depo [00:00:5e:00:53:02]._workstation._tcp.local',
+      ),
+      '00:00:5e:00:53:02',
+    );
+    expect(mac('_ipp._tcp.local', 'Brother HL-L2350._ipp._tcp.local'), isNull);
+  });
+
   group('mDNS DNS ayrıştırma', () {
     test('IPP yanıtını yazıcı protokolüne eşler', () {
       final packet = buildResponse([

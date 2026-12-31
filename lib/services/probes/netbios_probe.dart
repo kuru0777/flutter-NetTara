@@ -2,7 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../utils/mac_text.dart';
 import 'udp_query.dart';
+
+/// NetBIOS yanıtındaki ad ve MAC adresi.
+typedef NetbiosAnswer = ({String name, String? mac});
 
 /// Windows bilgisayarların adını sorar (NetBIOS ad servisi, UDP 137).
 ///
@@ -18,14 +22,14 @@ class NetbiosProbe {
   final int port;
 
   /// Yanıt veren adresler ve bilgisayar adları.
-  Future<Map<String, String>> namesOf(
+  Future<Map<String, NetbiosAnswer>> namesOf(
     Iterable<String> ips, {
     bool Function()? isCancelled,
   }) => askEach(
     ips,
     port: port,
     query: buildQuery(),
-    parse: parseName,
+    parse: parseAnswer,
     timeout: timeout,
     isCancelled: isCancelled,
   );
@@ -41,9 +45,11 @@ class NetbiosProbe {
     0x00, 0x01, // IN
   ]);
 
-  /// Yanıttaki bilgisayar adı; bozuksa ya da ad yoksa null.
+  /// Yanıttaki bilgisayar adı ve kartın MAC adresi; ad yoksa null.
+  ///
+  /// Adres, ad listesinden sonraki ilk 6 bayttır. Samba burayı sıfır yazar.
   @visibleForTesting
-  static String? parseName(Uint8List data) {
+  static NetbiosAnswer? parseAnswer(Uint8List data) {
     // Başlık (12) + ad + tür, sınıf, süre, uzunluk (10) + ad sayısı (1).
     if (data.length < 12 || data[2] & 0x80 == 0) return null;
     var offset = 12;
@@ -60,13 +66,19 @@ class NetbiosProbe {
     final count = data[offset + 10];
     offset += 11;
 
+    final macAt = offset + count * 18;
+    final mac = macAt + 6 > data.length
+        ? null
+        : macFromBytes(data.sublist(macAt, macAt + 6));
     for (var i = 0; i < count; i++, offset += 18) {
       if (offset + 18 > data.length) return null;
       final suffix = data[offset + 15];
       final isGroup = data[offset + 16] & 0x80 != 0;
       if (suffix != 0x00 || isGroup) continue;
       final name = latin1.decode(data.sublist(offset, offset + 15)).trim();
-      if (name.isNotEmpty && !name.codeUnits.any((c) => c < 0x20)) return name;
+      if (name.isNotEmpty && !name.codeUnits.any((c) => c < 0x20)) {
+        return (name: name, mac: mac);
+      }
     }
     return null;
   }

@@ -9,7 +9,9 @@ import 'package:nettara/models/poe_calculator.dart';
 import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/platform_capabilities.dart';
+import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
+import 'package:nettara/ui/screens/history_detail_screen.dart';
 import 'package:nettara/ui/screens/poe_calculator_screen.dart';
 import 'package:nettara/ui/screens/topology_screen.dart';
 import 'package:nettara/ui/widgets/device_detail.dart';
@@ -197,5 +199,30 @@ void main() {
     await shoot(tester, 'phone-addresses', app, const HomeScreen());
     app.container.read(mapViewProvider.notifier).set(MapView.links);
     await shoot(tester, 'phone-links', app, const HomeScreen());
+  });
+
+  testWidgets('kayıtlı tarama', (tester) async {
+    final app = await demoApp();
+    final screen = HistoryDetailScreen(scan: demoScans.first);
+    await shoot(tester, 'phone-history-map', app, screen);
+    for (final (name, label) in const [
+      ('devices', 'Cihazlar'),
+      ('links', 'Bağlantılar'),
+      ('addresses', 'Adresler'),
+    ]) {
+      await shoot(
+        tester,
+        'phone-history-$name',
+        app,
+        screen,
+        before: () async {
+          final chip = find.byWidgetPredicate(
+            (w) => w is NtChip && w.label == label,
+          );
+          await tester.ensureVisible(chip);
+          await tester.tap(chip);
+        },
+      );
+    }
   });
 }

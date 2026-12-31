@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "description": "NetTara cihaz parmak izi kataloğu. Kurallar toplamalı puanlanır: her eşleşen kural puanını ekler, toplam 100'de sınırlanır. 100 puan yalnızca cihazın kendini protokol düzeyinde tanıttığı durumlarda (ONVIF/RTSP/SNMP/LLDP/CDP yanıtı) oluşur.",
   "ruleTypes": {
     "vendor": "Üretici adında geçen anahtar kelimeler (küçük harf, içerir)",
@@ -8,7 +8,8 @@
     "portAll": "Listedeki portların tamamı açık",
     "hostname": "Cihaz adına uygulanan regex desenleri",
     "banner": "Toplanan HTTP/RTSP/SNMP banner metnine uygulanan regex desenleri",
-    "protocol": "Bir keşif protokolünün cihazı doğruladığı durum"
+    "protocol": "Bir keşif protokolünün cihazı doğruladığı durum",
+    "randomMac": "Açık portu yok ve MAC adresi rastgele üretilmiş"
   },
   "classes": [
     {
@@ -222,7 +223,7 @@
         {
           "type": "hostname",
           "patterns": ["^econet", "^(rg-)?egw?\\d{3}", "^vmg\\d", "^archer", "^dsl-", "^hg\\d{3}", "^zxh"],
-          "score": 60,
+          "score": 70,
           "reason": "Cihaz adı bir modem ya da yönlendirici modeli",
           "reasonEn": "The device name is a modem or router model"
         },
@@ -461,6 +462,13 @@
       "id": "computer",
       "rules": [
         {
+          "type": "portAny",
+          "values": [445],
+          "score": 15,
+          "reason": "Windows dosya paylaşımı (445) açık",
+          "reasonEn": "Windows file sharing (445) is open"
+        },
+        {
           "type": "protocol",
           "values": ["self_computer"],
           "score": 100,
@@ -525,6 +533,12 @@
     {
       "id": "mobile_device",
       "rules": [
+        {
+          "type": "randomMac",
+          "score": 20,
+          "reason": "MAC adresi rastgele, telefonlar böyle yapar",
+          "reasonEn": "The MAC address is random, as phones do"
+        },
         {
           "type": "hostname",
           "patterns": ["adli-kisiye-ait", "^huawei[_-](y|p|mate|nova)", "^(poco|redmi|oppo|vivo|realme|oneplus|honor|pixel)[-_ ]", "^sm-[a-z]\\d{3}"],

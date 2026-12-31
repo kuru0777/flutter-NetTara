@@ -75,6 +75,39 @@ class L2Neighbor {
   /// Komşuluk kaydının geçerlilik süresi (saniye).
   final int? ttl;
 
+  Map<String, dynamic> toMap() => {
+    'protocol': protocol.name,
+    'chassisId': chassisId,
+    'portId': portId,
+    'portDescription': portDescription,
+    'systemName': systemName,
+    'systemDescription': systemDescription,
+    'platform': platform,
+    'capabilities': [for (final c in capabilities) c.name],
+    'managementIps': managementIps,
+    'vlan': vlan,
+    'ttl': ttl,
+  };
+
+  factory L2Neighbor.fromMap(Map<String, dynamic> map) => L2Neighbor(
+    protocol:
+        L2DiscoveryProtocol.values.asNameMap()[map['protocol']] ??
+        L2DiscoveryProtocol.lldp,
+    chassisId: map['chassisId'] as String?,
+    portId: map['portId'] as String?,
+    portDescription: map['portDescription'] as String?,
+    systemName: map['systemName'] as String?,
+    systemDescription: map['systemDescription'] as String?,
+    platform: map['platform'] as String?,
+    capabilities: {
+      for (final name in map['capabilities'] as List? ?? const [])
+        ?L2Capability.values.asNameMap()[name],
+    },
+    managementIps: [...?(map['managementIps'] as List?)?.whereType<String>()],
+    vlan: map['vlan'] as int?,
+    ttl: map['ttl'] as int?,
+  );
+
   bool get isSwitch => capabilities.contains(L2Capability.bridge);
   bool get isRouter => capabilities.contains(L2Capability.router);
   bool get isAccessPoint => capabilities.contains(L2Capability.wlanAccessPoint);

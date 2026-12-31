@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../utils/mac_text.dart';
 import 'multicast_socket.dart';
 
 /// ONVIF WS-Discovery ile bulunan bir cihaz.
@@ -15,7 +16,15 @@ class OnvifDevice {
     this.manufacturer,
     this.serviceUrls = const [],
     this.scopes = const [],
+    this.mac,
+    this.possibleMac,
   });
+
+  /// `onvif://www.onvif.org/MAC/...` kapsamı.
+  final String? mac;
+
+  /// Cihaz kimliğinin (UUID) sonundaki adres.
+  final String? possibleMac;
 
   final String ip;
 
@@ -110,7 +119,7 @@ class OnvifDiscovery {
         final payload = utf8.decode(datagram.data, allowMalformed: true);
         final device = parseProbeMatch(payload, datagram.address.address);
         if (device != null) found[device.ip] = device;
-      });
+      }, onError: (Object _) {});
 
       for (var attempt = 0; attempt < retries; attempt++) {
         if (isCancelled?.call() ?? false) break;
@@ -147,6 +156,11 @@ class OnvifDiscovery {
     return found.values.toList(growable: false);
   }
 
+  // Kimlik ProbeMatch içindedir; başlıktaki mesaj numarası da UUID taşır.
+  static final _endpointRegex = RegExp(
+    r'<[^>]*EndpointReference[^>]*>\s*<[^>]*Address[^>]*>([^<]+)<',
+    caseSensitive: false,
+  );
   static final _xAddrsRegex = RegExp(
     r'<[^>]*XAddrs[^>]*>([^<]+)<',
     caseSensitive: false,
@@ -194,6 +208,10 @@ class OnvifDiscovery {
       manufacturer: _scopeValue(scopes, 'hardware'),
       serviceUrls: serviceUrls,
       scopes: scopes,
+      mac: macFromText(
+        _scopeValue(scopes, 'MAC') ?? _scopeValue(scopes, 'mac') ?? '',
+      ),
+      possibleMac: macFromUuid(_endpointRegex.firstMatch(xml)?.group(1) ?? ''),
     );
   }
 
