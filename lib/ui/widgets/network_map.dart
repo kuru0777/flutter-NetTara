@@ -344,9 +344,18 @@ class _LinesPainter extends CustomPainter {
     final outer = size.shortestSide / 2;
     final ring = Paint()
       ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
       ..color = colors.mapLine.withValues(alpha: 0.3);
     for (final fraction in const [0.38, 0.68, 0.98]) {
-      canvas.drawCircle(center, outer * fraction, ring);
+      // drawCircle, yarıçapı 256'yı aşınca bazı ekran kartlarında halkanın
+      // dışını da boyuyor; iki yaydan kurulan yol boyamıyor.
+      final box = Rect.fromCircle(center: center, radius: outer * fraction);
+      canvas.drawPath(
+        Path()
+          ..arcTo(box, 0, math.pi, true)
+          ..arcTo(box, math.pi, math.pi, false),
+        ring,
+      );
     }
     if (progress case final value?) _beam(canvas, center, outer * 0.98, value);
 
@@ -389,11 +398,12 @@ class _LinesPainter extends CustomPainter {
     final angle = -math.pi / 2 + value * 2 * math.pi;
     final trail = math.min(value * 2 * math.pi, math.pi / 2.4);
     final box = Rect.fromCircle(center: center, radius: radius);
-    if (trail > 0.01) {
+    if (trail > 0.02) {
       canvas.drawArc(
         box,
-        angle - trail,
-        trail,
+        // Geçişin tam başladığı kenar noktalı görünmesin.
+        angle - trail + 0.01,
+        trail - 0.01,
         true,
         Paint()
           ..shader = SweepGradient(
