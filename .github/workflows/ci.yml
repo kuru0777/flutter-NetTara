@@ -95,6 +95,27 @@ jobs:
       - name: Derle
         run: ${{ matrix.build }}
 
+      - name: Windows paketi eksiksiz mi
+        if: matrix.target == 'windows'
+        shell: pwsh
+        run: |
+          $dir = 'build/windows/x64/runner/Release'
+          Get-ChildItem $dir | Format-Table Name, Length
+          foreach ($file in 'NetTara.exe', 'flutter_windows.dll', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            if (-not (Test-Path "$dir/$file")) { throw "$file eksik" }
+          }
+          (Get-Item "$dir/NetTara.exe").VersionInfo | Format-List CompanyName, ProductVersion
+
+      - name: APK bilgisi ve izinleri
+        if: matrix.target == 'android'
+        run: |
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump badging build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
+            | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|application-label:)" | tee badging.txt
+          grep -q "targetSdkVersion:'36'" badging.txt
+          ! grep -q "LOCATION" badging.txt
+          ls -la build/app/outputs/flutter-apk
+
       # Derleme çıktısı indirilebilir yapıt olur. PR'larda Android ve Windows
       # da yüklenir ki değişiklik birleşmeden gerçek cihazda denenebilsin.
       - name: Yapıtları yükle
