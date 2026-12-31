@@ -109,6 +109,15 @@ class DeviceDetailView extends ConsumerWidget {
               NtField(name: t.fieldFirstSeen, value: _date.format(seen)),
             if (live.lastSeen case final seen?)
               NtField(name: t.fieldLastSeen, value: _date.format(seen)),
+            if (classification.isUnknown && !live.hasKnownVendor) ...[
+              const SizedBox(height: 8),
+              Text(
+                ref.watch(platformCapabilitiesProvider).isMobile
+                    ? t.unknownWhyPhone
+                    : t.unknownWhy,
+                style: NtText.small.copyWith(color: c.textSoft),
+              ),
+            ],
           ],
         ),
         if (!classification.isUnknown && classification.evidence.isNotEmpty)

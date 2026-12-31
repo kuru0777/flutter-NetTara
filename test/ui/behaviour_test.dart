@@ -9,6 +9,7 @@ import 'package:nettara/models/scan_history_model.dart';
 import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/platform_capabilities.dart';
+import 'package:nettara/ui/design/device_visuals.dart';
 import 'package:nettara/ui/design/nt_icons.dart';
 import 'package:nettara/ui/home_screen.dart';
 import 'package:nettara/ui/screens/comparison_screen.dart';
@@ -18,6 +19,7 @@ import 'package:nettara/ui/screens/topology_screen.dart';
 import 'package:nettara/ui/widgets/change_list.dart';
 import 'package:nettara/ui/widgets/device_detail.dart';
 import 'package:nettara/ui/widgets/device_list.dart';
+import 'package:nettara/ui/widgets/network_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../support/demo.dart';
@@ -535,6 +537,72 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('192.168.50.126'), findsOneWidget);
     });
+  });
+
+  group('Türler tarama biterken gelince', () {
+    // Gerçek telefonda görüldü: başlık "1 switch, 1 yazıcı" derken harita
+    // bütün cihazları soru işaretiyle çizmeye devam ediyordu.
+    ScanProgress at(ScanPhase phase, List<Device> devices) =>
+        ScanProgress(phase: phase, devices: devices);
+    final bare = [
+      for (final d in demoDevices)
+        d.copyWith(classification: DeviceClassification.unknown),
+    ];
+
+    testWidgets('harita simgeleri yenilenir', (tester) async {
+      final app = await pump(
+        tester,
+        const HomeScreen(),
+        progress: at(ScanPhase.discovering, bare),
+      );
+      Finder onMap(IconData icon) => find.descendant(
+        of: find.byType(NetworkMap),
+        matching: find.byIcon(icon),
+      );
+      expect(onMap(DeviceClass.printer.icon), findsNothing);
+      app.controller.emit(at(ScanPhase.completed, demoDevices));
+      await tester.pumpAndSettle();
+      expect(onMap(DeviceClass.printer.icon), findsOneWidget);
+      expect(onMap(DeviceClass.managedSwitch.icon), findsOneWidget);
+    });
+
+    testWidgets('bilgisayarda açık duran ayrıntı yenilenir', (tester) async {
+      final app = await pump(
+        tester,
+        const HomeScreen(),
+        size: const Size(1366, 768),
+        progress: at(ScanPhase.discovering, bare),
+      );
+      app.container
+          .read(selectedDeviceKeyProvider.notifier)
+          .set(deviceSelectionKey(bare[5]));
+      await tester.pumpAndSettle();
+      Finder inDetail(String text) => find.descendant(
+        of: find.byType(DeviceDetailView),
+        matching: find.textContaining(text),
+      );
+      expect(inDetail('IP kamera'), findsNothing);
+      app.controller.emit(at(ScanPhase.completed, demoDevices));
+      await tester.pumpAndSettle();
+      expect(inDetail('IP kamera'), findsWidgets);
+    });
+  });
+
+  testWidgets('tanınmayan cihaz nedenini söyler, bildiği adı gösterir', (
+    tester,
+  ) async {
+    final device = demoDevice(77, withMac: false).copyWith(
+      classification: DeviceClassification.unknown.copyWith(model: 'DVR-04'),
+    );
+    await pump(
+      tester,
+      detail(device),
+      capabilities: PlatformCapabilities.mobile,
+      size: tall,
+    );
+    expect(find.text('DVR-04'), findsWidgets);
+    expect(find.textContaining('kendini tanıtmadı'), findsOneWidget);
+    expect(find.textContaining('bilgisayardan tararsan'), findsOneWidget);
   });
 
   group('Harita', () {

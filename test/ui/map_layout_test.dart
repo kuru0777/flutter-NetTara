@@ -83,6 +83,66 @@ void main() {
     expect(drawn, lessThan(60));
   });
 
+  test('tek tür varsa cihazlar küme açmadan modemi çevreler', () {
+    final devices = [for (var i = 2; i < 12; i++) demoDevice(i)];
+    final layout = MapLayout.build(devices: devices, size: phone);
+    expect(layout.nodes.where((n) => n.isGroup), isEmpty);
+    final xs = [for (final n in layout.nodes.skip(1)) n.center.dx];
+    expect(xs.any((x) => x < phone.width * 0.3), isTrue);
+    expect(xs.any((x) => x > phone.width * 0.7), isTrue);
+  });
+
+  for (final size in [phone, desktop]) {
+    test('adres, öbür yanı boşken çizginin üstüne yazılmaz ($size)', () {
+      final layout = MapLayout.build(devices: demoDevices, size: size);
+      final byId = {for (final n in layout.nodes) n.id: n};
+      final crossed = <String>[];
+      for (final n in layout.nodes) {
+        final parent = byId[n.parentId];
+        if (parent == null || n.device == null) continue;
+        final label = MapLayout.labelRect(
+          n.center,
+          n.radius,
+          above: n.labelAbove,
+        );
+        final bend = MapLayout.bendOf(parent.center, n.center);
+        for (var t = 0.0; t < 1; t += 0.02) {
+          final p =
+              parent.center * ((1 - t) * (1 - t)) +
+              bend * (2 * t * (1 - t)) +
+              n.center * (t * t);
+          if (!label.contains(p)) continue;
+          // Dar alanda öbür yan da doluysa yazı çizgide kalabilir.
+          final other = MapLayout.labelRect(
+            n.center,
+            n.radius,
+            above: !n.labelAbove,
+          );
+          final free =
+              other.top >= 0 &&
+              !layout.nodes.any(
+                (o) =>
+                    o.id != n.id &&
+                    (Rect.fromCircle(
+                          center: o.center,
+                          radius: o.radius - 2,
+                        ).overlaps(other) ||
+                        o.device != null &&
+                            MapLayout.labelRect(
+                              o.center,
+                              o.radius,
+                              above: o.labelAbove,
+                            ).overlaps(other)),
+              );
+          if (free) crossed.add(n.id);
+          break;
+        }
+      }
+      expect(crossed, isEmpty);
+      expect(layout.nodes.any((n) => n.labelAbove), isTrue);
+    });
+  }
+
   test('aynı ağ her zaman aynı yere çizilir', () {
     List<Offset> centers() => [
       for (final n in MapLayout.build(devices: demoDevices, size: phone).nodes)

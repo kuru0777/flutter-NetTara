@@ -34,7 +34,7 @@ gelmediğini gösterir, iş bitince müşteriye bırakılacak raporu çıkarır.
   ayrı görünür, en uzun boş aralık altında yazar. Bir kareye dokununca o
   adresteki cihaz açılır.
 - **Cihaz tanıma:** Kamera, kayıt cihazı, switch, modem, yazıcı ve diğerlerini
-  üretici, port, ONVIF, mDNS ve (açarsan) SNMP bilgisinden ayırır. Neden öyle
+  üretici, port, ONVIF, mDNS, UPnP ve (açarsan) SNMP bilgisinden ayırır. Neden öyle
   dediğini de yazar.
 - **Ne değişti:** İki tarama arasında gelen, giden, adresi değişen cihazları ve
   yeni açılan portları listeler. NetTara açıkken ağı aralıklarla kendisi de
@@ -110,7 +110,7 @@ came up afterwards, and prints the hand-over report when the job is done.
 - **Address panel:** all 256 addresses at a glance, with the longest free
   range spelled out. Tap a cell to open the device on it.
 - **Device identification:** tells cameras, recorders, switches, routers,
-  printers and others apart from vendor, ports, ONVIF, mDNS and (opt-in) SNMP,
+  printers and others apart from vendor, ports, ONVIF, mDNS, UPnP and (opt-in) SNMP,
   and says why it thinks so.
 - **What changed:** devices that joined, left or moved, and newly opened ports,
   between any two scans. It can rescan on an interval while the app is open.

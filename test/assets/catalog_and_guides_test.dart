@@ -77,18 +77,28 @@ void main() {
       }
     });
 
-    test('protokol kuralları 100 puan verir', () {
-      // Protokol doğrulaması "kesin" anlamına gelir; daha düşük puan
-      // sonucu "olası" gösterir ve kanıtı zayıflatır.
+    test('kesin kimlik 100 puan, dolaylı duyuru daha az verir', () {
+      // 100 "doğrulandı" diye gösterilir: yalnız cihazın türünü kendisinin
+      // söylediği protokoller alır. Dosya paylaşımı ya da UPnP hizmeti türü
+      // düşündürür ama kanıtlamaz.
+      const indirect = {
+        'netbios',
+        'mdns_computer',
+        'mdns_apple_mobile',
+        'mdns_homekit',
+        'mdns_axis',
+        'ssdp_router',
+        'ssdp_media',
+        'ssdp_printer',
+      };
       for (final entry in catalog.classes) {
         for (final rule in entry.rules) {
           if (rule.type != FingerprintRuleType.protocol) continue;
+          final weak = rule.values.any(indirect.contains);
           expect(
             rule.score,
-            100,
-            reason:
-                '${entry.deviceClass.id}: protokol doğrulaması kesin sonuç '
-                'vermeli',
+            weak ? lessThan(100) : 100,
+            reason: '${entry.deviceClass.id}: ${rule.values}',
           );
         }
       }
@@ -117,8 +127,16 @@ void main() {
 
       expect(
         catalogProtocols,
-        containsAll(MdnsDiscovery.serviceProtocols.values.toSet()),
-        reason: 'mDNS protokol etiketi katalogda tanımsız',
+        containsAll({
+          ...MdnsDiscovery.serviceProtocols.values,
+          'ssdp_router',
+          'ssdp_media',
+          'ssdp_printer',
+          'netbios',
+          'self_mobile',
+          'self_computer',
+        }),
+        reason: 'keşif etiketi katalogda tanımsız',
       );
     });
 
@@ -142,6 +160,54 @@ void main() {
         signals: const DeviceSignals(confirmedProtocols: {'mdns_googlecast'}),
       );
       expect(media.deviceClass, DeviceClass.mediaDevice);
+    });
+
+    test('telefonda, MAC olmadan kendini tanıtanlar tür alır', () {
+      final classifier = DeviceClassifier(catalog);
+      DeviceClass shown(DeviceSignals signals, {List<int> ports = const []}) =>
+          classifier
+              .classifyAll(
+                [
+                  Device(
+                    ip: '192.168.50.9',
+                    mac: '',
+                    vendor: 'Bilinmiyor',
+                    arpType: ArpEntryType.unknown,
+                    openPorts: ports,
+                  ),
+                ],
+                signalsByIp: {'192.168.50.9': signals},
+              )
+              .single
+              .classification
+              .shownClass;
+
+      DeviceSignals said(String protocol, {String? name, String text = ''}) =>
+          DeviceSignals(
+            confirmedProtocols: {protocol},
+            hostname: name,
+            banners: [text],
+          );
+      expect(shown(said('self_mobile')), DeviceClass.mobileDevice);
+      expect(shown(said('self_computer')), DeviceClass.computer);
+      expect(shown(said('netbios', name: 'KASA-1')), DeviceClass.computer);
+      expect(shown(said('ssdp_media')), DeviceClass.mediaDevice);
+      expect(shown(said('ssdp_router')), DeviceClass.router);
+      // Paylaşımlı yazıcı ve depolama da NetBIOS yanıtı verir.
+      expect(
+        shown(said('netbios', name: 'BRN001'), ports: [80, 9100]),
+        DeviceClass.printer,
+      );
+      expect(
+        shown(said('netbios', name: 'YEDEK', text: 'Synology DiskStation')),
+        DeviceClass.nas,
+      );
+      // Hiçbir şey söylemeyene tür uydurulmaz.
+      expect(shown(const DeviceSignals()), DeviceClass.unknown);
+      expect(
+        shown(const DeviceSignals(banners: ['Server: nginx']), ports: [80]),
+        DeviceClass.unknown,
+      );
     });
 
     test('regex desenleri derlenebilir', () {

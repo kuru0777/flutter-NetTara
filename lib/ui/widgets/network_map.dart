@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/labels.dart';
@@ -52,6 +51,8 @@ class NetworkMap extends StatefulWidget {
   State<NetworkMap> createState() => _NetworkMapState();
 }
 
+const _labelHeight = MapLayout.labelHeight;
+
 class _NetworkMapState extends State<NetworkMap>
     with SingleTickerProviderStateMixin {
   late final AnimationController _move = AnimationController(
@@ -74,7 +75,7 @@ class _NetworkMapState extends State<NetworkMap>
     final old = _layout;
     if (old != null &&
         old.size == size &&
-        listEquals(_builtFor, widget.devices)) {
+        identical(_builtFor, widget.devices)) {
       return old;
     }
     final next = MapLayout.build(
@@ -86,7 +87,9 @@ class _NetworkMapState extends State<NetworkMap>
         old == null ||
         old.size != size ||
         MediaQuery.of(context).disableAnimations;
-    if (still) {
+    if (old != null && _samePlaces(old, next)) {
+      // Yerler aynı, yalnız içerik yenilendi: süren hareket bölünmesin.
+    } else if (still) {
       _from = const {};
       _move.value = 1;
     } else {
@@ -102,6 +105,15 @@ class _NetworkMapState extends State<NetworkMap>
     _layout = next;
     _builtFor = widget.devices;
     return next;
+  }
+
+  static bool _samePlaces(MapLayout a, MapLayout b) {
+    if (a.nodes.length != b.nodes.length) return false;
+    for (final (i, node) in a.nodes.indexed) {
+      final other = b.nodes[i];
+      if (node.id != other.id || node.center != other.center) return false;
+    }
+    return true;
   }
 
   Offset _positionOf(MapNode node) {
@@ -229,7 +241,7 @@ class _NetworkMapState extends State<NetworkMap>
 
     return Positioned(
       left: center.dx - width / 2,
-      top: center.dy - node.radius,
+      top: center.dy - node.radius - (node.labelAbove ? _labelHeight : 0),
       width: width,
       child: Tooltip(
         message: label,
@@ -248,6 +260,9 @@ class _NetworkMapState extends State<NetworkMap>
               opacity: faded ? 0.28 : 1,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                verticalDirection: node.labelAbove
+                    ? VerticalDirection.up
+                    : VerticalDirection.down,
                 children: [
                   _circle(c, node, type, selected),
                   if (device != null && !node.isRoot)
@@ -256,12 +271,12 @@ class _NetworkMapState extends State<NetworkMap>
                       textScaler: TextScaler.noScaling,
                       style: NtText.label.copyWith(
                         fontSize: 11,
-                        height: 1.25,
+                        height: _labelHeight / 11,
                         color: selected ? c.onField : c.onFieldSoft,
                         // Altından çizgi geçse de okunur.
                         shadows: [
-                          for (var i = 0; i < 3; i++)
-                            Shadow(color: c.field, blurRadius: 3),
+                          for (var i = 0; i < 5; i++)
+                            Shadow(color: c.field, blurRadius: 4),
                         ],
                       ),
                     ),
@@ -281,9 +296,14 @@ class _NetworkMapState extends State<NetworkMap>
         : node.isRoot
         ? c.onField
         : type!.color;
-    final icon = node.isRoot && node.device == null
+    // Ortadaki cihaz ağ geçididir; türü henüz okunmamışken de modem çizilir.
+    final icon = !node.isRoot
+        ? type!.icon
+        : node.device == null
         ? NtIcons.network
-        : (type ?? DeviceClass.router).icon;
+        : type == DeviceClass.unknown
+        ? DeviceClass.router.icon
+        : type!.icon;
     final Widget content = node.device != null || node.isRoot
         ? Icon(
             icon,
@@ -373,8 +393,7 @@ class _LinesPainter extends CustomPainter {
       if (parent == null) continue;
       final a = positionOf(parent);
       final b = positionOf(node);
-      final bend = Offset(b.dy - a.dy, a.dx - b.dx) * 0.1;
-      final middle = (a + b) / 2 + bend;
+      final middle = MapLayout.bendOf(a, b);
       final type = node.device?.classification.shownClass ?? node.deviceClass;
       final isHot = hot.contains(node.id);
       final faded = highlight != null && type != highlight;

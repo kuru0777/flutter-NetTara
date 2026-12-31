@@ -47,6 +47,69 @@ void main() {
     });
   });
 
+  group('Web sayfasından ad', () {
+    String page({String headers = '', String title = ''}) =>
+        'HTTP/1.1 200 OK\r\n$headers\r\n<title>$title</title>';
+
+    test('sayfa başlığı genel sunucu adından önce gelir', () {
+      expect(
+        BannerProbe.describe(
+          page(headers: 'Server: nginx\r\n', title: 'Archer C6'),
+        ),
+        'Archer C6',
+      );
+    });
+
+    test('genel başlıklar atlanır, parola penceresinin adı kullanılır', () {
+      for (final title in ['Login', 'index', '401 Unauthorized', 'Home']) {
+        expect(
+          BannerProbe.describe(
+            page(
+              headers:
+                  'Server: Boa/0.94\r\n'
+                  'WWW-Authenticate: Basic realm="DVR-04"\r\n',
+              title: title,
+            ),
+          ),
+          'DVR-04',
+          reason: title,
+        );
+      }
+    });
+
+    test('başka bir şey yoksa sunucu adı kalır', () {
+      expect(
+        BannerProbe.describe(page(headers: 'Server: lighttpd/1.4\r\n')),
+        'lighttpd/1.4',
+      );
+      expect(BannerProbe.describe(page(title: 'Login')), isNull);
+    });
+
+    test('yönlendirme yalnız aynı cihazda izlenir', () {
+      String? path(String location) => BannerProbe.redirectPath(
+        'HTTP/1.1 302 Found\r\nLocation: $location\r\n\r\n',
+        ip: '192.168.50.7',
+        port: 80,
+        secure: false,
+      );
+      expect(path('/doc/page/login.asp?x=1'), '/doc/page/login.asp?x=1');
+      expect(path('http://192.168.50.7/ui'), '/ui');
+      expect(path('https://192.168.50.7/ui'), isNull);
+      expect(path('http://192.168.50.8/ui'), isNull);
+      expect(path('http://example.com/ui'), isNull);
+      expect(path('/'), isNull);
+      expect(
+        BannerProbe.redirectPath(
+          'HTTP/1.1 200 OK\r\nLocation: /x\r\n\r\n',
+          ip: '192.168.50.7',
+          port: 80,
+          secure: false,
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('ONVIF ProbeMatch ayrıştırma', () {
     const probeMatch = '''
 <?xml version="1.0" encoding="UTF-8"?>

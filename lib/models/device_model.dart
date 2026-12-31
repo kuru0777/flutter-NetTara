@@ -134,11 +134,24 @@ class Device {
   /// MAC adresini karşılaştırma için normalize eder (ayraçsız, büyük harf).
   String get normalizedMac => mac.replaceAll(RegExp(r'[:-]'), '').toUpperCase();
 
+  /// Ekranda görünen her alan karşılaştırılır. Yalnız adres ve portlara
+  /// bakınca türü sonradan bulunan cihaz "aynı" sayılıyor, ekran eski
+  /// halinde kalıyordu.
   @override
   bool operator ==(Object other) =>
       other is Device &&
       other.normalizedMac == normalizedMac &&
       other.ip == ip &&
+      other.vendor == vendor &&
+      other.hostname == hostname &&
+      other.label == label &&
+      other.note == note &&
+      other.isOnline == isOnline &&
+      other.responseTimeMs == responseTimeMs &&
+      other.lastSeen == lastSeen &&
+      other.classification.deviceClass == classification.deviceClass &&
+      other.classification.score == classification.score &&
+      other.classification.model == classification.model &&
       listEquals(other.openPorts, openPorts);
 
   @override

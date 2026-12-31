@@ -15,6 +15,7 @@ class MapNode {
     this.device,
     this.deviceClass,
     this.count = 0,
+    this.labelAbove = false,
   });
 
   final String id;
@@ -28,6 +29,9 @@ class MapNode {
 
   /// Kümede kaç cihaz var; "+N" noktasında çizilmeyen cihaz sayısı.
   final int count;
+
+  /// Adres noktanın üstüne mi yazılır; çizgi alttan geliyorsa evet.
+  final bool labelAbove;
 
   bool get isRoot => parentId == null;
   bool get isGroup => device == null && deviceClass != null && !isRest;
@@ -49,8 +53,15 @@ class MapLayout {
 
   static const rootId = 'root';
 
+  /// Noktanın altına ya da üstüne yazılan adresin yüksekliği.
+  static const labelHeight = 14.0;
+
   /// Bu sayıdan az cihazı olan tür küme açmaz, doğrudan ortaya bağlanır.
   static const _groupFrom = 3;
+
+  /// Ağda tek tür varsa bu sayıya kadar cihaz küme açmadan modemin
+  /// çevresine dizilir; tek küme haritanın yarısını boş bırakıyordu.
+  static const _ringUpTo = 14;
 
   MapNode? nodeAt(Offset point, {double reach = 14}) {
     MapNode? best;
@@ -208,6 +219,7 @@ class MapLayout {
     }
 
     _relax(bodies, size);
+    _placeLabels(bodies);
     return MapLayout._([for (final b in bodies) b.toNode()], size);
   }
 
@@ -227,6 +239,14 @@ class MapLayout {
     for (final d in devices) {
       byClass.putIfAbsent(d.classification.shownClass, () => []).add(d);
     }
+    if (byClass.length == 1 && devices.length <= _ringUpTo) {
+      return [
+        for (final d
+            in byClass.values.single
+              ..sort((a, b) => IpUtils.compareIps(a.ip, b.ip)))
+          _Group(byClass.keys.single, [d], isHub: false),
+      ];
+    }
     final classes = byClass.keys.toList()
       ..sort((a, b) => a.index.compareTo(b.index));
     return [
@@ -242,9 +262,86 @@ class MapLayout {
     ];
   }
 
+  /// Bağlantı çizgisinin kıvrım noktası; çizim ve yazı yerleşimi aynı
+  /// eğriyi kullanır.
+  static Offset bendOf(Offset from, Offset to) =>
+      (from + to) / 2 + Offset(to.dy - from.dy, from.dx - to.dx) * 0.1;
+
+  /// Her adresi, çizgilere ve komşulara en az değen yana yazar: önce alta
+  /// bakar, orası kapalıysa üste alır.
+  static void _placeLabels(List<_Body> bodies) {
+    final byId = {for (final b in bodies) b.id: b};
+    final labelled = [
+      for (final b in bodies)
+        if (b.device != null && b.parentId != null) b,
+    ];
+    final lines = {
+      for (final b in bodies)
+        if (byId[b.parentId] case final parent?)
+          b.id: _curve(parent.center, b.center),
+    };
+
+    double cost(_Body body, bool above) {
+      final label = labelRect(body.center, body.radius, above: above);
+      if (label.top < 0) return double.infinity;
+      var total = 0.0;
+      for (final other in bodies) {
+        if (identical(other, body)) continue;
+        final circle = Rect.fromCircle(
+          center: other.center,
+          radius: other.radius - 2,
+        );
+        if (circle.overlaps(label)) total += 4;
+      }
+      for (final other in labelled) {
+        if (identical(other, body)) continue;
+        final taken = labelRect(
+          other.center,
+          other.radius,
+          above: other.labelAbove,
+        );
+        if (taken.overlaps(label)) total += 4;
+      }
+      lines.forEach((id, points) {
+        if (points.any(label.contains)) total += id == body.id ? 2 : 1;
+      });
+      return total;
+    }
+
+    // İkinci geçiş, ilk geçişte yer değiştiren komşuları hesaba katar.
+    for (var pass = 0; pass < 2; pass++) {
+      for (final body in labelled) {
+        body.labelAbove = cost(body, true) < cost(body, false);
+      }
+    }
+  }
+
+  /// Adres yazısının kapladığı alan.
+  static Rect labelRect(Offset center, double radius, {required bool above}) =>
+      Rect.fromCenter(
+        center: center.translate(
+          0,
+          (radius + labelHeight / 2) * (above ? -1 : 1),
+        ),
+        width: 28,
+        height: labelHeight,
+      );
+
+  static List<Offset> _curve(Offset a, Offset b) {
+    final bend = bendOf(a, b);
+    return [
+      for (var i = 1; i < 40; i++)
+        Offset.lerp(
+          Offset.lerp(a, bend, i / 40),
+          Offset.lerp(bend, b, i / 40),
+          i / 40,
+        )!,
+    ];
+  }
+
   /// Üst üste binen noktaları birbirinden iter, alanın içinde tutar.
   static void _relax(List<_Body> bodies, Size size) {
-    const label = 7.0;
+    const label = labelHeight / 2;
     const margin = 4.0;
     for (var step = 0; step < 160; step++) {
       var moved = false;
@@ -269,7 +366,11 @@ class MapLayout {
         final r = body.radius + margin;
         body.center = Offset(
           _clamp(body.center.dx, r, size.width - r),
-          _clamp(body.center.dy, r, size.height - r - label * 2),
+          _clamp(
+            body.center.dy,
+            r + labelHeight,
+            size.height - r - labelHeight,
+          ),
         );
       }
       if (!moved) break;
@@ -308,6 +409,7 @@ class _Body {
   final DeviceClass? deviceClass;
   final int count;
   final bool fixed;
+  bool labelAbove = false;
 
   MapNode toNode() => MapNode(
     id: id,
@@ -317,5 +419,6 @@ class _Body {
     device: device,
     deviceClass: deviceClass,
     count: count,
+    labelAbove: labelAbove,
   );
 }

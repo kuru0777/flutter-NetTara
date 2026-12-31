@@ -43,6 +43,36 @@ void main() {
     return Uint8List.fromList(bytes);
   }
 
+  test('cihaz adı servis eklerinden ve adreslerden ayıklanır', () {
+    String? name(String service, String instance) =>
+        MdnsDiscovery.parseResponse(
+          buildResponse([(service: service, instance: instance)]),
+          '192.168.50.8',
+        )!.deviceName;
+    expect(
+      name('_googlecast._tcp.local', 'Salon TV._googlecast._tcp.local'),
+      'Salon TV',
+    );
+    expect(
+      name('_raop._tcp.local', 'A1B2C3D4E5F6@Mutfak._raop._tcp.local'),
+      'Mutfak',
+    );
+    expect(
+      name(
+        '_workstation._tcp.local',
+        'depo [00:00:5e:00:53:01]._workstation._tcp.local',
+      ),
+      'depo',
+    );
+    expect(
+      name(
+        '_googlecast._tcp.local',
+        'Chromecast-0123456789abcdef0123456789abcdef._googlecast._tcp.local',
+      ),
+      isNull,
+    );
+  });
+
   group('mDNS DNS ayrıştırma', () {
     test('IPP yanıtını yazıcı protokolüne eşler', () {
       final packet = buildResponse([

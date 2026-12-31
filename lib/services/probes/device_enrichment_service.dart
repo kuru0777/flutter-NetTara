@@ -10,8 +10,10 @@ import 'banner_probe.dart';
 import 'l2_capture.dart';
 import 'l2_discovery_service.dart';
 import 'mdns_discovery.dart';
+import 'netbios_probe.dart';
 import 'onvif_discovery.dart';
 import 'snmp_probe.dart';
+import 'ssdp_discovery.dart';
 
 /// Zenginleştirme sırasında hangi probe'ların çalıştırılacağı.
 @immutable
@@ -20,6 +22,8 @@ class EnrichmentOptions {
     this.collectBanners = true,
     this.discoverOnvif = true,
     this.discoverMdns = true,
+    this.askNames = false,
+    this.localProtocol,
     this.querySnmp = false,
     this.discoverLldp = false,
     this.snmpCommunity = 'public',
@@ -34,9 +38,16 @@ class EnrichmentOptions {
   /// ONVIF WS-Discovery ile kamera arama.
   final bool discoverOnvif;
 
-  /// mDNS (Bonjour) ile yazıcı ve medya cihazı arama. ONVIF gibi pasif ve
-  /// güvenlidir; varsayılan açık.
+  /// mDNS (Bonjour) ve UPnP ile yazıcı, televizyon, modem arama. ONVIF gibi
+  /// pasif ve güvenlidir; varsayılan açık.
   final bool discoverMdns;
+
+  /// Windows bilgisayarlara adlarını sor (NetBIOS).
+  final bool askNames;
+
+  /// [localIp] adresine, yani taramayı yapan cihaza verilecek protokol
+  /// etiketi (`self_mobile` ya da `self_computer`).
+  final String? localProtocol;
 
   /// SNMP sorgusu. **Varsayılan kapalı** — kurumsal ağlarda güvenlik
   /// alarmı üretebilir, kullanıcı bilinçli olarak açmalıdır.
@@ -62,6 +73,8 @@ class EnrichmentOptions {
       collectBanners ||
       discoverOnvif ||
       discoverMdns ||
+      askNames ||
+      localProtocol != null ||
       querySnmp ||
       discoverLldp;
 
@@ -69,6 +82,8 @@ class EnrichmentOptions {
     bool? collectBanners,
     bool? discoverOnvif,
     bool? discoverMdns,
+    bool? askNames,
+    String? localProtocol,
     bool? querySnmp,
     bool? discoverLldp,
     String? snmpCommunity,
@@ -80,6 +95,8 @@ class EnrichmentOptions {
       collectBanners: collectBanners ?? this.collectBanners,
       discoverOnvif: discoverOnvif ?? this.discoverOnvif,
       discoverMdns: discoverMdns ?? this.discoverMdns,
+      askNames: askNames ?? this.askNames,
+      localProtocol: localProtocol ?? this.localProtocol,
       querySnmp: querySnmp ?? this.querySnmp,
       discoverLldp: discoverLldp ?? this.discoverLldp,
       snmpCommunity: snmpCommunity ?? this.snmpCommunity,
@@ -100,6 +117,8 @@ class DeviceEnrichmentService {
     this._bannerProbe = const BannerProbe(),
     this._onvifDiscovery = const OnvifDiscovery(),
     this._mdnsDiscovery = const MdnsDiscovery(),
+    this._ssdpDiscovery = const SsdpDiscovery(),
+    this._netbiosProbe = const NetbiosProbe(),
     this._snmpProbe,
     this._l2Capture,
   });
@@ -107,6 +126,8 @@ class DeviceEnrichmentService {
   final BannerProbe _bannerProbe;
   final OnvifDiscovery _onvifDiscovery;
   final MdnsDiscovery _mdnsDiscovery;
+  final SsdpDiscovery _ssdpDiscovery;
+  final NetbiosProbe _netbiosProbe;
   final SnmpProbe? _snmpProbe;
 
   /// Enjekte edilmezse ilk kullanımda platforma uygun yakalayıcı çözülür.
@@ -137,8 +158,16 @@ class DeviceEnrichmentService {
       signals[ip] = existing == null ? value : existing.merge(value);
     }
 
-    // --- ONVIF: tüm ağa tek multicast, cihaz başına maliyet yok ---------
-    if (options.discoverOnvif && !(isCancelled?.call() ?? false)) {
+    // Taramayı yapan cihaz listede "tanınmayan" kalmasın.
+    if (options.localIp != null && options.localProtocol != null) {
+      add(
+        options.localIp!,
+        DeviceSignals(confirmedProtocols: {options.localProtocol!}),
+      );
+    }
+
+    // --- Ağa tek soruyla yapılan keşifler; aynı anda sorulur -------------
+    Future<void> onvif() async {
       final cameras = await _onvifDiscovery.discover(
         bindAddress: options.localIp,
         isCancelled: isCancelled,
@@ -156,8 +185,7 @@ class DeviceEnrichmentService {
       debugPrint('ONVIF keşfi ${cameras.length} kamera buldu.');
     }
 
-    // --- mDNS: tüm ağa tek multicast, cihaz başına maliyet yok ----------
-    if (options.discoverMdns && !(isCancelled?.call() ?? false)) {
+    Future<void> mdns() async {
       final services = await _mdnsDiscovery.discover(
         bindAddress: options.localIp,
         isCancelled: isCancelled,
@@ -168,10 +196,52 @@ class DeviceEnrichmentService {
           DeviceSignals(
             banners: [service.bannerText],
             confirmedProtocols: service.protocols,
+            hostname: service.deviceName,
           ),
         );
       }
       debugPrint('mDNS keşfi ${services.length} cihaz buldu.');
+    }
+
+    Future<void> ssdp() async {
+      final found = await _ssdpDiscovery.discover(
+        bindAddress: options.localIp,
+        isCancelled: isCancelled,
+      );
+      for (final device in found) {
+        add(
+          device.ip,
+          DeviceSignals(
+            banners: [device.bannerText],
+            confirmedProtocols: device.protocols,
+            model: device.model,
+            hostname: device.name,
+          ),
+        );
+      }
+      debugPrint('SSDP keşfi ${found.length} cihaz buldu.');
+    }
+
+    Future<void> netbios() async {
+      final names = await _netbiosProbe.namesOf(
+        devices.map((d) => d.ip),
+        isCancelled: isCancelled,
+      );
+      names.forEach(
+        (ip, name) => add(
+          ip,
+          DeviceSignals(confirmedProtocols: const {'netbios'}, hostname: name),
+        ),
+      );
+      debugPrint('NetBIOS ${names.length} ad verdi.');
+    }
+
+    if (!(isCancelled?.call() ?? false)) {
+      await Future.wait([
+        if (options.discoverOnvif) onvif(),
+        if (options.discoverMdns) ...[mdns(), ssdp()],
+        if (options.askNames) netbios(),
+      ]);
     }
 
     // --- LLDP/CDP: ham L2 dinleme, cihaz başına maliyet yok -------------

@@ -14,6 +14,7 @@ class DeviceSignals {
     this.banners = const [],
     this.confirmedProtocols = const {},
     this.model,
+    this.hostname,
     this.isGateway = false,
   });
 
@@ -26,6 +27,9 @@ class DeviceSignals {
   /// Protokol yanıtından okunabilmişse model adı.
   final String? model;
 
+  /// Cihazın kendi söylediği adı (NetBIOS, UPnP ya da mDNS).
+  final String? hostname;
+
   /// Cihaz ağ geçidi adresinde mi.
   final bool isGateway;
 
@@ -34,6 +38,7 @@ class DeviceSignals {
       banners: [...banners, ...other.banners],
       confirmedProtocols: {...confirmedProtocols, ...other.confirmedProtocols},
       model: other.model ?? model,
+      hostname: hostname ?? other.hostname,
       isGateway: isGateway || other.isGateway,
     );
   }
@@ -117,7 +122,11 @@ class DeviceClassifier {
       }
     }
 
-    return best ?? DeviceClassification.unknown;
+    if (best != null || signals.model == null) {
+      return best ?? DeviceClassification.unknown;
+    }
+    // Tür çıkmasa da cihazın söylediği ad gösterilir.
+    return DeviceClassification.unknown.copyWith(model: signals.model);
   }
 
   /// Cihaz listesini toplu sınıflandırır.
@@ -126,11 +135,11 @@ class DeviceClassifier {
     Map<String, DeviceSignals> signalsByIp = const {},
   }) {
     return devices.map((device) {
-      final classification = classify(
-        device,
-        signals: signalsByIp[device.ip] ?? const DeviceSignals(),
-      );
-      return device.copyWith(classification: classification);
+      final signals = signalsByIp[device.ip] ?? const DeviceSignals();
+      final named = device.hostname == null && signals.hostname != null
+          ? device.copyWith(hostname: signals.hostname)
+          : device;
+      return named.copyWith(classification: classify(named, signals: signals));
     }).toList();
   }
 

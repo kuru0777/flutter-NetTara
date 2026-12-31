@@ -316,6 +316,10 @@ class NetworkScanService {
       options: EnrichmentOptions(
         discoverOnvif: config.discoverOnvif,
         discoverMdns: config.discoverMdns,
+        askNames: config.resolveHostnames,
+        localProtocol: Platform.isAndroid || Platform.isIOS
+            ? 'self_mobile'
+            : 'self_computer',
         querySnmp: config.querySnmp,
         discoverLldp: config.discoverLldp,
         snmpCommunity: config.snmpCommunity,

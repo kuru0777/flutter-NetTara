@@ -304,6 +304,8 @@
       }
     }
   },
+  "unknownWhy": "Bu cihaz kendini tanıtmadı, türü bu yüzden bilinmiyor.",
+  "unknownWhyPhone": "Bu cihaz kendini tanıtmadı. Telefonda MAC adresi okunamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.",
   "openWeb": "Web arayüzünü aç",
   "copyRtsp": "RTSP adresini kopyala",
   "rtspLabel": "RTSP adresi",
@@ -632,7 +634,7 @@
   "settingsConcurrency": "Aynı anda denenen adres",
   "settingsConcurrencyHint": "Çok yüksek değer sonuçları bozabilir.",
   "settingsHostnames": "Cihaz adlarını sor",
-  "settingsHostnamesHint": "Ağ adını DNS'ten okur, taramayı biraz uzatır.",
+  "settingsHostnamesHint": "DNS'ten ve Windows bilgisayarların kendisinden okur, taramayı biraz uzatır.",
   "settingsCommon": "Yaygın ağları da tara",
   "settingsCommonHint": "Gelişmiş ve Ekstrem modda 12 yaygın ağı ekler, 3000'den fazla adres demektir.",
   "settingsIdentify": "Cihaz tanıma",
@@ -640,8 +642,8 @@
   "settingsIdentifyHint": "Cihazın kendini nasıl tanıttığını okur: kamera, switch, yazıcı.",
   "settingsOnvif": "ONVIF ile kamera ara",
   "settingsOnvifHint": "Kameralar kendi model adını söyler, en güvenilir yol budur.",
-  "settingsMdns": "mDNS ile yazıcı ve TV ara",
-  "settingsMdnsHint": "Cihazların kendi duyurularını dinler.",
+  "settingsMdns": "Yazıcı, TV ve modemleri duyurusundan bul",
+  "settingsMdnsHint": "mDNS ve UPnP ile sorar: cihaz adını, türünü ve modelini kendisi söyler.",
   "settingsLldp": "LLDP/CDP ile switch portunu bul",
   "settingsLldpHint": "Bağlı olduğun switch'i ve portu öğrenir. 45 saniye kadar dinler, Windows'ta Npcap ister.",
   "settingsDesktopOnly": "Yalnız bilgisayarda",

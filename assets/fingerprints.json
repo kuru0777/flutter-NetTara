@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "description": "NetTara cihaz parmak izi kataloğu. Kurallar toplamalı puanlanır: her eşleşen kural puanını ekler, toplam 100'de sınırlanır. 100 puan yalnızca cihazın kendini protokol düzeyinde tanıttığı durumlarda (ONVIF/RTSP/SNMP/LLDP/CDP yanıtı) oluşur.",
   "ruleTypes": {
     "vendor": "Üretici adında geçen anahtar kelimeler (küçük harf, içerir)",
@@ -14,6 +14,13 @@
     {
       "id": "ip_camera",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["mdns_axis"],
+          "score": 90,
+          "reason": "Axis kamera olarak kendini duyurdu",
+          "reasonEn": "Announced itself as an Axis camera"
+        },
         {
           "type": "protocol",
           "values": ["onvif"],
@@ -179,6 +186,13 @@
       "rules": [
         {
           "type": "protocol",
+          "values": ["ssdp_router"],
+          "score": 70,
+          "reason": "UPnP ile modem olarak kendini duyurdu",
+          "reasonEn": "Announced itself as a router over UPnP"
+        },
+        {
+          "type": "protocol",
           "values": ["l2_router"],
           "score": 100,
           "reason": "LLDP/CDP yönlendirici olduğunu doğruladı",
@@ -264,6 +278,13 @@
     {
       "id": "printer",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["ssdp_printer"],
+          "score": 90,
+          "reason": "UPnP ile yazıcı olarak kendini duyurdu",
+          "reasonEn": "Announced itself as a printer over UPnP"
+        },
         {
           "type": "protocol",
           "values": ["mdns_printer"],
@@ -384,6 +405,27 @@
       "id": "computer",
       "rules": [
         {
+          "type": "protocol",
+          "values": ["self_computer"],
+          "score": 100,
+          "reason": "Taramayı yapan bilgisayar",
+          "reasonEn": "The computer running this scan"
+        },
+        {
+          "type": "protocol",
+          "values": ["netbios"],
+          "score": 45,
+          "reason": "Windows ağ adıyla yanıt verdi",
+          "reasonEn": "Answered with a Windows network name"
+        },
+        {
+          "type": "protocol",
+          "values": ["mdns_computer"],
+          "score": 40,
+          "reason": "Dosya paylaşımı ya da iş istasyonu duyurdu",
+          "reasonEn": "Announced file sharing or a workstation"
+        },
+        {
           "type": "banner",
           "patterns": ["windows", "microsoft-httpapi", "ubuntu", "debian"],
           "score": 55,
@@ -428,6 +470,20 @@
       "id": "mobile_device",
       "rules": [
         {
+          "type": "protocol",
+          "values": ["self_mobile"],
+          "score": 100,
+          "reason": "Taramayı yapan telefon",
+          "reasonEn": "The phone running this scan"
+        },
+        {
+          "type": "protocol",
+          "values": ["mdns_apple_mobile"],
+          "score": 70,
+          "reason": "iPhone ya da iPad olarak kendini duyurdu",
+          "reasonEn": "Announced itself as an iPhone or iPad"
+        },
+        {
           "type": "vendor",
           "values": [
             "apple", "samsung electronics", "xiaomi", "huawei device",
@@ -456,6 +512,20 @@
     {
       "id": "media_device",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["mdns_androidtv"],
+          "score": 100,
+          "reason": "Android TV olarak kendini duyurdu",
+          "reasonEn": "Announced itself as Android TV"
+        },
+        {
+          "type": "protocol",
+          "values": ["ssdp_media"],
+          "score": 80,
+          "reason": "UPnP ile medya oynatıcı olarak kendini duyurdu",
+          "reasonEn": "Announced itself as a media player over UPnP"
+        },
         {
           "type": "protocol",
           "values": ["mdns_airplay", "mdns_googlecast"],
@@ -493,6 +563,20 @@
     {
       "id": "smart_home",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["mdns_homekit"],
+          "score": 70,
+          "reason": "HomeKit aksesuarı olarak kendini duyurdu",
+          "reasonEn": "Announced itself as a HomeKit accessory"
+        },
+        {
+          "type": "banner",
+          "patterns": ["ipbridge"],
+          "score": 70,
+          "reason": "Philips Hue köprüsü olarak yanıt verdi",
+          "reasonEn": "Answered as a Philips Hue bridge"
+        },
         {
           "type": "portAny",
           "values": [1883, 8883],
