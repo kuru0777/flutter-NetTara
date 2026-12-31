@@ -37,6 +37,8 @@ Depoda **Settings > Secrets and variables > Actions** altına dört sır ekle:
 | `ANDROID_KEY_ALIAS` | `nettara` |
 | `ANDROID_KEY_PASSWORD` | anahtarın parolası |
 
+Android derlemesi JDK 21 ister (17 ile lint aşaması çöküyor).
+
 ## Her sürümde
 
 1. [Saha listesini](SAHA_TESTI.md) geç.

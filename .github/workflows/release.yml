@@ -30,7 +30,8 @@ jobs:
         if: matrix.target == 'android'
         with:
           distribution: temurin
-          java-version: '17'
+          # AGP 9.3'ün lint aracı Java 21 ister.
+          java-version: '21'
 
       - uses: subosito/flutter-action@v2
         with:
