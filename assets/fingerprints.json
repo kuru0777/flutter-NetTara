@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "description": "NetTara cihaz parmak izi kataloğu. Kurallar toplamalı puanlanır: her eşleşen kural puanını ekler, toplam 100'de sınırlanır. 100 puan yalnızca cihazın kendini protokol düzeyinde tanıttığı durumlarda (ONVIF/RTSP/SNMP/LLDP/CDP yanıtı) oluşur.",
   "ruleTypes": {
     "vendor": "Üretici adında geçen anahtar kelimeler (küçük harf, içerir)",
@@ -14,6 +14,20 @@
     {
       "id": "ip_camera",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["ubnt_camera"],
+          "score": 90,
+          "reason": "Ubiquiti kamera olarak kendini tanıttı",
+          "reasonEn": "Identified itself as a Ubiquiti camera"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^dh-(ipc|sd|hac)", "^ds-2(cd|de|df)"],
+          "score": 60,
+          "reason": "Cihaz adı bir kamera modeli",
+          "reasonEn": "The device name is a camera model"
+        },
         {
           "type": "protocol",
           "values": ["mdns_axis"],
@@ -123,6 +137,20 @@
       "rules": [
         {
           "type": "protocol",
+          "values": ["ubnt_switch"],
+          "score": 90,
+          "reason": "Ubiquiti switch olarak kendini tanıttı",
+          "reasonEn": "Identified itself as a Ubiquiti switch"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^(rg-)?(nbs|es)\\d{3}", "^tl-s[gfx]\\d", "^x?gs\\d{4}", "^d[gex]s-\\d{4}", "^crs\\d{3}", "^css\\d{3}", "^usw-", "^ws-c\\d{4}"],
+          "score": 70,
+          "reason": "Cihaz adı bir switch modeli",
+          "reasonEn": "The device name is a switch model"
+        },
+        {
+          "type": "protocol",
           "values": ["snmp_switch"],
           "score": 100,
           "reason": "SNMP sorgusu switch olduğunu doğruladı",
@@ -186,6 +214,20 @@
       "rules": [
         {
           "type": "protocol",
+          "values": ["ubnt_router"],
+          "score": 90,
+          "reason": "Ubiquiti yönlendirici olarak kendini tanıttı",
+          "reasonEn": "Identified itself as a Ubiquiti router"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^econet", "^(rg-)?egw?\\d{3}", "^vmg\\d", "^archer", "^dsl-", "^hg\\d{3}", "^zxh"],
+          "score": 60,
+          "reason": "Cihaz adı bir modem ya da yönlendirici modeli",
+          "reasonEn": "The device name is a modem or router model"
+        },
+        {
+          "type": "protocol",
           "values": ["ssdp_router"],
           "score": 70,
           "reason": "UPnP ile modem olarak kendini duyurdu",
@@ -242,6 +284,20 @@
     {
       "id": "access_point",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["ubnt_radio"],
+          "score": 55,
+          "reason": "Ubiquiti kablosuz cihaz olarak kendini tanıttı",
+          "reasonEn": "Identified itself as a Ubiquiti wireless device"
+        },
+        {
+          "type": "hostname",
+          "patterns": ["^(rg-)?rap\\d", "^eap\\d{3}", "^uap-", "(lite|nano|power|air|iso)beam", "nanostation", "nanobridge"],
+          "score": 55,
+          "reason": "Cihaz adı bir erişim noktası ya da telsiz köprü modeli",
+          "reasonEn": "The device name is an access point or wireless bridge model"
+        },
         {
           "type": "protocol",
           "values": ["l2_ap"],
@@ -469,6 +525,13 @@
     {
       "id": "mobile_device",
       "rules": [
+        {
+          "type": "hostname",
+          "patterns": ["adli-kisiye-ait", "^huawei[_-](y|p|mate|nova)", "^(poco|redmi|oppo|vivo|realme|oneplus|honor|pixel)[-_ ]", "^sm-[a-z]\\d{3}"],
+          "score": 60,
+          "reason": "Cihaz adı bir telefon ya da tablet",
+          "reasonEn": "The device name is a phone or tablet"
+        },
         {
           "type": "protocol",
           "values": ["self_mobile"],

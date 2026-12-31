@@ -85,6 +85,7 @@ class PdfReport {
           _header(devices, info),
           pw.SizedBox(height: 18),
           ..._addressPanels(devices, info),
+          ..._outside(devices, info),
           if (surveillance.isNotEmpty)
             ..._deviceTable(t.reportSurveillance, surveillance),
           if (others.isNotEmpty)
@@ -254,7 +255,12 @@ class PdfReport {
       ranges: [for (final range in info.ranges) ?IpUtils.tryParseCidr(range)],
       devices: devices,
     );
-    final blocks = plan.blocks.where((b) => b.takenCount > 0).take(3).toList();
+    // Taranmayan bloğun panelinde yalnız birkaç kare olur, bir şey anlatmaz;
+    // o cihazlar ayrıca listelenir.
+    final blocks = plan.blocks
+        .where((b) => b.takenCount > 0 && b.states.any(_isScanned))
+        .take(3)
+        .toList();
     if (blocks.isEmpty || info.ranges.isEmpty) return const [];
 
     return [
@@ -268,6 +274,32 @@ class PdfReport {
           ],
         ),
       _text(t.reportAddressPanelNote, size: 8, color: _soft),
+      pw.SizedBox(height: 18),
+    ];
+  }
+
+  static bool _isScanned(AddressState state) =>
+      state == AddressState.silent || state == AddressState.network;
+
+  /// Kendini duyuran ama başka bir ağın adresini kullanan cihazlar. Yanlış
+  /// adreste kalmış kamera teslimden önce burada göze çarpar.
+  List<pw.Widget> _outside(List<Device> devices, ReportInfo info) {
+    final ranges = [for (final r in info.ranges) ?IpUtils.tryParseCidr(r)];
+    if (ranges.isEmpty) return const [];
+    final outside = [
+      for (final d in devices)
+        if (!ranges.any((r) => r.contains(d.ip))) d,
+    ];
+    if (outside.isEmpty) return const [];
+    return [
+      _heading(t.reportOutside),
+      _text(t.reportOutsideNote),
+      pw.SizedBox(height: 3),
+      _text(
+        outside.map((d) => '${d.ip} (${d.titleOf(t)})').join(', '),
+        size: 7.8,
+        color: _soft,
+      ),
       pw.SizedBox(height: 18),
     ];
   }
@@ -331,16 +363,18 @@ class PdfReport {
           padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4),
           child: _text(value, size: size, font: font),
         );
+    // Telefonda MAC okunamaz; boş sütun yer kaplamasın.
+    final hasMac = devices.any((d) => d.mac.isNotEmpty);
 
     return [
       _heading(title),
       pw.Table(
-        columnWidths: const {
-          0: pw.FixedColumnWidth(74),
-          1: pw.FlexColumnWidth(2.6),
-          2: pw.FlexColumnWidth(2.2),
-          3: pw.FixedColumnWidth(88),
-          4: pw.FlexColumnWidth(1.8),
+        columnWidths: {
+          0: const pw.FixedColumnWidth(74),
+          1: const pw.FlexColumnWidth(2.6),
+          2: const pw.FlexColumnWidth(2.2),
+          if (hasMac) 3: const pw.FixedColumnWidth(88),
+          hasMac ? 4 : 3: const pw.FlexColumnWidth(1.8),
         },
         border: const pw.TableBorder(
           horizontalInside: pw.BorderSide(color: _line, width: 0.6),
@@ -357,7 +391,7 @@ class PdfReport {
                 t.colAddress,
                 t.colDevice,
                 t.colType,
-                t.fieldMac,
+                if (hasMac) t.fieldMac,
                 t.colPorts,
               ])
                 cell(name, font: _bold, size: 7.8),
@@ -382,7 +416,7 @@ class PdfReport {
                   ),
                 ),
                 cell(device.subtitleOf(t)),
-                cell(device.mac.toUpperCase(), size: 8),
+                if (hasMac) cell(device.mac.toUpperCase(), size: 8),
                 cell(device.openPorts.join(', '), size: 7.8),
               ],
             ),

@@ -77,12 +77,35 @@ void main() {
       }
     });
 
-    test('başka bir şey yoksa sunucu adı kalır', () {
+    test('genel sunucu yazılımı model sayılmaz, özel ad sayılır', () {
       expect(
         BannerProbe.describe(page(headers: 'Server: lighttpd/1.4\r\n')),
-        'lighttpd/1.4',
+        isNull,
+      );
+      expect(
+        BannerProbe.describe(page(headers: 'Server: RouterOS v7\r\n')),
+        'RouterOS v7',
       );
       expect(BannerProbe.describe(page(title: 'Login')), isNull);
+    });
+
+    test('süslü karşılama başlığından ad çıkmaz, model kalır', () {
+      String? of(String title) => BannerProbe.describe(page(title: title));
+      expect(of('.::Welcome to the Web-Based Configurator::.'), isNull);
+      expect(of('.::GS1900-24::.'), 'GS1900-24');
+      expect(of('Welcome to LiteBeam 5AC'), 'LiteBeam 5AC');
+      expect(of('HP LaserJet - M404'), 'HP LaserJet - M404');
+    });
+
+    test('sayfanın kodundaki kelimeler türe karışmaz', () {
+      // Gerçek ağda bir modem, betiğindeki `switch (` yüzünden switch,
+      // menüsündeki "wireless" yüzünden erişim noktası görünmüştü.
+      final text = BannerProbe.identityText(
+        'HTTP/1.1 200 OK\r\nServer: lighttpd/1.4\r\n\r\n'
+        '<title>Modem</title><script>switch (x) { case 1: }</script>'
+        '<a>Wireless</a><!-- ap ios -->',
+      );
+      expect(text, 'Server: lighttpd/1.4\nModem');
     });
 
     test('yönlendirme yalnız aynı cihazda izlenir', () {

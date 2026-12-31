@@ -67,6 +67,11 @@ class DeviceDetailView extends ConsumerWidget {
               device;
     final classification = live.classification;
     final findings = PortServiceMapper.findingsFor(live.openPorts);
+    final ranges = readOnly ? null : ref.watch(scanConfigProvider)?.ranges;
+    final isOutside =
+        ranges != null &&
+        ranges.isNotEmpty &&
+        !ranges.any((r) => r.contains(live.ip));
     final neighbor = readOnly
         ? null
         : ref.watch(l2NeighborsByIpProvider)[live.ip];
@@ -109,6 +114,13 @@ class DeviceDetailView extends ConsumerWidget {
               NtField(name: t.fieldFirstSeen, value: _date.format(seen)),
             if (live.lastSeen case final seen?)
               NtField(name: t.fieldLastSeen, value: _date.format(seen)),
+            if (isOutside) ...[
+              const SizedBox(height: 8),
+              Text(
+                t.outsideNetwork,
+                style: NtText.small.copyWith(color: c.textSoft),
+              ),
+            ],
             if (classification.isUnknown && !live.hasKnownVendor) ...[
               const SizedBox(height: 8),
               Text(

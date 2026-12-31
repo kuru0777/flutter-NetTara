@@ -30,6 +30,7 @@ class BannerProbe {
     final banners = <String>[];
     final protocols = <String>{};
     String? model;
+    String? software;
 
     // RTSP kamera tespitinde en güçlü sinyaldir; önce o denenir.
     if (openPorts.contains(554)) {
@@ -37,21 +38,26 @@ class BannerProbe {
       if (rtsp != null) {
         banners.add(rtsp);
         protocols.add('rtsp');
-        model ??= _extractServer(rtsp);
+        final server = _extractServer(rtsp);
+        if (server != null && !_genericServer.hasMatch(server)) {
+          model ??= server;
+        }
       }
     }
 
     for (final port in _httpPorts(openPorts)) {
       final http = await _probeHttp(ip, port, secure: _isTlsPort(port));
       if (http == null) continue;
-      banners.add(http);
+      banners.add(identityText(http));
       model ??= describe(http);
+      software ??= _extractServer(http);
     }
 
     return DeviceSignals(
       banners: banners,
       confirmedProtocols: protocols,
       model: model,
+      software: software,
     );
   }
 
@@ -216,7 +222,7 @@ class BannerProbe {
   /// Cihaz hakkında bir şey söylemeyen sayfa başlıkları ve sunucu adları.
   static final _genericTitle = RegExp(
     r'^(\d{3}\b.*|index.*|home|ana ?sayfa|(user )?log ?in|giriş|welcome|document|'
-    r'untitled.*|redirect.*|object moved|(moved|found|loading|please wait)\b.*|'
+    r'(the )?web-?based (configurator|management).*|configurator|untitled.*|redirect.*|object moved|(moved|found|loading|please wait)\b.*|'
     r'web ?(server|page|ui|interface|service)?|.*(nginx|apache|iis windows).*)$',
     caseSensitive: false,
   );
@@ -226,12 +232,31 @@ class BannerProbe {
     caseSensitive: false,
   );
 
+  /// Süslü başlıklardaki noktalama ve karşılama sözü: `.::Welcome to X::.`
+  static final _decoration = RegExp(
+    r'^[\s.:\-|*=]*(welcome to (the )?)?|[\s:\-|*=]+\.*$',
+    caseSensitive: false,
+  );
+
+  /// Sınıflandırmada kullanılacak metin: başlık satırları, sayfa başlığı ve
+  /// parola penceresinin adı.
+  ///
+  /// Sayfanın gövdesi bilerek alınmaz. Koddaki `switch` ve `wireless`
+  /// kelimeleri cihazın türü sanılıyor, modem switch diye görünüyordu.
+  @visibleForTesting
+  static String identityText(String response) => [
+    for (final m in _serverHeader.allMatches(response)) m.group(0)!.trim(),
+    for (final m in _realm.allMatches(response)) m.group(1)!.trim(),
+    for (final m in _titleTag.allMatches(response)) m.group(1)!.trim(),
+  ].join('\n');
+
   /// Yanıttan cihazı en iyi anlatan ad: sayfa başlığı, parola penceresinin
-  /// adı, sonra sunucu yazılımı. Genel adlar ancak başka bir şey yoksa kalır.
+  /// adı, sonra sunucu yazılımı. Hepsi genelse null.
   @visibleForTesting
   static String? describe(String response) {
     final titles = [
-      for (final m in _titleTag.allMatches(response)) m.group(1)!.trim(),
+      for (final m in _titleTag.allMatches(response))
+        m.group(1)!.trim().replaceAll(_decoration, ''),
     ].where((t) => t.isNotEmpty && !_genericTitle.hasMatch(t));
     final realm = _realm.firstMatch(response)?.group(1)?.trim();
     final server = _extractServer(response);
@@ -242,7 +267,7 @@ class BannerProbe {
         !_genericServer.hasMatch(realm)) {
       return realm;
     }
-    return server;
+    return server == null || _genericServer.hasMatch(server) ? null : server;
   }
 
   static final _titleTag = RegExp(

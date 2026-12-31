@@ -875,6 +875,24 @@ abstract class AppLocalizations {
   /// **'Bu cihaz kendini tanıtmadı. Telefonda MAC adresi okunamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.'**
   String get unknownWhyPhone;
 
+  /// No description provided for @reportOutside.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taranan ağın dışında'**
+  String get reportOutside;
+
+  /// No description provided for @reportOutsideNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazların adresi taranan ağa ait değil. Kendilerini duyurdukları için göründüler; web arayüzlerine bu ağdan girilemeyebilir.'**
+  String get reportOutsideNote;
+
+  /// No description provided for @outsideNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın adresi taranan ağa ait değil. Kendini duyurduğu için göründü; web arayüzüne bu ağdan girilemeyebilir.'**
+  String get outsideNetwork;
+
   /// No description provided for @openWeb.
   ///
   /// In tr, this message translates to:

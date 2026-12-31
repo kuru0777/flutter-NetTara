@@ -8,7 +8,7 @@ kurallarına dayanır.
 
 ## [Yayınlanmamış]
 
-İlk deneme sürümü gerçek bir telefonda çalıştırıldı; bunlar oradan çıktı.
+İlk iki deneme sürümü gerçek bir telefonda çalıştırıldı; bunlar oradan çıktı.
 
 ### Eklendi
 
@@ -20,11 +20,21 @@ kurallarına dayanır.
 - Türü bilinmeyen cihazda web sayfasının başlığı ya da parola penceresinin adı
   gösteriliyor, cihazın neden tanınmadığı yazıyor.
 - Taramayı yapan telefon ya da bilgisayar kendini tanıyor.
+- Ubiquiti cihazlara (airMAX, UniFi, EdgeMAX) modeli ve adı soruluyor.
+- Adından belli olan switch, erişim noktası, modem ve telefonlar türünü alıyor
+  (Reyee, TP-Link, Zyxel, MikroTik, Samsung, Huawei ve diğerleri).
+- Taranan ağın dışında adres kullanan cihaz raporda ve kendi sayfasında
+  belirtiliyor; yanlış adreste kalmış kamera böylece göze çarpıyor.
 
 ### Düzeltildi
 
 - Ana ekrandaki harita, tarama bitip türler belli olduktan sonra da bütün
   cihazları soru işaretiyle gösteriyordu.
+- Web sayfasının kodunda geçen "switch" ve "wireless" kelimeleri cihaz türü
+  sanılıyordu; modem, switch ya da erişim noktası görünebiliyordu.
+- Kameranın ONVIF'ten okunan modeli, web sunucusunun adıyla değişebiliyordu.
+- PDF raporda MAC okunamayan taramada boş sütun, taranmayan ağ için boş panel
+  çiziliyordu.
 - Haritada bağlantı çizgisi adresin üstünden geçiyordu.
 
 ## [2.0.0]
