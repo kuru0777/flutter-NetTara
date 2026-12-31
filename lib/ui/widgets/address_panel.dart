@@ -120,12 +120,14 @@ class _BlockPicker extends StatelessWidget {
             selected: isSelected,
             child: Material(
               color: isSelected ? c.onField : Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-                side: BorderSide(color: c.onField, width: 1.5),
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: isSelected ? c.onField : c.mapLine,
+                  width: 1.5,
+                ),
               ),
               child: InkWell(
-                borderRadius: BorderRadius.circular(6),
+                customBorder: const StadiumBorder(),
                 onTap: () => onSelected(block),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -133,7 +135,7 @@ class _BlockPicker extends StatelessWidget {
                     child: Text(
                       '${block.label}  ${block.takenCount}',
                       style: NtText.number.copyWith(
-                        fontSize: 18,
+                        fontSize: 14,
                         color: isSelected ? c.field : c.onField,
                       ),
                     ),
@@ -235,7 +237,6 @@ class _PanelGridState extends State<_PanelGrid>
                 fresh: _fresh,
                 pop: _pop,
                 colors: c,
-                outlineTaken: Theme.of(context).brightness == Brightness.dark,
                 cell: Size(cellWidth, cellHeight),
                 gap: gap,
               ),
@@ -254,7 +255,6 @@ class _PanelPainter extends CustomPainter {
     required this.fresh,
     required this.pop,
     required this.colors,
-    required this.outlineTaken,
     required this.cell,
     required this.gap,
   }) : super(repaint: pop);
@@ -265,17 +265,15 @@ class _PanelPainter extends CustomPainter {
   final Animation<double> pop;
   final NtColors colors;
 
-  /// Koyu temada gri tonlu türler boş kareye karışır; ince çerçeve ayırır.
-  final bool outlineTaken;
   final Size cell;
   final double gap;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = Radius.circular(cell.height * 0.18);
+    final radius = Radius.circular(cell.height * 0.36);
     final silent = Paint()..color = colors.cellSilent;
     final pending = Paint()..color = colors.cellPending;
-    final fontSize = math.min(cell.height * 0.86, cell.width * 0.62);
+    final fontSize = math.min(cell.height * 0.66, cell.width * 0.42);
 
     for (var octet = 0; octet < 256; octet++) {
       final rect = Rect.fromLTWH(
@@ -300,21 +298,13 @@ class _PanelPainter extends CustomPainter {
           RRect.fromRectAndRadius(box, radius),
           Paint()..color = color,
         );
-        if (outlineTaken) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(box.deflate(0.5), radius),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..color = const Color(0x99FFFFFF),
-          );
-        }
         if (scale > 0.8) {
           final text = TextPainter(
             text: TextSpan(
               text: '$octet',
               style: NtText.number.copyWith(
                 fontSize: fontSize,
-                color: Colors.white,
+                color: NtColors.ink,
               ),
             ),
             textDirection: TextDirection.ltr,
@@ -409,7 +399,7 @@ class _PanelCaption extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: '$address  ',
-                        style: NtText.number.copyWith(fontSize: 21),
+                        style: NtText.number.copyWith(fontSize: 17),
                       ),
                       TextSpan(text: device.titleOf(t)),
                     ],

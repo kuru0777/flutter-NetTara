@@ -9,9 +9,9 @@ import 'package:nettara/models/poe_calculator.dart';
 import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/platform_capabilities.dart';
-import 'package:nettara/ui/design/nt_colors.dart';
 import 'package:nettara/ui/home_screen.dart';
 import 'package:nettara/ui/screens/poe_calculator_screen.dart';
+import 'package:nettara/ui/screens/topology_screen.dart';
 import 'package:nettara/ui/widgets/device_detail.dart';
 
 import '../support/demo.dart';
@@ -28,12 +28,6 @@ void main() {
 
   setUpAll(loadAppFonts);
 
-  final brand = switch (Platform.environment['NT_BRAND']) {
-    'sky' => NtBrand.sky,
-    'yellow' => NtBrand.yellow,
-    _ => NtBrand.current,
-  };
-
   Future<void> shoot(
     WidgetTester tester,
     String name,
@@ -42,7 +36,7 @@ void main() {
     Size size = const Size(392, 850),
     double ratio = 2,
     String language = 'tr',
-    ThemeMode theme = ThemeMode.light,
+    ThemeMode theme = ThemeMode.dark,
     Future<void> Function()? before,
   }) async {
     tester.setScreen(size, pixelRatio: ratio);
@@ -50,7 +44,7 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: key,
-        child: app.wrap(home, language: language, theme: theme, brand: brand),
+        child: app.wrap(home, language: language, theme: theme),
       ),
     );
     await tester.pumpAndSettle();
@@ -107,10 +101,10 @@ void main() {
     await shoot(tester, 'phone-result', app, const HomeScreen());
     await shoot(
       tester,
-      'phone-result-dark',
+      'phone-result-light',
       app,
       const HomeScreen(),
-      theme: ThemeMode.dark,
+      theme: ThemeMode.light,
     );
     await shoot(
       tester,
@@ -171,13 +165,13 @@ void main() {
     app.container.read(navIndexProvider.notifier).set(NavTab.scan);
     await shoot(
       tester,
-      'desktop-result-en-dark',
+      'desktop-result-en-light',
       app,
       const HomeScreen(),
       size: const Size(1360, 860),
       ratio: 1.5,
       language: 'en',
-      theme: ThemeMode.dark,
+      theme: ThemeMode.light,
     );
   });
 
@@ -194,5 +188,12 @@ void main() {
       size: const Size(1280, 720),
       ratio: 1.5,
     );
+  });
+
+  testWidgets('adres paneli', (tester) async {
+    final app = await demoApp();
+    app.container.read(navIndexProvider.notifier).set(NavTab.map);
+    app.container.read(mapViewProvider.notifier).set(MapView.addresses);
+    await shoot(tester, 'phone-addresses', app, const HomeScreen());
   });
 }

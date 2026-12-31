@@ -100,6 +100,12 @@ List<(IconData, String)> _items(AppLocalizations t) => [
   (NtIcons.settings, t.navSettings),
 ];
 
+/// Mercan beyaz üstünde ince çizgide soluk kalır; açık temada koyusu yazılır.
+Color accentOn(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? NtColors.of(context).accent
+    : const Color(0xFFC8431F);
+
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.index, required this.onSelected});
 
@@ -108,37 +114,37 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = NtColors.of(context);
     final items = _items(AppLocalizations.of(context));
     return Material(
-      color: c.surface,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: c.line)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 66,
-            child: Row(
-              children: [
-                for (final (i, (icon, label)) in items.indexed)
-                  Expanded(
-                    child: _NavItem(
-                      icon: icon,
-                      label: label,
-                      selected: i == index,
-                      onTap: () => onSelected(i),
-                    ),
+      color: barColorOf(context),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 66,
+          child: Row(
+            children: [
+              for (final (i, (icon, label)) in items.indexed)
+                Expanded(
+                  child: _NavItem(
+                    icon: icon,
+                    label: label,
+                    selected: i == index,
+                    onTap: () => onSelected(i),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
     );
   }
 }
+
+/// Menünün zemini: koyu temada haritadan bir ton derin.
+Color barColorOf(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? NtColors.ink
+    : NtColors.of(context).surface;
 
 class _Rail extends StatelessWidget {
   const _Rail({required this.index, required this.onSelected});
@@ -151,7 +157,7 @@ class _Rail extends StatelessWidget {
     final c = NtColors.of(context);
     final items = _items(AppLocalizations.of(context));
     return Material(
-      color: c.surface,
+      color: barColorOf(context),
       child: Container(
         width: 96,
         decoration: BoxDecoration(
@@ -162,7 +168,7 @@ class _Rail extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 18),
-              const NtLogo(size: 40, onSurface: true),
+              NtLogo(size: 42, background: barColorOf(context)),
               const SizedBox(height: 22),
               for (final (i, (icon, label)) in items.indexed)
                 SizedBox(
@@ -206,20 +212,12 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 56,
-              height: 32,
-              decoration: BoxDecoration(
-                color: selected ? c.accent : null,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Icon(
-                icon,
-                size: 24,
-                color: selected ? c.onAccent : c.textSoft,
-              ),
+            Icon(
+              icon,
+              size: 25,
+              color: selected ? accentOn(context) : c.textSoft,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Text(
               label,
               maxLines: 1,
@@ -227,7 +225,7 @@ class _NavItem extends StatelessWidget {
               textScaler: MediaQuery.textScalerOf(context)
                   .clamp(maxScaleFactor: 1.2),
               style: NtText.label.copyWith(
-                fontSize: 13,
+                fontSize: 11.5,
                 color: selected ? c.text : c.textSoft,
               ),
             ),

@@ -182,6 +182,10 @@ void main() {
       tester,
     ) async {
       await pump(tester, const HomeScreen(), progress: demoResult);
+      await tester.ensureVisible(find.text('Boş adresler'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Boş adresler'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('En uzun boş aralık .138'), findsOneWidget);
 
       final grid = find.byWidgetPredicate(

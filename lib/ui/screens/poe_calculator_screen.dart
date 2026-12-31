@@ -141,7 +141,7 @@ class _LoadBar extends StatelessWidget {
     final fraction = result.totalLoadWatts / result.switchBudgetWatts;
     return ExcludeSemantics(
       child: SizedBox(
-        height: 18,
+        height: 14,
         child: LayoutBuilder(
           builder: (context, constraints) => Stack(
             children: [
@@ -149,7 +149,7 @@ class _LoadBar extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: c.cellSilent,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(99),
                   ),
                 ),
               ),
@@ -160,8 +160,8 @@ class _LoadBar extends StatelessWidget {
                 width: constraints.maxWidth * fraction.clamp(0.0, 1.0),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: c.fieldHeadline,
-                    borderRadius: BorderRadius.circular(4),
+                    color: c.fieldAction,
+                    borderRadius: BorderRadius.circular(99),
                   ),
                 ),
               ),
@@ -170,9 +170,7 @@ class _LoadBar extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: 3,
-                child: ColoredBox(
-                  color: fraction > result.headroomFactor ? c.field : c.onField,
-                ),
+                child: ColoredBox(color: c.onField),
               ),
             ],
           ),

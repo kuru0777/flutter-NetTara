@@ -605,7 +605,7 @@ class _AboutSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            const NtLogo(size: 44, onSurface: true),
+            NtLogo(size: 44, background: c.surface),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

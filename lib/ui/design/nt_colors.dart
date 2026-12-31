@@ -1,61 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Uygulamanın marka rengi ve ondan türeyen tonlar.
-///
-/// Rengin tek yeri burasıdır: [current] değişince ekranlar, logo ve PDF
-/// raporu birlikte değişir. Uygulama simgesi ayrı üretilir
-/// (`brand/make_icons.py`, aynı adlı seçenekle).
-@immutable
-class NtBrand {
-  const NtBrand({
-    required this.color,
-    required this.soft,
-    required this.cellSilent,
-    required this.cellPending,
-    required this.tint,
-    required this.tintDark,
-  });
-
-  final Color color;
-
-  /// Marka zemininde ikinci derecedeki yazı.
-  final Color soft;
-  final Color cellSilent;
-  final Color cellPending;
-
-  /// Seçili satır ve ipucu dolgusu (açık / koyu tema).
-  final Color tint;
-  final Color tintDark;
-
-  /// Etiket makinesi bandı.
-  static const yellow = NtBrand(
-    color: Color(0xFFFFC400),
-    soft: Color(0xFF453A00),
-    cellSilent: Color(0xFFE3AE00),
-    cellPending: Color(0xFFF1B900),
-    tint: Color(0xFFFFF0BF),
-    tintDark: Color(0xFF453A12),
-  );
-
-  /// Ağ kablosunun açık mavisi.
-  static const sky = NtBrand(
-    color: Color(0xFF7CCBFF),
-    soft: Color(0xFF0B3B59),
-    cellSilent: Color(0xFF5BB3EE),
-    cellPending: Color(0xFF6CC0F8),
-    tint: Color(0xFFD9EFFF),
-    tintDark: Color(0xFF17394F),
-  );
-
-  static const current = yellow;
-}
-
 /// NetTara'nın renkleri.
 ///
-/// Zemin etiket bandı gibi parlak, üstündeki yazı siyah baskıdır: merdiven
-/// üstünde, güneşte bile okunur. Koyu temada zemin söner, rack dolabının
-/// grisi gelir; marka rengi yalnızca başlıkta ve ana düğmede kalır. Cihaz
-/// türlerinin renkleri `DeviceClass.argb` içindedir.
+/// Harita her iki temada da gece mavisidir; açık temada yalnız altındaki
+/// sayfa açılır. Mercan tek vurgudur: tara düğmesi, seçili cihaz, tarama
+/// ışını. Cihaz türlerinin renkleri `DeviceClass.argb` içindedir ve
+/// üstlerindeki yazı her zaman [ink] olur.
+///
+/// Renkler yalnız burada ve `brand/make_icons.py` içinde yazılıdır.
 @immutable
 class NtColors extends ThemeExtension<NtColors> {
   const NtColors({
@@ -67,6 +19,7 @@ class NtColors extends ThemeExtension<NtColors> {
     required this.onFieldAction,
     required this.cellSilent,
     required this.cellPending,
+    required this.mapLine,
     required this.page,
     required this.surface,
     required this.line,
@@ -82,7 +35,7 @@ class NtColors extends ThemeExtension<NtColors> {
     required this.goodFill,
   });
 
-  /// Üst alan: açık temada marka rengi, koyu temada rack grisi.
+  /// Haritanın ve başlıkların zemini.
   final Color field;
   final Color onField;
   final Color onFieldSoft;
@@ -96,6 +49,9 @@ class NtColors extends ThemeExtension<NtColors> {
   final Color cellSilent;
   final Color cellPending;
 
+  /// Haritadaki halkalar ve bağlantı çizgileri.
+  final Color mapLine;
+
   final Color page;
   final Color surface;
   final Color line;
@@ -106,7 +62,7 @@ class NtColors extends ThemeExtension<NtColors> {
   final Color accent;
   final Color onAccent;
 
-  /// Marka renginin soluk hali: seçili satır, ipucu.
+  /// Seçili satır ve ipucu dolgusu.
   final Color tint;
 
   final Color danger;
@@ -115,53 +71,59 @@ class NtColors extends ThemeExtension<NtColors> {
   final Color good;
   final Color goodFill;
 
-  static const ink = Color(0xFF16191B);
-  factory NtColors.light([NtBrand brand = NtBrand.current]) => NtColors(
-    field: brand.color,
-    onField: ink,
-    onFieldSoft: brand.soft,
-    fieldHeadline: ink,
-    fieldAction: ink,
-    onFieldAction: const Color(0xFFFFFFFF),
-    cellSilent: brand.cellSilent,
-    cellPending: brand.cellPending,
-    page: const Color(0xFFEFF1F2),
-    surface: const Color(0xFFFFFFFF),
-    line: const Color(0xFFD3D9DC),
-    text: ink,
-    textSoft: const Color(0xFF4C575D),
-    accent: brand.color,
+  static const night = Color(0xFF12264A);
+  static const ink = Color(0xFF0C1B38);
+  static const coral = Color(0xFFFF7E5F);
+  static const snow = Color(0xFFF3F7FF);
+
+  factory NtColors.light() => const NtColors(
+    field: night,
+    onField: snow,
+    onFieldSoft: Color(0xFFB4C6E6),
+    fieldHeadline: snow,
+    fieldAction: coral,
+    onFieldAction: ink,
+    cellSilent: Color(0xFF2F4F87),
+    cellPending: Color(0xFF1D3664),
+    mapLine: Color(0xFF45689F),
+    page: Color(0xFFEAF0FA),
+    surface: Color(0xFFFFFFFF),
+    line: Color(0xFFCFDBEE),
+    text: Color(0xFF0F2145),
+    textSoft: Color(0xFF4B5F85),
+    accent: coral,
     onAccent: ink,
-    danger: const Color(0xFFB91C1C),
-    dangerFill: const Color(0xFFFCE4E2),
-    tint: brand.tint,
-    warningFill: const Color(0xFFFFE8CC),
-    good: const Color(0xFF0A7A43),
-    goodFill: const Color(0xFFDDF3E6),
+    danger: Color(0xFFB3202C),
+    dangerFill: Color(0xFFFFE1E1),
+    tint: Color(0xFFDCE8FB),
+    warningFill: Color(0xFFFFE6D9),
+    good: Color(0xFF0A7350),
+    goodFill: Color(0xFFD6F5E8),
   );
 
-  factory NtColors.dark([NtBrand brand = NtBrand.current]) => NtColors(
-    field: const Color(0xFF27313A),
-    onField: const Color(0xFFF3F6F7),
-    onFieldSoft: const Color(0xFFBCC7CD),
-    fieldHeadline: brand.color,
-    fieldAction: brand.color,
+  factory NtColors.dark() => const NtColors(
+    field: night,
+    onField: snow,
+    onFieldSoft: Color(0xFFB4C6E6),
+    fieldHeadline: snow,
+    fieldAction: coral,
     onFieldAction: ink,
-    cellSilent: const Color(0xFF3B4853),
-    cellPending: const Color(0xFF2E3942),
-    page: const Color(0xFF151B20),
-    surface: const Color(0xFF1D252B),
-    line: const Color(0xFF36424B),
-    text: const Color(0xFFF1F4F5),
-    textSoft: const Color(0xFFAEBAC1),
-    accent: brand.color,
+    cellSilent: Color(0xFF2F4F87),
+    cellPending: Color(0xFF1D3664),
+    mapLine: Color(0xFF45689F),
+    page: night,
+    surface: Color(0xFF1D3664),
+    line: Color(0xFF34568F),
+    text: snow,
+    textSoft: Color(0xFFB4C6E6),
+    accent: coral,
     onAccent: ink,
-    danger: const Color(0xFFFF9A93),
-    dangerFill: const Color(0xFF4A2424),
-    tint: brand.tintDark,
-    warningFill: const Color(0xFF4B3315),
-    good: const Color(0xFF7ADBA3),
-    goodFill: const Color(0xFF1D3F2D),
+    danger: Color(0xFFFFA9A6),
+    dangerFill: Color(0xFF5B2C49),
+    tint: Color(0xFF2F4F87),
+    warningFill: Color(0xFF50404F),
+    good: Color(0xFF7BE8C0),
+    goodFill: Color(0xFF17505F),
   );
 
   static NtColors of(BuildContext context) =>
@@ -186,6 +148,7 @@ class NtColors extends ThemeExtension<NtColors> {
       onFieldAction: mix(onFieldAction, other.onFieldAction),
       cellSilent: mix(cellSilent, other.cellSilent),
       cellPending: mix(cellPending, other.cellPending),
+      mapLine: mix(mapLine, other.mapLine),
       page: mix(page, other.page),
       surface: mix(surface, other.surface),
       line: mix(line, other.line),

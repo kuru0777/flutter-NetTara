@@ -121,42 +121,32 @@ class _ScanRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final c = NtColors.of(context);
-    return Material(
-      color: c.surface,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => HistoryDetailScreen(scan: scan),
-          ),
+    return NtCard(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => HistoryDetailScreen(scan: scan),
         ),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 76),
-          padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      scanDateFormat.format(scan.scanDate),
-                      style: NtText.section.copyWith(color: c.text),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      scanSummary(t, scan),
-                      style: NtText.small.copyWith(color: c.textSoft),
-                    ),
-                  ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  scanDateFormat.format(scan.scanDate),
+                  style: NtText.section.copyWith(color: c.text),
                 ),
-              ),
-              Icon(NtIcons.chevronRight, color: c.textSoft),
-            ],
+                const SizedBox(height: 3),
+                Text(
+                  scanSummary(t, scan),
+                  style: NtText.small.copyWith(color: c.textSoft),
+                ),
+              ],
+            ),
           ),
-        ),
+          Icon(NtIcons.chevronRight, color: c.textSoft),
+        ],
       ),
     );
   }
@@ -183,77 +173,68 @@ class _DeviceHistoryRowState extends State<_DeviceHistoryRow> {
     final window = h.observationWindow;
     final changing = h.type == IpAddressType.dynamic;
 
-    return Material(
-      color: c.surface,
-      child: InkWell(
-        onTap: () => setState(() => _open = !_open),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 14, 12, 14),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return NtCard(
+      onTap: () => setState(() => _open = !_open),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          h.titleOf(t),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: NtText.strong.copyWith(color: c.text),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '${h.currentIp ?? ''}, ${h.type.labelOf(t)}',
-                          style: NtText.small.copyWith(color: c.textSoft),
-                        ),
-                      ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      h.titleOf(t),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: NtText.strong.copyWith(color: c.text),
                     ),
-                  ),
-                  if (changing)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text(
-                        t.distinctIps(h.distinctIpCount),
-                        style: NtText.label.copyWith(color: c.text),
-                      ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${h.currentIp ?? ''}, ${h.type.labelOf(t)}',
+                      style: NtText.small.copyWith(color: c.textSoft),
                     ),
-                  const SizedBox(width: 6),
-                  Icon(
-                    _open ? NtIcons.chevronUp : NtIcons.chevronDown,
-                    color: c.textSoft,
-                  ),
-                ],
+                  ],
+                ),
               ),
-              if (_open) ...[
-                const SizedBox(height: 10),
-                NtField(
-                  name: t.fieldMac,
-                  value: h.macAddress.toUpperCase(),
-                  copyable: true,
-                ),
-                NtField(
-                  name: t.fieldConfidence,
-                  value:
-                      '${h.confidence.labelOf(t)}, '
-                      '${window.inDays > 0 ? t.observedDays(window.inDays) : t.observedHours(window.inHours)}',
-                ),
-                for (final record in h.ipRecords)
-                  NtField(
-                    name: record.ip,
-                    value:
-                        '${scanDateFormat.format(record.lastSeen)}, '
-                        '${t.seenTimes(record.observationCount)}',
+              if (changing)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Text(
+                    t.distinctIps(h.distinctIpCount),
+                    style: NtText.label.copyWith(color: c.text),
                   ),
-              ],
+                ),
+              const SizedBox(width: 6),
+              Icon(
+                _open ? NtIcons.chevronUp : NtIcons.chevronDown,
+                color: c.textSoft,
+              ),
             ],
           ),
-        ),
+          if (_open) ...[
+            const SizedBox(height: 10),
+            NtField(
+              name: t.fieldMac,
+              value: h.macAddress.toUpperCase(),
+              copyable: true,
+            ),
+            NtField(
+              name: t.fieldConfidence,
+              value:
+                  '${h.confidence.labelOf(t)}, '
+                  '${window.inDays > 0 ? t.observedDays(window.inDays) : t.observedHours(window.inHours)}',
+            ),
+            for (final record in h.ipRecords)
+              NtField(
+                name: record.ip,
+                value:
+                    '${scanDateFormat.format(record.lastSeen)}, '
+                    '${t.seenTimes(record.observationCount)}',
+              ),
+          ],
+        ],
       ),
     );
   }

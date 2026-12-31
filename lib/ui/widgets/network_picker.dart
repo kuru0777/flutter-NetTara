@@ -16,7 +16,7 @@ String? networkLabelOf(List<CidrRange> ranges) => switch (ranges) {
   [final first, ...final rest] => '${first.label} +${rest.length}',
 };
 
-/// Sarı alanda taranan ağı gösterir; dokununca ağ seçilir.
+/// Haritanın üstünde taranan ağı gösterir; dokununca ağ seçilir.
 class NetworkButton extends ConsumerWidget {
   const NetworkButton({super.key, this.short = false});
 
@@ -59,11 +59,17 @@ class NetworkButton extends ConsumerWidget {
                 text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: NtText.strong.copyWith(color: c.onField),
+                style: short
+                    ? NtText.small.copyWith(color: c.onFieldSoft)
+                    : NtText.strong.copyWith(color: c.onField),
               ),
             ),
             const SizedBox(width: 4),
-            Icon(NtIcons.chevronDown, size: 20, color: c.onField),
+            Icon(
+              NtIcons.chevronDown,
+              size: 18,
+              color: short ? c.onFieldSoft : c.onField,
+            ),
           ],
         ),
       ),

@@ -12,45 +12,43 @@ double _contrast(Color a, Color b) {
 
 /// Merdiven üstünde, güneşte okunacak: metinler WCAG AA'yı (4,5:1) geçmeli.
 void main() {
-  test('her cihaz türünün rengi üstünde beyaz yazı okunur', () {
+  test('her cihaz türünün rengi üstünde koyu yazı okunur', () {
     for (final type in DeviceClass.values) {
       expect(
-        _contrast(Color(type.argb), Colors.white),
+        _contrast(Color(type.argb), NtColors.ink),
         greaterThanOrEqualTo(4.5),
         reason: type.name,
       );
     }
   });
 
-  for (final (name, brand) in [
-    ('sarı', NtBrand.yellow),
-    ('mavi', NtBrand.sky),
+  for (final (mode, c) in [
+    ('açık', NtColors.light()),
+    ('koyu', NtColors.dark()),
   ]) {
-    for (final (mode, c) in [
-      ('açık', NtColors.light(brand)),
-      ('koyu', NtColors.dark(brand)),
-    ]) {
-      test('$name, $mode tema: yazılar zemininde okunur', () {
-        final pairs = {
-          'başlık': (c.fieldHeadline, c.field),
-          'alan yazısı': (c.onField, c.field),
-          'alan ikinci yazı': (c.onFieldSoft, c.field),
-          'alan düğmesi': (c.onFieldAction, c.fieldAction),
-          'metin': (c.text, c.surface),
-          'metin, sayfa': (c.text, c.page),
-          'ikinci metin': (c.textSoft, c.surface),
-          'ikinci metin, sayfa': (c.textSoft, c.page),
-          'ana düğme': (c.onAccent, c.accent),
-          'tehlike': (c.danger, c.surface),
-          'ipucu dolgusu': (c.text, c.tint),
-          'uyarı dolgusu': (c.text, c.warningFill),
-          'tehlike dolgusu': (c.text, c.dangerFill),
-          'iyi dolgusu': (c.text, c.goodFill),
-        };
-        for (final MapEntry(:key, value: (a, b)) in pairs.entries) {
-          expect(_contrast(a, b), greaterThanOrEqualTo(4.5), reason: key);
-        }
-      });
-    }
+    test('$mode tema: yazılar zemininde okunur', () {
+      final pairs = {
+        'başlık': (c.fieldHeadline, c.field),
+        'alan yazısı': (c.onField, c.field),
+        'alan ikinci yazı': (c.onFieldSoft, c.field),
+        'alan düğmesi': (c.onFieldAction, c.fieldAction),
+        'metin': (c.text, c.surface),
+        'metin, sayfa': (c.text, c.page),
+        'ikinci metin': (c.textSoft, c.surface),
+        'ikinci metin, sayfa': (c.textSoft, c.page),
+        'ikinci metin, ipucu': (c.textSoft, c.tint),
+        'tehlike, dolgusunda': (c.danger, c.dangerFill),
+        'iyi, dolgusunda': (c.good, c.goodFill),
+        'ana düğme': (c.onAccent, c.accent),
+        'tehlike': (c.danger, c.surface),
+        'ipucu dolgusu': (c.text, c.tint),
+        'uyarı dolgusu': (c.text, c.warningFill),
+        'tehlike dolgusu': (c.text, c.dangerFill),
+        'iyi dolgusu': (c.text, c.goodFill),
+      };
+      for (final MapEntry(:key, value: (a, b)) in pairs.entries) {
+        expect(_contrast(a, b), greaterThanOrEqualTo(4.5), reason: key);
+      }
+    });
   }
 }

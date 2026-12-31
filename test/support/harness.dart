@@ -14,7 +14,6 @@ import 'package:nettara/services/history_service.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/services/settings_service.dart';
 import 'package:nettara/theme/app_theme.dart';
-import 'package:nettara/ui/design/nt_colors.dart';
 import 'package:sembast/sembast_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -108,8 +107,7 @@ class FakeHistory extends HistoryService {
 /// taşma denetimi gerçek genişliği ölçmez.
 Future<void> loadAppFonts() async {
   const fonts = {
-    'Barlow': ['Barlow-Medium', 'Barlow-SemiBold', 'Barlow-Bold'],
-    'BarlowCondensed': ['BarlowCondensed-SemiBold', 'BarlowCondensed-Bold'],
+    'Sora': ['Sora-Regular', 'Sora-SemiBold', 'Sora-Bold'],
     'NetTaraIcons': ['NetTaraIcons'],
   };
   for (final MapEntry(key: family, value: files) in fonts.entries) {
@@ -172,13 +170,12 @@ class TestApp {
     Widget home, {
     String language = 'tr',
     ThemeMode theme = ThemeMode.light,
-    NtBrand brand = NtBrand.current,
   }) => UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(brand),
-      darkTheme: AppTheme.dark(brand),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: theme,
       locale: Locale(language),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

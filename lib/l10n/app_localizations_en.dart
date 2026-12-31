@@ -552,7 +552,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageGroup => 'Image';
 
   @override
-  String get mapTitle => 'Wiring map';
+  String get mapTitle => 'Map';
+
+  @override
+  String get mapLinks => 'Links';
+
+  @override
+  String get mapAddresses => 'Addresses';
+
+  @override
+  String get mapRouterUnknown => 'The network itself';
+
+  @override
+  String get freeAddresses => 'Free addresses';
 
   @override
   String get mapEmpty => 'The map is drawn from a scan';

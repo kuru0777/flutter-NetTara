@@ -8,7 +8,7 @@ import '../l10n/labels.dart';
 import '../models/address_plan.dart';
 import '../models/device_class.dart';
 import '../models/device_model.dart';
-import '../ui/design/nt_colors.dart' show NtBrand;
+import '../ui/design/nt_colors.dart' show NtColors;
 import '../utils/ip_utils.dart';
 import '../utils/port_service_mapper.dart';
 import 'export_service.dart' show ReportInfo;
@@ -22,29 +22,23 @@ class PdfReport {
 
   final AppLocalizations t;
 
-  static final _brand = PdfColor.fromInt(NtBrand.current.color.toARGB32());
-  static final _logoUnlit = PdfColor.fromInt(
-    NtBrand.current.cellSilent.toARGB32(),
-  );
-  static const _ink = PdfColor.fromInt(0xFF16191B);
-  static const _soft = PdfColor.fromInt(0xFF5A6469);
-  static const _line = PdfColor.fromInt(0xFFD5DADD);
+  static final _night = PdfColor.fromInt(NtColors.night.toARGB32());
+  static final _snow = PdfColor.fromInt(NtColors.snow.toARGB32());
+  static final _coral = PdfColor.fromInt(NtColors.coral.toARGB32());
+  static const _haze = PdfColor.fromInt(0xFFB4C6E6);
+  static const _ink = PdfColor.fromInt(0xFF0F2145);
+  static const _soft = PdfColor.fromInt(0xFF4B5F85);
+  static const _line = PdfColor.fromInt(0xFFCFDBEE);
   static const _danger = PdfColor.fromInt(0xFFC4262E);
 
   static final _date = DateFormat('dd.MM.yyyy HH:mm');
 
   late pw.Font _body;
   late pw.Font _bold;
-  late pw.Font _condensed;
 
   Future<Uint8List> build(List<Device> devices, ReportInfo info) async {
-    _body = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/Barlow-Medium.ttf'),
-    );
-    _bold = pw.Font.ttf(await rootBundle.load('assets/fonts/Barlow-Bold.ttf'));
-    _condensed = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/BarlowCondensed-Bold.ttf'),
-    );
+    _body = pw.Font.ttf(await rootBundle.load('assets/fonts/Sora-Regular.ttf'));
+    _bold = pw.Font.ttf(await rootBundle.load('assets/fonts/Sora-Bold.ttf'));
 
     final doc = pw.Document(
       title: '${t.reportHeading} ${info.customer}'.trim(),
@@ -108,7 +102,7 @@ class PdfReport {
 
   pw.Widget _text(
     String value, {
-    double size = 9.5,
+    double size = 8.5,
     PdfColor color = _ink,
     pw.Font? font,
     pw.TextAlign? align,
@@ -147,8 +141,8 @@ class PdfReport {
       width: double.infinity,
       padding: const pw.EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: pw.BoxDecoration(
-        color: _brand,
-        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
+        color: _night,
+        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(16)),
       ),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -162,11 +156,12 @@ class PdfReport {
                   children: [
                     _text(
                       info.customer.isEmpty ? t.reportHeading : info.customer,
-                      size: 28,
-                      font: _condensed,
+                      size: 22,
+                      font: _bold,
+                      color: _snow,
                     ),
                     if (info.customer.isNotEmpty)
-                      _text(t.reportHeading, size: 12, font: _bold),
+                      _text(t.reportHeading, size: 11, color: _haze),
                   ],
                 ),
               ),
@@ -183,8 +178,8 @@ class PdfReport {
                 pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    _text(name, size: 8),
-                    _text(value, size: 11, font: _bold),
+                    _text(name, size: 8, color: _haze),
+                    _text(value, size: 10, font: _bold, color: _snow),
                   ],
                 ),
             ],
@@ -195,11 +190,17 @@ class PdfReport {
             runSpacing: 4,
             crossAxisAlignment: pw.WrapCrossAlignment.end,
             children: [
-              _text(t.scanHeadline(devices.length), size: 17, font: _condensed),
+              _text(
+                t.scanHeadline(devices.length),
+                size: 15,
+                font: _bold,
+                color: _snow,
+              ),
               for (final deviceClass in classes)
                 _text(
                   '${deviceClass.labelOf(t)}: ${counts[deviceClass]}',
-                  size: 10,
+                  size: 9,
+                  color: _snow,
                 ),
             ],
           ),
@@ -208,42 +209,42 @@ class PdfReport {
     );
   }
 
-  /// Uygulama işareti: port karelerinden kurulu N.
-  pw.Widget _mark(double size) {
-    final gap = size * 0.06;
-    final cell = (size - gap * 3) / 4;
-    bool lit(int row, int col) => col == 0 || col == 3 || row == col;
-    return pw.SizedBox(
-      width: size,
-      height: size,
-      child: pw.Column(
-        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-        children: [
-          for (var row = 0; row < 4; row++)
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                for (var col = 0; col < 4; col++)
-                  pw.Container(
-                    width: cell,
-                    height: cell,
-                    decoration: pw.BoxDecoration(
-                      color: lit(row, col) ? _ink : _logoUnlit,
-                      borderRadius: pw.BorderRadius.all(
-                        pw.Radius.circular(cell * 0.2),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
+  /// Uygulama işareti: dört cihazı bağlayan N (`NtLogo` ile aynı).
+  pw.Widget _mark(double size) => pw.CustomPaint(
+    size: PdfPoint(size, size),
+    painter: (canvas, area) {
+      // PDF'te y yukarı doğru artar.
+      final low = size * 0.17;
+      final high = size * 0.83;
+      canvas
+        ..setStrokeColor(_snow)
+        ..setLineWidth(size * 0.12)
+        ..setLineJoin(PdfLineJoin.round)
+        ..moveTo(low, low)
+        ..lineTo(low, high)
+        ..lineTo(high, low)
+        ..lineTo(high, high)
+        ..strokePath();
+      for (final (x, y, color) in [
+        (low, low, const PdfColor.fromInt(0xFF63C7FF)),
+        (low, high, _snow),
+        (high, low, _snow),
+        (high, high, _coral),
+      ]) {
+        canvas
+          ..setFillColor(_night)
+          ..drawEllipse(x, y, size * 0.2, size * 0.2)
+          ..fillPath()
+          ..setFillColor(color)
+          ..drawEllipse(x, y, size * 0.16, size * 0.16)
+          ..fillPath();
+      }
+    },
+  );
 
   pw.Widget _heading(String value) => pw.Padding(
     padding: const pw.EdgeInsets.only(bottom: 6),
-    child: _text(value, size: 16, font: _condensed),
+    child: _text(value, size: 13, font: _bold),
   );
 
   /// Cihaz bulunan blokların doluluk paneli. Çok aralıklı taramada rapor
@@ -311,7 +312,7 @@ class PdfReport {
         border: device == null && !outside
             ? pw.Border.all(color: _line, width: 0.6)
             : null,
-        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(1.5)),
+        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
       ),
       child: outside && device == null
           ? null
@@ -319,13 +320,13 @@ class PdfReport {
               '$octet',
               size: 6.5,
               font: device == null ? _body : _bold,
-              color: device == null ? _soft : PdfColors.white,
+              color: device == null ? _soft : _ink,
             ),
     );
   }
 
   List<pw.Widget> _deviceTable(String title, List<Device> devices) {
-    pw.Widget cell(String value, {pw.Font? font, double size = 9}) =>
+    pw.Widget cell(String value, {pw.Font? font, double size = 8.2}) =>
         pw.Padding(
           padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4),
           child: _text(value, size: size, font: font),
@@ -359,7 +360,7 @@ class PdfReport {
                 t.fieldMac,
                 t.colPorts,
               ])
-                cell(name, font: _bold, size: 8.5),
+                cell(name, font: _bold, size: 7.8),
             ],
           ),
           for (final device in devices)
@@ -374,7 +375,7 @@ class PdfReport {
                   child: pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      _text(device.titleOf(t), size: 9),
+                      _text(device.titleOf(t), size: 8.2),
                       if (device.note?.isNotEmpty ?? false)
                         _text(device.note!, size: 8, color: _soft),
                     ],
@@ -382,7 +383,7 @@ class PdfReport {
                 ),
                 cell(device.subtitleOf(t)),
                 cell(device.mac.toUpperCase(), size: 8),
-                cell(device.openPorts.join(', '), size: 8.5),
+                cell(device.openPorts.join(', '), size: 7.8),
               ],
             ),
         ],
@@ -435,7 +436,7 @@ class PdfReport {
                     if (portDescription(t, port) case final why?) _text(why),
                     _text(
                       byPort[port]!.map((d) => d.ip).join(', '),
-                      size: 8.5,
+                      size: 7.8,
                       color: _soft,
                     ),
                   ],

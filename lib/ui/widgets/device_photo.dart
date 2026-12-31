@@ -145,7 +145,7 @@ class _DevicePhotoBandState extends ConsumerState<DevicePhotoBand> {
               MaterialPageRoute<void>(builder: (_) => _FullPhoto(photo: photo)),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(20),
               child: Image.file(
                 photo,
                 key: ValueKey(_version),

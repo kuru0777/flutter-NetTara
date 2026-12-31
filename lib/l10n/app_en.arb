@@ -336,7 +336,11 @@
     }
   },
   "imageGroup": "Image",
-  "mapTitle": "Wiring map",
+  "mapTitle": "Map",
+  "mapLinks": "Links",
+  "mapAddresses": "Addresses",
+  "mapRouterUnknown": "The network itself",
+  "freeAddresses": "Free addresses",
   "mapEmpty": "The map is drawn from a scan",
   "mapEmptyHint": "Scan the network once and the devices line up here by where they connect.",
   "mapMeasured": "Reported by a switch",

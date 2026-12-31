@@ -21,8 +21,8 @@ Future<void> main() async {
 /// Yazı tipi ve ikon setinin lisansları, "Açık kaynak lisansları" sayfası için.
 Stream<LicenseEntry> _bundledLicenses() async* {
   yield LicenseEntryWithLineBreaks(const [
-    'Barlow',
-  ], await rootBundle.loadString('assets/fonts/OFL-Barlow.txt'));
+    'Sora',
+  ], await rootBundle.loadString('assets/fonts/OFL-Sora.txt'));
   yield LicenseEntryWithLineBreaks(const [
     'Tabler Icons',
   ], await rootBundle.loadString('assets/fonts/LICENSE-tabler.txt'));
@@ -41,7 +41,7 @@ class MyApp extends ConsumerWidget {
       title: 'NetTara',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: theme.value ?? ThemeMode.system,
+      themeMode: theme.value ?? ThemeMode.dark,
       locale: locale.value,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

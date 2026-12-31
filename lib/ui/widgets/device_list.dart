@@ -63,7 +63,7 @@ class _DeviceFiltersState extends ConsumerState<DeviceFilters> {
                   style: NtText.body.copyWith(color: c.text),
                   decoration: InputDecoration(
                     hintText: t.searchHint,
-                    fillColor: c.surface,
+                    fillColor: c.page,
                     prefixIcon: Icon(NtIcons.search, color: c.textSoft),
                     suffixIcon: query.isEmpty
                         ? null
@@ -105,7 +105,6 @@ class _DeviceFiltersState extends ConsumerState<DeviceFilters> {
               for (final deviceClass in classes)
                 NtChip(
                   label: deviceClass.labelOf(t),
-                  icon: deviceClass.icon,
                   fill: deviceClass.color,
                   count: stats.countOf(deviceClass),
                   selected: classFilter == deviceClass,
@@ -238,7 +237,7 @@ class _BlockHeader extends StatelessWidget {
   }
 }
 
-/// Tek bir cihaz: etiketi, adı ve dikkat isteyen bir şey varsa o.
+/// Tek bir cihaz: yuvarlağı, adı ve dikkat isteyen bir şey varsa o.
 class DeviceRow extends StatelessWidget {
   const DeviceRow({
     super.key,
@@ -270,16 +269,13 @@ class DeviceRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: BoxConstraints(minHeight: wide ? 64 : 80),
-          padding: EdgeInsets.fromLTRB(16, wide ? 8 : 12, 8, wide ? 8 : 12),
+          padding: EdgeInsets.fromLTRB(18, wide ? 8 : 12, 18, wide ? 8 : 12),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.line)),
           ),
           child: Row(
             children: [
-              if (wide)
-                DeviceTag(device: device, width: 84, height: 44, numberSize: 29)
-              else
-                DeviceTag(device: device),
+              DeviceDot(device: device, size: wide ? 40 : 46),
               const SizedBox(width: 14),
               Expanded(
                 flex: 5,
@@ -295,7 +291,7 @@ class DeviceRow extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: NtText.strong.copyWith(
-                              fontSize: wide ? 16 : 18,
+                              fontSize: wide ? 14.5 : 15.5,
                               color: c.text,
                             ),
                           ),
@@ -359,8 +355,19 @@ class DeviceRow extends StatelessWidget {
                         )
                       : null,
                 ),
-              ] else if (onTap != null)
-                Icon(NtIcons.chevronRight, color: c.textSoft),
+              ],
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                constraints: BoxConstraints(minWidth: wide ? 56 : 0),
+                child: Text(
+                  '.${splitAddress(device.ip).$2}',
+                  textAlign: TextAlign.end,
+                  style: NtText.number.copyWith(
+                    fontSize: wide ? 18 : 22,
+                    color: c.text,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -378,12 +385,15 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
     decoration: BoxDecoration(
       color: fill,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(99),
     ),
-    child: Text(text, style: NtText.label.copyWith(fontSize: 13, color: color)),
+    child: Text(
+      text,
+      style: NtText.label.copyWith(fontSize: 11.5, color: color),
+    ),
   );
 }
 

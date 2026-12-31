@@ -509,7 +509,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get imageGroup => 'Görsel';
 
   @override
-  String get mapTitle => 'Kablo şeması';
+  String get mapTitle => 'Harita';
+
+  @override
+  String get mapLinks => 'Bağlantılar';
+
+  @override
+  String get mapAddresses => 'Adresler';
+
+  @override
+  String get mapRouterUnknown => 'Ağın kendisi';
+
+  @override
+  String get freeAddresses => 'Boş adresler';
 
   @override
   String get mapEmpty => 'Şema taramadan çizilir';

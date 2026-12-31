@@ -9,7 +9,7 @@ import 'nt_text.dart';
 /// Masaüstünde satır uzunluğunu okunur tutan genişlik.
 const double kReadingWidth = 760;
 
-/// Kenardan kenara beyaz şerit; içindeki satırları ince çizgi ayırır.
+/// Başlıklı kart; sayfanın yapı taşı.
 class NtBand extends StatelessWidget {
   const NtBand({
     super.key,
@@ -29,8 +29,11 @@ class NtBand extends StatelessWidget {
     final c = NtColors.of(context);
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      color: c.surface,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
       padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +62,35 @@ class NtBand extends StatelessWidget {
   }
 }
 
-/// Alt ekranların başlığı: sarı alan, geri düğmesi ve büyük ad.
+/// Dokunulan ya da açılan tek kart.
+class NtCard extends StatelessWidget {
+  const NtCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding = const EdgeInsets.fromLTRB(20, 14, 12, 14),
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+    child: Material(
+      color: NtColors.of(context).surface,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
+      ),
+    ),
+  );
+}
+
+/// Alt ekranların başlığı: haritanın zemini, geri düğmesi ve büyük ad.
 class NtHeader extends StatelessWidget {
   const NtHeader({
     super.key,
@@ -72,7 +103,7 @@ class NtHeader extends StatelessWidget {
   final String title;
   final List<Widget> actions;
 
-  /// Başlığın altında, yine sarı alanda duran içerik.
+  /// Başlığın altında, aynı zeminde duran içerik.
   final Widget? child;
   final bool showBack;
 
@@ -80,7 +111,7 @@ class NtHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NtColors.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: fieldOverlayStyle(context),
+      value: fieldOverlayStyle,
       child: Container(
         width: double.infinity,
         color: c.field,
@@ -108,7 +139,7 @@ class NtHeader extends StatelessWidget {
                           child: Text(
                             title,
                             style: NtText.title.copyWith(
-                              fontSize: showBack ? 28 : 36,
+                              fontSize: showBack ? 21 : 28,
                               color: c.fieldHeadline,
                             ),
                           ),
@@ -209,13 +240,10 @@ Future<bool> confirmDelete(
   return confirmed ?? false;
 }
 
-/// Sarı alanın üstündeki durum çubuğu simgeleri okunur kalsın.
-SystemUiOverlayStyle fieldOverlayStyle(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? SystemUiOverlayStyle.light
-    : SystemUiOverlayStyle.dark;
+/// Haritanın zemini iki temada da koyudur; durum çubuğu açık yazılır.
+const fieldOverlayStyle = SystemUiOverlayStyle.light;
 
-/// Yan yana seçenekler. Sarı alanda da sayfada da kullanılır.
+/// Yan yana seçenekler. Haritanın üstünde de sayfada da kullanılır.
 class NtSegments<T> extends StatelessWidget {
   const NtSegments({
     super.key,
@@ -235,16 +263,16 @@ class NtSegments<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NtColors.of(context);
-    final border = onField ? c.onField : c.textSoft;
     final fill = onField ? c.onField : c.text;
     final onFill = onField ? c.field : c.surface;
     final idle = onField ? c.onField : c.text;
 
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
-      decoration: BoxDecoration(
-        border: Border.all(color: border, width: 1.5),
-        borderRadius: BorderRadius.circular(8),
+      padding: const EdgeInsets.all(4),
+      decoration: ShapeDecoration(
+        color: onField ? c.cellPending : c.page,
+        shape: const StadiumBorder(),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -257,9 +285,9 @@ class NtSegments<T> extends StatelessWidget {
                   selected: value == selected,
                   child: Material(
                     color: value == selected ? fill : Colors.transparent,
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(99),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(99),
                       onTap: onSelected == null
                           ? null
                           : () => onSelected!(value),
@@ -274,7 +302,6 @@ class NtSegments<T> extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: NtText.label.copyWith(
-                              fontSize: 15,
                               color: value == selected ? onFill : idle,
                             ),
                           ),
@@ -308,62 +335,54 @@ class NtChip extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
 
-  /// Seçiliyken dolgu; verilmezse metin rengi.
+  /// Türün rengi; yazının önünde nokta olarak durur.
   final Color? fill;
   final int? count;
 
   @override
   Widget build(BuildContext context) {
     final c = NtColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background = selected ? (fill ?? c.text) : c.surface;
-    final foreground = selected
-        ? (fill == null ? c.surface : Colors.white)
-        : c.text;
+    final background = selected ? c.text : c.surface;
+    final foreground = selected ? c.surface : c.text;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
         color: background,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+        shape: StadiumBorder(
           side: BorderSide(color: selected ? background : c.line, width: 1.5),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          customBorder: const StadiumBorder(),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
-                    Icon(
-                      icon,
-                      size: 20,
-                      // Kablo renkleri koyu zeminde seçilmez, simge metne uyar.
-                      color: selected || isDark
-                          ? foreground
-                          : (fill ?? foreground),
-                    ),
+                    Icon(icon, size: 19, color: foreground),
                     const SizedBox(width: 7),
-                  ],
-                  Text(
-                    label,
-                    style: NtText.label.copyWith(
-                      fontSize: 15,
-                      color: foreground,
+                  ] else if (fill != null) ...[
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: fill,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(label, style: NtText.label.copyWith(color: foreground)),
                   if (count != null) ...[
                     const SizedBox(width: 7),
                     Text(
                       '$count',
-                      style: NtText.number.copyWith(
-                        fontSize: 19,
-                        color: foreground,
+                      style: NtText.label.copyWith(
+                        color: selected ? foreground : c.textSoft,
                       ),
                     ),
                   ],
@@ -402,7 +421,7 @@ class NtNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NtColors.of(context);
     final (fill, accent) = switch (tone) {
-      NtTone.plain => (c.surface, c.text),
+      NtTone.plain => (c.tint, c.text),
       NtTone.tip => (c.tint, c.text),
       NtTone.warning => (c.warningFill, c.text),
       NtTone.danger => (c.dangerFill, c.danger),
@@ -414,7 +433,7 @@ class NtNotice extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(14, 12, onClose == null ? 14 : 2, 12),
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

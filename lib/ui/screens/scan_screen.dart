@@ -11,21 +11,22 @@ import '../../providers/watch_provider.dart';
 import '../../services/export_service.dart';
 import '../design/nt_colors.dart';
 import '../design/nt_icons.dart';
-import '../design/nt_logo.dart';
 import '../design/nt_text.dart';
 import '../design/nt_widgets.dart';
-import '../widgets/address_panel.dart';
 import '../widgets/change_list.dart';
 import '../widgets/device_detail.dart';
 import '../widgets/device_list.dart';
 import '../widgets/export_sheet.dart';
+import '../widgets/network_map.dart';
 import '../widgets/network_picker.dart';
+import '../home_screen.dart';
+import 'topology_screen.dart';
 
-/// Ana ekran: ağda ne var, hangi adres boş.
+/// Ana ekran: ağda ne var, kim nerede.
 class ScanScreen extends ConsumerWidget {
   const ScanScreen({super.key, required this.wide});
 
-  /// Masaüstü düzeni: solda liste, sağda adres paneli ve cihaz ayrıntısı.
+  /// Masaüstü düzeni: solda liste, sağda harita ve cihaz ayrıntısı.
   final bool wide;
 
   @override
@@ -43,54 +44,63 @@ class _PhoneScan extends ConsumerWidget {
     final hasResult = ref.watch(
       scannedDevicesProvider.select((d) => d.isNotEmpty),
     );
-    // Sonuç varken yer listeye kalsın: mod ve düğme büyük sözün yanına çıkar.
-    final compact = hasResult && !phase.isRunning;
-    void open(Device device) => openDevicePage(context, device);
+    final height = MediaQuery.sizeOf(context).height;
 
     return ColoredBox(
-      // Gösterilecek liste yokken alt kısım boş gri kalmasın.
-      color: hasResult ? c.page : c.field,
+      // Gösterilecek liste yokken alt kısım da haritanın zemini kalsın.
+      color: hasResult ? c.surface : c.field,
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: AnnotatedRegion(
-              value: fieldOverlayStyle(context),
+              value: fieldOverlayStyle,
               child: Container(
                 color: c.field,
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  MediaQuery.paddingOf(context).top + 6,
-                  16,
-                  compact ? 2 : 16,
+                padding: EdgeInsets.only(
+                  top: MediaQuery.paddingOf(context).top + 12,
                 ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _TopRow(),
-                    const SizedBox(height: 8),
-                    if (compact)
-                      const Row(
-                        children: [
-                          Expanded(child: _Headline(showDetail: false)),
-                          SizedBox(width: 8),
-                          _ModeMenu(),
-                          SizedBox(width: 8),
-                          _StartButton(compact: true),
-                        ],
-                      )
-                    else
-                      const _Headline(),
-                    if (compact) const _HeadlineDetail(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 14, 0),
+                      child: _PhoneHeader(hasResult: hasResult),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: hasResult || phase.isRunning
+                          ? (height * 0.4).clamp(290.0, 380.0)
+                          : (height * 0.54).clamp(250.0, 520.0),
+                      child: _LiveMap(
+                        onOpen: (device) => openDevicePage(context, device),
+                      ),
+                    ),
                     const SizedBox(height: 14),
-                    AddressPanel(onOpenDevice: open),
-                    if (!compact) const _ScanActions(),
+                    if (phase.isRunning)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(20, 0, 20, 18),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: _StopButton(),
+                        ),
+                      )
+                    else if (!hasResult)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+                        child: _ModeChoice(),
+                      ),
                   ],
                 ),
               ),
             ),
           ),
+          if (hasResult) const SliverToBoxAdapter(child: _SheetTop()),
           const SliverToBoxAdapter(child: _Messages()),
-          ..._results(ref, onOpen: open, wide: false),
+          if (hasResult) const SliverToBoxAdapter(child: _FreeAddresses()),
+          ..._results(
+            ref,
+            onOpen: (device) => openDevicePage(context, device),
+            wide: false,
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
       ),
@@ -98,8 +108,125 @@ class _PhoneScan extends ConsumerWidget {
   }
 }
 
-/// Listeyi yalnızca gösterecek bir şey varken çizer; yoksa sarı alandaki
-/// büyük söz zaten durumu anlatıyor.
+/// Haritanın üstüne binen sayfanın yuvarlak kenarı.
+class _SheetTop extends StatelessWidget {
+  const _SheetTop();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NtColors.of(context);
+    return ColoredBox(
+      color: c.field,
+      child: Container(
+        height: 26,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+        child: Container(
+          width: 40,
+          height: 5,
+          decoration: ShapeDecoration(
+            color: c.line,
+            shape: const StadiumBorder(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Haritayı taramanın durumuna bağlar; tarama yokken ortasında düğme durur.
+class _LiveMap extends ConsumerWidget {
+  const _LiveMap({required this.onOpen});
+
+  final ValueChanged<Device> onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final devices = ref.watch(scannedDevicesProvider);
+    final phase = ref.watch(scanControllerProvider.select((p) => p.phase));
+    final fraction = ref.watch(
+      scanControllerProvider.select((p) => p.fraction),
+    );
+    final filter = ref.watch(deviceClassFilterProvider);
+    final ready = devices.isEmpty && !phase.isRunning;
+
+    final map = NetworkMap(
+      devices: devices,
+      gatewayIp: ref.watch(activeInterfaceProvider)?.probableGateway,
+      progress: phase.isRunning ? fraction : null,
+      selectedIp: ref.watch(selectedDeviceProvider)?.ip,
+      highlight: filter,
+      showRoot: !ready,
+      onOpenDevice: onOpen,
+      onOpenGroup: (type) => ref
+          .read(deviceClassFilterProvider.notifier)
+          .set(filter == type ? null : type),
+    );
+    if (!ready) return map;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        map,
+        const Center(child: _BigStartButton()),
+      ],
+    );
+  }
+}
+
+/// En uzun boş aralık; dokununca adres paneli açılır.
+class _FreeAddresses extends ConsumerWidget {
+  const _FreeAddresses();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final plan = ref.watch(addressPlanProvider);
+    if (plan.blocks.isEmpty) return const SizedBox.shrink();
+    final block = plan.blocks[plan.initialIndex];
+    final run = block.longestFreeRun;
+    if (run == null || block.hasPending) return const SizedBox.shrink();
+
+    final t = AppLocalizations.of(context);
+    final c = NtColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Material(
+        color: c.tint,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            ref.read(mapViewProvider.notifier).set(MapView.addresses);
+            ref.read(navIndexProvider.notifier).set(NavTab.map);
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 13, 12, 13),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    t.freeAddresses,
+                    style: NtText.strong.copyWith(color: c.text),
+                  ),
+                ),
+                Text(
+                  '.${run.first} – .${run.last}',
+                  style: NtText.number.copyWith(fontSize: 17, color: c.text),
+                ),
+                const SizedBox(width: 6),
+                Icon(NtIcons.chevronRight, size: 20, color: c.textSoft),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Listeyi yalnızca gösterecek bir şey varken çizer.
 List<Widget> _results(
   WidgetRef ref, {
   required ValueChanged<Device> onOpen,
@@ -129,204 +256,208 @@ class _WideScan extends ConsumerWidget {
         .read(selectedDeviceKeyProvider.notifier)
         .set(deviceSelectionKey(device));
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final side = (constraints.maxWidth * 0.36).clamp(380.0, 520.0);
-        return Column(
-          children: [
-            Container(
-              color: c.field,
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 14),
-              child: const Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(child: _Headline()),
-                  SizedBox(width: 24),
-                  SizedBox(width: 460, child: _WideActions()),
-                ],
-              ),
-            ),
-            if (isEmpty && !phase.isRunning)
-              Expanded(child: _WideReady(onOpenDevice: open))
-            else
-              Expanded(
+    const sheet = BorderRadius.vertical(top: Radius.circular(28));
+    return ColoredBox(
+      color: c.field,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = (constraints.maxWidth * 0.46).clamp(400.0, 760.0);
+          return Column(
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(28, 16, 24, 14),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Expanded(
-                      child: ColoredBox(
-                        color: c.page,
-                        child: CustomScrollView(
-                          slivers: [
-                            const SliverToBoxAdapter(child: _Messages()),
-                            ..._results(
-                              ref,
-                              onOpen: open,
-                              wide: constraints.maxWidth - side > 640,
-                              selectedKey: selected == null
-                                  ? null
-                                  : deviceSelectionKey(selected),
-                            ),
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 24),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: side,
-                      child: Column(
-                        children: [
-                          Container(
-                            color: c.field,
-                            padding: const EdgeInsets.fromLTRB(20, 4, 24, 6),
-                            child: AddressPanel(onOpenDevice: open),
-                          ),
-                          Expanded(
-                            child: ColoredBox(
-                              color: c.surface,
-                              child: selected == null
-                                  ? _PickDevice(
-                                      visible: ref.watch(
-                                        scannedDevicesProvider.select(
-                                          (d) => d.isNotEmpty,
-                                        ),
-                                      ),
-                                    )
-                                  : DeviceDetailView(
-                                      key: ValueKey(
-                                        deviceSelectionKey(selected),
-                                      ),
-                                      device: selected,
-                                    ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    Expanded(child: _Headline()),
+                    SizedBox(width: 24),
+                    SizedBox(width: 460, child: _WideActions()),
                   ],
                 ),
               ),
-          ],
-        );
-      },
+              if (isEmpty && !phase.isRunning)
+                Expanded(child: _WideReady(onOpen: open))
+              else
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: sheet,
+                          child: ColoredBox(
+                            color: c.surface,
+                            child: CustomScrollView(
+                              slivers: [
+                                const SliverToBoxAdapter(
+                                  child: SizedBox(height: 6),
+                                ),
+                                const SliverToBoxAdapter(child: _Messages()),
+                                const SliverToBoxAdapter(
+                                  child: _FreeAddresses(),
+                                ),
+                                ..._results(
+                                  ref,
+                                  onOpen: open,
+                                  wide: constraints.maxWidth - side > 760,
+                                  selectedKey: selected == null
+                                      ? null
+                                      : deviceSelectionKey(selected),
+                                ),
+                                const SliverToBoxAdapter(
+                                  child: SizedBox(height: 24),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: side,
+                        child: Column(
+                          children: [
+                            Expanded(
+                              flex: 5,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  14,
+                                  0,
+                                  14,
+                                  10,
+                                ),
+                                child: _LiveMap(onOpen: open),
+                              ),
+                            ),
+                            if (selected != null)
+                              Expanded(
+                                flex: 6,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: sheet,
+                                    child: ColoredBox(
+                                      color: c.surface,
+                                      child: DeviceDetailView(
+                                        key: ValueKey(
+                                          deviceSelectionKey(selected),
+                                        ),
+                                        device: selected,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
-/// Geniş pencerede liste yokken: adres paneli büyür, yanında modlar anlatılır.
+/// Geniş pencerede liste yokken: harita büyür, yanında modlar anlatılır.
 class _WideReady extends ConsumerWidget {
-  const _WideReady({required this.onOpenDevice});
+  const _WideReady({required this.onOpen});
 
-  final ValueChanged<Device> onOpenDevice;
+  final ValueChanged<Device> onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = NtColors.of(context);
     final t = AppLocalizations.of(context);
     final current = ref.watch(scanTypeProvider);
-    // Alttaki açıklama satırı, varsa ağ seçimi ve boşluklar için pay.
-    final reserved =
-        ref.watch(addressPlanProvider.select((p) => p.blocks.length > 1))
-        ? 180
-        : 130;
-    return ColoredBox(
-      color: c.field,
-      child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1100),
-                  child: AddressPanel(
-                    onOpenDevice: onOpenDevice,
-                    maxCellHeight: ((constraints.maxHeight - reserved) / 16)
-                        .clamp(18.0, 40.0),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 24),
-              SizedBox(
-                width: 300,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final type in ScanType.values)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              type.labelOf(t),
-                              style: NtText.section.copyWith(
-                                color: type == current
-                                    ? c.onField
-                                    : c.onFieldSoft,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _hintOf(context, ref, type),
-                              style: NtText.body.copyWith(
-                                color: type == current
-                                    ? c.onField
-                                    : c.onFieldSoft,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    const _Messages(),
-                  ],
-                ),
-              ),
-            ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 0, 0, 24),
+            child: _LiveMap(onOpen: onOpen),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PickDevice extends StatelessWidget {
-  const _PickDevice({required this.visible});
-
-  final bool visible;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!visible) return const SizedBox.expand();
-    final c = NtColors.of(context);
-    return Align(
-      alignment: Alignment.topLeft,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          AppLocalizations.of(context).selectDevice,
-          style: NtText.body.copyWith(color: c.textSoft),
+        SizedBox(
+          width: 340,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 28, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final type in ScanType.values)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          type.labelOf(t),
+                          style: NtText.section.copyWith(
+                            color: type == current ? c.accent : c.onField,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          _hintOf(context, ref, type),
+                          style: NtText.body.copyWith(
+                            color: type == current ? c.onField : c.onFieldSoft,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                const _Messages(),
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-/// Telefonda en üst sıra: işaret, taranan ağ ve rapor düğmesi.
-class _TopRow extends ConsumerWidget {
-  const _TopRow();
+/// Telefonda en üst: büyük söz, taranan ağ, rapor ve tara düğmesi.
+class _PhoneHeader extends ConsumerWidget {
+  const _PhoneHeader({required this.hasResult});
+
+  final bool hasResult;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Row(
+    final phase = ref.watch(scanControllerProvider.select((p) => p.phase));
+    final done = hasResult && !phase.isRunning;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const NtLogo(size: 30),
-        const SizedBox(width: 10),
-        Expanded(child: NetworkButton(short: ref.watch(_canExportProvider))),
-        if (ref.watch(_canExportProvider)) const _ReportButton(),
+        Row(
+          children: [
+            const Expanded(child: _Headline(showDetail: false)),
+            if (ref.watch(_canExportProvider)) const _ReportButton(),
+            if (done) ...[
+              const SizedBox(width: 6),
+              const _StartButton(compact: true),
+            ],
+          ],
+        ),
+        const _HeadlineDetail(),
+        if (!phase.isRunning)
+          Transform.translate(
+            // Düğmenin iç boşluğu yazıyı başlıkla hizadan çıkarmasın.
+            offset: const Offset(-6, 0),
+            child: Row(
+              children: [
+                const Flexible(child: NetworkButton(short: true)),
+                if (done) const _ModeMenu(),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -344,10 +475,10 @@ class _ReportButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = NtColors.of(context);
     final t = AppLocalizations.of(context);
-    return TextButton.icon(
-      style: TextButton.styleFrom(foregroundColor: c.onField),
+    return IconButton(
+      tooltip: t.reportTitle,
+      color: c.onField,
       icon: const Icon(NtIcons.share),
-      label: Text(t.reportTitle),
       onPressed: () {
         final config = ref.read(scanConfigProvider);
         showExportSheet(
@@ -426,7 +557,7 @@ class _Headline extends ConsumerWidget {
           ),
         ),
         if (phase.isRunning) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           _Bar(fraction: fraction),
         ],
         if (showDetail) const _HeadlineDetail(),
@@ -485,10 +616,10 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NtColors.of(context);
     return Container(
-      height: 8,
+      height: 6,
       decoration: BoxDecoration(
         color: c.cellSilent,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(99),
       ),
       alignment: Alignment.centerLeft,
       child: AnimatedFractionallySizedBox(
@@ -499,8 +630,8 @@ class _Bar extends StatelessWidget {
         heightFactor: 1,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: c.fieldHeadline,
-            borderRadius: BorderRadius.circular(3),
+            color: c.fieldAction,
+            borderRadius: BorderRadius.circular(99),
           ),
         ),
       ),
@@ -508,29 +639,22 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// Telefondaki tarama düğmeleri.
-class _ScanActions extends ConsumerWidget {
-  const _ScanActions();
+/// Taramadan önce mod seçimi ve ne yaptığı.
+class _ModeChoice extends ConsumerWidget {
+  const _ModeChoice();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = NtColors.of(context);
-    final phase = ref.watch(scanControllerProvider.select((p) => p.phase));
-
-    if (phase.isRunning) {
-      return const SizedBox(width: double.infinity, child: _StopButton());
-    }
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const _ModePicker(),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Text(
           _modeHint(context, ref),
+          textAlign: TextAlign.center,
           style: NtText.small.copyWith(color: c.onFieldSoft),
         ),
-        const SizedBox(height: 12),
-        const SizedBox(width: double.infinity, child: _StartButton()),
       ],
     );
   }
@@ -621,20 +745,16 @@ class _ModeMenu extends ConsumerWidget {
       ],
       child: Container(
         height: 48,
-        padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
-        decoration: BoxDecoration(
-          border: Border.all(color: c.onField, width: 1.5),
-          borderRadius: BorderRadius.circular(8),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               selected.labelOf(t),
-              style: NtText.label.copyWith(fontSize: 15, color: c.onField),
+              style: NtText.small.copyWith(color: c.onFieldSoft),
             ),
             const SizedBox(width: 2),
-            Icon(NtIcons.chevronDown, size: 20, color: c.onField),
+            Icon(NtIcons.chevronDown, size: 18, color: c.onFieldSoft),
           ],
         ),
       ),
@@ -642,19 +762,16 @@ class _ModeMenu extends ConsumerWidget {
   }
 }
 
-ButtonStyle _fieldButtonStyle(BuildContext context) {
-  final c = NtColors.of(context);
-  return FilledButton.styleFrom(
-    backgroundColor: c.fieldAction,
-    foregroundColor: c.onFieldAction,
-    minimumSize: const Size(56, 48),
-    textStyle: NtText.strong.copyWith(fontSize: 18),
-  );
+void _start(WidgetRef ref) {
+  ref.read(selectedDeviceKeyProvider.notifier).set(null);
+  clearDeviceFilters(ref);
+  ref.read(scanControllerProvider.notifier).start();
 }
 
 class _StartButton extends ConsumerWidget {
   const _StartButton({this.compact = false});
 
+  /// Telefonda sonuç varken yuvarlak, yalnız simge.
   final bool compact;
 
   @override
@@ -663,27 +780,58 @@ class _StartButton extends ConsumerWidget {
     final hasResult = ref.watch(
       scannedDevicesProvider.select((d) => d.isNotEmpty),
     );
-    void start() {
-      ref.read(selectedDeviceKeyProvider.notifier).set(null);
-      clearDeviceFilters(ref);
-      ref.read(scanControllerProvider.notifier).start();
-    }
-
     if (compact) {
       return Tooltip(
         message: t.scanAgain,
         child: FilledButton(
-          style: _fieldButtonStyle(context),
-          onPressed: start,
-          child: const Icon(NtIcons.refresh, size: 26),
+          style: FilledButton.styleFrom(
+            shape: const CircleBorder(),
+            padding: EdgeInsets.zero,
+            fixedSize: const Size.square(58),
+          ),
+          onPressed: () => _start(ref),
+          child: const Icon(NtIcons.scan, size: 30),
         ),
       );
     }
     return FilledButton.icon(
-      style: _fieldButtonStyle(context),
-      onPressed: start,
-      icon: Icon(hasResult ? NtIcons.refresh : NtIcons.scan, size: 24),
+      onPressed: () => _start(ref),
+      icon: Icon(hasResult ? NtIcons.refresh : NtIcons.scan, size: 22),
       label: Text(hasResult ? t.scanAgain : t.scanStart),
+    );
+  }
+}
+
+/// Boş haritanın ortasındaki büyük düğme.
+class _BigStartButton extends ConsumerWidget {
+  const _BigStartButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final tried = ref.watch(
+      scanControllerProvider.select((p) => p.phase != ScanPhase.idle),
+    );
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        shape: const CircleBorder(),
+        padding: const EdgeInsets.all(16),
+        fixedSize: const Size.square(152),
+      ),
+      onPressed: () => _start(ref),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(NtIcons.scan, size: 48),
+          const SizedBox(height: 8),
+          FittedBox(
+            child: Text(
+              tried ? t.scanAgain : t.scanStart,
+              style: NtText.section.copyWith(color: NtColors.ink),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -692,12 +840,18 @@ class _StopButton extends ConsumerWidget {
   const _StopButton();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => FilledButton.icon(
-    style: _fieldButtonStyle(context),
-    onPressed: ref.read(scanControllerProvider.notifier).cancel,
-    icon: const Icon(NtIcons.stop, size: 24),
-    label: Text(AppLocalizations.of(context).scanStop),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = NtColors.of(context);
+    return FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: c.onField,
+        foregroundColor: NtColors.ink,
+      ),
+      onPressed: ref.read(scanControllerProvider.notifier).cancel,
+      icon: const Icon(NtIcons.stop, size: 22),
+      label: Text(AppLocalizations.of(context).scanStop),
+    );
+  }
 }
 
 /// Liste üstündeki bildirimler: değişiklik, atlanan adım, platform kısıtı.

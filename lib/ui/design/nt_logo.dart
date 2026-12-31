@@ -2,28 +2,29 @@ import 'package:material_ui/material_ui.dart';
 
 import 'nt_colors.dart';
 
-/// NetTara işareti: adres panelinin karelerinden kurulu N.
+/// NetTara işareti: dört cihazı bağlayan N.
 ///
-/// 4×4 port karesi; yanan kareler N harfini çizer. Uygulama simgesi
-/// (`tool/brand/icon.svg`) aynı ızgaradır.
+/// Uygulama simgesi (`brand/icon.svg`) aynı çizimdir; noktaların yerleri
+/// `brand/make_icons.py` içinde de yazılıdır.
 class NtLogo extends StatelessWidget {
-  const NtLogo({super.key, this.size = 30, this.onSurface = false});
+  const NtLogo({super.key, this.size = 30, this.background});
 
   final double size;
 
-  /// Sarı alanda değil, beyaz yüzeyde duruyor.
-  final bool onSurface;
+  /// Üstünde durduğu renk; verilmezse haritanın zemini.
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
     final c = NtColors.of(context);
+    final gap = background ?? c.field;
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: size,
         child: CustomPaint(
           painter: _LogoPainter(
-            lit: c.fieldHeadline,
-            unlit: onSurface ? c.line : c.cellSilent,
+            line: gap.computeLuminance() > 0.4 ? NtColors.night : c.onField,
+            gap: gap,
           ),
         ),
       ),
@@ -32,30 +33,38 @@ class NtLogo extends StatelessWidget {
 }
 
 class _LogoPainter extends CustomPainter {
-  const _LogoPainter({required this.lit, required this.unlit});
+  const _LogoPainter({required this.line, required this.gap});
 
-  final Color lit;
-  final Color unlit;
+  final Color line;
+
+  /// Noktayla çizgi arasındaki boşluğun rengi; zemine eşittir.
+  final Color gap;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final gap = size.width * 0.07;
-    final cell = (size.width - gap * 3) / 4;
-    final radius = Radius.circular(cell * 0.2);
-    for (var row = 0; row < 4; row++) {
-      for (var col = 0; col < 4; col++) {
-        final isLit = col == 0 || col == 3 || row == col;
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(col * (cell + gap), row * (cell + gap), cell, cell),
-            radius,
-          ),
-          Paint()..color = isLit ? lit : unlit,
-        );
-      }
+    final s = size.width;
+    final points = [
+      Offset(s * 0.17, s * 0.83),
+      Offset(s * 0.17, s * 0.17),
+      Offset(s * 0.83, s * 0.83),
+      Offset(s * 0.83, s * 0.17),
+    ];
+    canvas.drawPath(
+      Path()..addPolygon(points, false),
+      Paint()
+        ..color = line
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.12
+        ..strokeJoin = StrokeJoin.round,
+    );
+    final colors = [const Color(0xFF63C7FF), line, line, NtColors.coral];
+    for (final (i, point) in points.indexed) {
+      canvas
+        ..drawCircle(point, s * 0.2, Paint()..color = gap)
+        ..drawCircle(point, s * 0.16, Paint()..color = colors[i]);
     }
   }
 
   @override
-  bool shouldRepaint(_LogoPainter old) => old.lit != lit || old.unlit != unlit;
+  bool shouldRepaint(_LogoPainter old) => old.line != line || old.gap != gap;
 }

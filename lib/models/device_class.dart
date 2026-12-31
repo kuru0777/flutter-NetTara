@@ -67,25 +67,25 @@ extension DeviceClassMeta on DeviceClass {
   /// Sınıfın rengi; kablo kılıfı gibi, uzaktan türü ele verir.
   ///
   /// Ekran, adres paneli ve PDF raporu aynı renkleri kullansın diye burada
-  /// durur. Hepsinin üstünde beyaz yazı en az 4,5:1 karşıtlık verir
+  /// durur. Hepsinin üstünde koyu yazı en az 4,5:1 karşıtlık verir
   /// (`test/ui/contrast_test.dart`).
   int get argb => switch (this) {
-    DeviceClass.ipCamera => 0xFF1257D6,
-    DeviceClass.nvr => 0xFF6B2FC9,
-    DeviceClass.managedSwitch => 0xFF0A7A43,
-    DeviceClass.router => 0xFFC2410C,
-    DeviceClass.accessPoint => 0xFF00758A,
-    DeviceClass.printer => 0xFFB3246B,
-    DeviceClass.nas => 0xFF7A5312,
-    DeviceClass.voipPhone => 0xFF3F6212,
-    DeviceClass.computer => 0xFF455A64,
-    DeviceClass.mobileDevice => 0xFF56657A,
-    DeviceClass.mediaDevice => 0xFF9A3412,
-    DeviceClass.smartHome => 0xFF0F766E,
-    DeviceClass.ups => 0xFF854D0E,
-    DeviceClass.industrial => 0xFF57534E,
-    DeviceClass.virtualMachine => 0xFF4338CA,
-    DeviceClass.unknown => 0xFF3A4347,
+    DeviceClass.ipCamera => 0xFF63C7FF,
+    DeviceClass.nvr => 0xFFC6A4FF,
+    DeviceClass.managedSwitch => 0xFF58E0AE,
+    DeviceClass.router => 0xFFD5E2FF,
+    DeviceClass.accessPoint => 0xFF5FE3D6,
+    DeviceClass.printer => 0xFFFF93BE,
+    DeviceClass.nas => 0xFFB7AEFF,
+    DeviceClass.voipPhone => 0xFFA5E58A,
+    DeviceClass.computer => 0xFFFFAF8F,
+    DeviceClass.mobileDevice => 0xFFFFC4B0,
+    DeviceClass.mediaDevice => 0xFFFF9F9F,
+    DeviceClass.smartHome => 0xFF8FE3F2,
+    DeviceClass.ups => 0xFFFFB0E4,
+    DeviceClass.industrial => 0xFFC7D0DE,
+    DeviceClass.virtualMachine => 0xFF9FB4FF,
+    DeviceClass.unknown => 0xFFAFC0DC,
   };
 
   /// Kamera montajcısının işiyle doğrudan ilgili sınıflar.

@@ -16,6 +16,7 @@ import '../design/nt_text.dart';
 import '../design/nt_widgets.dart';
 import '../screens/guide_screen.dart';
 import 'device_photo.dart';
+import 'network_map.dart';
 
 /// Telefonda cihaz ayrıntısını tam sayfa açar.
 void openDevicePage(
@@ -73,9 +74,8 @@ class DeviceDetailView extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        _Header(device: live, showBack: showBack),
-        _Actions(device: live),
-        const SizedBox(height: 10),
+        _Header(device: live, showBack: showBack, readOnly: readOnly),
+        _Actions(device: live, joined: showBack),
         if (findings.isNotEmpty)
           NtBand(
             title: t.sectionFindings,
@@ -84,7 +84,6 @@ class DeviceDetailView extends ConsumerWidget {
         NtBand(
           title: t.sectionIdentity,
           children: [
-            NtField(name: t.fieldIp, value: live.ip, copyable: true),
             NtField(
               name: t.fieldMac,
               value: live.mac.isEmpty ? t.unknown : live.mac.toUpperCase(),
@@ -188,99 +187,179 @@ class DeviceDetailView extends ConsumerWidget {
   }
 }
 
-/// Türün renginde dev etiket: merdivende tek bakışta doğru cihaz.
-class _Header extends StatelessWidget {
-  const _Header({required this.device, required this.showBack});
+/// Üstte haritadaki yeri, altında adı ve adresi: tek bakışta doğru cihaz.
+class _Header extends ConsumerWidget {
+  const _Header({
+    required this.device,
+    required this.showBack,
+    required this.readOnly,
+  });
 
   final Device device;
   final bool showBack;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = NtColors.of(context);
+    final name = _Name(device: device, onSheet: !showBack);
+    if (!showBack) return name;
+
+    final t = AppLocalizations.of(context);
+    final devices = readOnly
+        ? const <Device>[]
+        : ref.watch(scannedDevicesProvider);
+    final onMap = devices.any((d) => d.ip == device.ip);
+    final top = MediaQuery.paddingOf(context).top;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: fieldOverlayStyle,
+      child: ColoredBox(
+        color: c.field,
+        child: Column(
+          children: [
+            Stack(
+              children: [
+                SizedBox(
+                  height: top + (onMap ? 230 : 150),
+                  width: double.infinity,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: top),
+                    child: onMap
+                        ? ExcludeSemantics(
+                            child: NetworkMap(
+                              devices: devices,
+                              gatewayIp: ref
+                                  .watch(activeInterfaceProvider)
+                                  ?.probableGateway,
+                              selectedIp: device.ip,
+                              focusSelected: true,
+                            ),
+                          )
+                        : Center(child: DeviceDot(device: device, size: 84)),
+                  ),
+                ),
+                Positioned(
+                  left: 8,
+                  top: top + 4,
+                  child: IconButton(
+                    tooltip: t.back,
+                    style: IconButton.styleFrom(
+                      backgroundColor: c.field.withValues(alpha: 0.8),
+                      foregroundColor: c.onField,
+                      shape: const CircleBorder(),
+                    ),
+                    icon: const Icon(NtIcons.back),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+              ],
+            ),
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? c.surface
+                    : c.page,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+              ),
+              child: name,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Name extends StatelessWidget {
+  const _Name({required this.device, required this.onSheet});
+
+  final Device device;
+
+  /// Bilgisayarda harita zaten yanda; türün yuvarlağı adın yanına gelir.
+  final bool onSheet;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final classification = device.classification;
-    final deviceClass = classification.shownClass;
+    final c = NtColors.of(context);
     final (prefix, last) = splitAddress(device.ip);
-    const soft = Color(0xE6FFFFFF);
-
-    return AnnotatedRegion(
-      value: showBack ? SystemUiOverlayStyle.light : fieldOverlayStyle(context),
-      child: Container(
-        color: deviceClass.color,
-        child: SafeArea(
-          bottom: false,
-          top: showBack,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(20, showBack ? 4 : 18, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (showBack)
-                  Transform.translate(
-                    offset: const Offset(-12, 0),
-                    child: IconButton(
-                      tooltip: t.back,
-                      color: Colors.white,
-                      icon: const Icon(NtIcons.back),
-                      onPressed: () => Navigator.of(context).maybePop(),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 22, 12, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (onSheet) ...[
+                DeviceDot(device: device, size: 48),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      device.titleOf(t),
+                      style: NtText.title.copyWith(fontSize: 21, color: c.text),
                     ),
-                  ),
-                Semantics(
+                    const SizedBox(height: 3),
+                    Text(
+                      device.subtitleOf(t),
+                      style: NtText.small.copyWith(color: c.textSoft),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
                   label: device.ip,
                   header: true,
                   excludeSemantics: true,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.bottomLeft,
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: prefix,
-                                  style: NtText.number.copyWith(
-                                    fontSize: 34,
-                                    color: soft,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: last,
-                                  style: NtText.number.copyWith(
-                                    fontSize: 84,
-                                    height: 0.9,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: prefix,
+                            style: NtText.number.copyWith(
+                              fontSize: 23,
+                              fontWeight: FontWeight.w400,
+                              color: c.textSoft,
                             ),
                           ),
-                        ),
+                          TextSpan(
+                            text: last,
+                            style: NtText.number.copyWith(
+                              fontSize: 38,
+                              color: c.text,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 16),
-                      Icon(deviceClass.icon, size: 56, color: Colors.white),
-                    ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  device.titleOf(t),
-                  style: NtText.section.copyWith(
-                    fontSize: 26,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  device.subtitleOf(t),
-                  style: NtText.body.copyWith(color: soft),
-                ),
-              ],
-            ),
+              ),
+              IconButton(
+                tooltip: '${t.copy}: ${t.fieldIp}',
+                icon: const Icon(NtIcons.copy),
+                onPressed: () =>
+                    copyToClipboard(context, name: t.fieldIp, value: device.ip),
+              ),
+            ],
           ),
-        ),
+        ],
       ),
     );
   }
@@ -288,9 +367,12 @@ class _Header extends StatelessWidget {
 
 /// Cihaza bağlanma kısayolları; yalnız açık olduğu bilinen porta.
 class _Actions extends StatelessWidget {
-  const _Actions({required this.device});
+  const _Actions({required this.device, required this.joined});
 
   final Device device;
+
+  /// Başlığın kartına bitişik mi (telefon).
+  final bool joined;
 
   /// Web arayüzünün adresi; web portu görülmediyse null.
   static Uri? webAddress(Device device) {
@@ -312,12 +394,22 @@ class _Actions extends StatelessWidget {
     final c = NtColors.of(context);
     final web = webAddress(device);
     final hasRtsp = device.openPorts.contains(554);
-    if (web == null && !hasRtsp) return const SizedBox.shrink();
+    final fill = joined && Theme.of(context).brightness == Brightness.dark
+        ? c.surface
+        : null;
+    if (web == null && !hasRtsp) {
+      return Container(
+        height: 12,
+        margin: const EdgeInsets.only(bottom: 12),
+        color: fill,
+      );
+    }
 
     return Container(
       width: double.infinity,
-      color: c.surface,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+      color: fill,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
       child: Wrap(
         spacing: 10,
         runSpacing: 10,
@@ -375,7 +467,7 @@ class _Finding extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isHigh ? c.dangerFill : c.warningFill,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,7 +516,7 @@ class _PortRow extends StatelessWidget {
             width: 72,
             child: Text(
               '$port',
-              style: NtText.number.copyWith(fontSize: 24, color: c.text),
+              style: NtText.number.copyWith(fontSize: 17, color: c.text),
             ),
           ),
           Expanded(

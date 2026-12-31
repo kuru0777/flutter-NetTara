@@ -36,68 +36,82 @@ extension DeviceClassVisuals on DeviceClass {
   return dot < 0 ? ('', ip) : (ip.substring(0, dot + 1), ip.substring(dot + 1));
 }
 
-/// Cihazın etiketi: türün renginde, son hanesi büyük yazılı.
+/// Cihazın yuvarlağı: haritadaki noktasıyla aynı renk ve simge.
 ///
-/// Teknisyen sahada "64'teki kamera" der; ayırt eden hane büyük yazılınca
-/// liste merdiven üstünden de okunur. Yanıt vermeyen cihazın etiketi dolu
-/// değil çerçevelidir, yani durum yalnız renkle anlatılmaz.
-class DeviceTag extends StatelessWidget {
-  const DeviceTag({
-    super.key,
-    required this.device,
-    this.width = 100,
-    this.height = 56,
-    this.numberSize = 36,
-  });
-
-  /// Kablo şemasındaki küçük boy.
-  const DeviceTag.small({super.key, required this.device})
-    : width = 74,
-      height = 40,
-      numberSize = 25;
+/// Yanıt vermeyen cihaz dolu değil çerçevelidir, yani durum yalnız renkle
+/// anlatılmaz.
+class DeviceDot extends StatelessWidget {
+  const DeviceDot({super.key, required this.device, this.size = 44});
 
   final Device device;
-  final double width;
-  final double height;
-  final double numberSize;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NtColors.of(context);
+    final deviceClass = device.classification.shownClass;
+    return Semantics(
+      label: deviceClass.labelOf(AppLocalizations.of(context)),
+      excludeSemantics: true,
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: device.isOnline ? deviceClass.color : null,
+          border: device.isOnline
+              ? null
+              : Border.all(color: c.textSoft, width: 1.5),
+        ),
+        child: Icon(
+          deviceClass.icon,
+          size: size * 0.54,
+          color: device.isOnline ? NtColors.ink : c.text,
+        ),
+      ),
+    );
+  }
+}
+
+/// Bağlantı ağacındaki küçük etiket: simge ve adresin son hanesi.
+class DeviceTag extends StatelessWidget {
+  const DeviceTag({super.key, required this.device});
+
+  final Device device;
 
   @override
   Widget build(BuildContext context) {
     final c = NtColors.of(context);
     final deviceClass = device.classification.shownClass;
     final filled = device.isOnline;
-    final foreground = filled ? Colors.white : c.text;
-
+    final foreground = filled ? NtColors.ink : c.text;
     return Semantics(
       label:
           '${device.ip}, ${deviceClass.labelOf(AppLocalizations.of(context))}',
       excludeSemantics: true,
       child: Container(
-        width: width,
-        height: height,
-        padding: EdgeInsets.symmetric(horizontal: height * 0.16),
-        decoration: BoxDecoration(
+        height: 38,
+        constraints: const BoxConstraints(minWidth: 74),
+        padding: const EdgeInsets.fromLTRB(11, 0, 13, 0),
+        decoration: ShapeDecoration(
           color: filled ? deviceClass.color : null,
-          border: filled ? null : Border.all(color: c.textSoft, width: 1.5),
-          borderRadius: BorderRadius.circular(6),
+          shape: StadiumBorder(
+            side: filled
+                ? BorderSide.none
+                : BorderSide(color: c.textSoft, width: 1.5),
+          ),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(deviceClass.icon, size: height * 0.42, color: foreground),
-            const SizedBox(width: 4),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  splitAddress(device.ip).$2,
-                  textScaler: TextScaler.noScaling,
-                  style: NtText.number.copyWith(
-                    fontSize: numberSize,
-                    color: foreground,
-                  ),
-                ),
-              ),
+            Icon(deviceClass.icon, size: 19, color: foreground),
+            const SizedBox(width: 6),
+            Text(
+              splitAddress(device.ip).$2,
+              textScaler: TextScaler.noScaling,
+              style: NtText.number.copyWith(fontSize: 16, color: foreground),
             ),
           ],
         ),

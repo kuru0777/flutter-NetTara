@@ -69,8 +69,8 @@ class _ChangeBannerState extends ConsumerState<ChangeBanner> {
     final t = AppLocalizations.of(context);
     final c = NtColors.of(context);
     return Material(
-      color: c.surface,
-      borderRadius: BorderRadius.circular(8),
+      color: c.tint,
+      borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

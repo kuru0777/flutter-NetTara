@@ -52,7 +52,7 @@ class _GuideStepTileState extends ConsumerState<GuideStepTile> {
                 checked: done,
                 label: t.guideMarkDone,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(20),
                   onTap: () =>
                       ref.read(completedStepsProvider.notifier).toggle(step.id),
                   child: SizedBox.square(
@@ -67,7 +67,7 @@ class _GuideStepTileState extends ConsumerState<GuideStepTile> {
                             color: done ? c.good : c.textSoft,
                             width: 2,
                           ),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(99),
                         ),
                         child: done
                             ? Icon(NtIcons.check, size: 20, color: c.surface)

@@ -4,11 +4,9 @@ import '../ui/design/nt_colors.dart';
 import '../ui/design/nt_text.dart';
 
 abstract final class AppTheme {
-  static ThemeData light([NtBrand brand = NtBrand.current]) =>
-      _build(Brightness.light, NtColors.light(brand));
+  static ThemeData light() => _build(Brightness.light, NtColors.light());
 
-  static ThemeData dark([NtBrand brand = NtBrand.current]) =>
-      _build(Brightness.dark, NtColors.dark(brand));
+  static ThemeData dark() => _build(Brightness.dark, NtColors.dark());
 
   static ThemeData _build(Brightness brightness, NtColors c) {
     final scheme =
@@ -28,11 +26,12 @@ abstract final class AppTheme {
           error: c.danger,
         );
 
+    const pill = StadiumBorder();
     const shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(8)),
+      borderRadius: BorderRadius.all(Radius.circular(16)),
     );
-    const buttonPadding = EdgeInsets.symmetric(horizontal: 18, vertical: 12);
-    const buttonSize = Size(48, 50);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
+    const buttonSize = Size(48, 52);
 
     return ThemeData(
       useMaterial3: true,
@@ -61,17 +60,17 @@ abstract final class AppTheme {
           textStyle: NtText.strong,
           minimumSize: buttonSize,
           padding: buttonPadding,
-          shape: shape,
+          shape: pill,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: c.text,
-          side: BorderSide(color: c.textSoft, width: 1.5),
+          side: BorderSide(color: c.line, width: 1.5),
           textStyle: NtText.strong,
           minimumSize: buttonSize,
           padding: buttonPadding,
-          shape: shape,
+          shape: pill,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -79,14 +78,14 @@ abstract final class AppTheme {
           foregroundColor: c.text,
           textStyle: NtText.strong,
           minimumSize: const Size(48, 48),
-          shape: shape,
+          shape: pill,
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           foregroundColor: c.text,
           minimumSize: const Size(48, 48),
-          shape: shape,
+          shape: pill,
         ),
       ),
       inputDecorationTheme: InputDecorationThemeData(
@@ -99,15 +98,15 @@ abstract final class AppTheme {
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: c.line),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: c.line),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: c.text, width: 2),
         ),
       ),
@@ -119,14 +118,14 @@ abstract final class AppTheme {
           (s) => s.contains(WidgetState.selected) ? c.accent : c.page,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.onAccent : c.textSoft,
+          (s) => s.contains(WidgetState.selected) ? c.accent : c.textSoft,
         ),
       ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: c.text,
+        activeTrackColor: c.accent,
         inactiveTrackColor: c.line,
-        thumbColor: c.text,
-        overlayColor: c.text.withValues(alpha: 0.12),
+        thumbColor: c.accent,
+        overlayColor: c.accent.withValues(alpha: 0.12),
         valueIndicatorColor: c.text,
         valueIndicatorTextStyle: NtText.label.copyWith(color: c.surface),
       ),
@@ -134,7 +133,7 @@ abstract final class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: brightness == Brightness.light
             ? NtColors.ink
-            : const Color(0xFFF1F4F5),
+            : NtColors.snow,
         contentTextStyle: NtText.body.copyWith(
           color: brightness == Brightness.light
               ? const Color(0xFFFFFFFF)
@@ -144,16 +143,16 @@ abstract final class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: c.surface,
-        titleTextStyle: NtText.title.copyWith(fontSize: 26, color: c.text),
+        titleTextStyle: NtText.title.copyWith(fontSize: 21, color: c.text),
         contentTextStyle: NtText.body.copyWith(color: c.text),
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: BorderRadius.all(Radius.circular(28)),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.surface,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
@@ -165,10 +164,10 @@ abstract final class AppTheme {
         textStyle: NtText.small.copyWith(color: const Color(0xFFFFFFFF)),
         decoration: const BoxDecoration(
           color: NtColors.ink,
-          borderRadius: BorderRadius.all(Radius.circular(6)),
+          borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: c.text),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: c.accent),
     );
   }
 }

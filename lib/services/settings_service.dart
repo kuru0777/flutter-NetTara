@@ -63,11 +63,12 @@ class SettingsService {
 
   // --- Tema ---------------------------------------------------------------
 
+  /// Uygulama koyu temada tasarlandı; seçim yapılmadıysa onunla açılır.
   ThemeMode getThemeMode() {
     final themeString = _prefs.getString(_themeKey);
     return ThemeMode.values.firstWhere(
       (e) => e.toString() == themeString,
-      orElse: () => ThemeMode.system,
+      orElse: () => ThemeMode.dark,
     );
   }
 

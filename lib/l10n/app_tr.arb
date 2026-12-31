@@ -336,7 +336,11 @@
     }
   },
   "imageGroup": "Görsel",
-  "mapTitle": "Kablo şeması",
+  "mapTitle": "Harita",
+  "mapLinks": "Bağlantılar",
+  "mapAddresses": "Adresler",
+  "mapRouterUnknown": "Ağın kendisi",
+  "freeAddresses": "Boş adresler",
   "mapEmpty": "Şema taramadan çizilir",
   "mapEmptyHint": "Ağı bir kez tara, cihazlar burada bağlandıkları yere göre dizilir.",
   "mapMeasured": "Switch bildirdi",

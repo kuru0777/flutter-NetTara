@@ -205,7 +205,7 @@ class _Progress extends ConsumerWidget {
                           height: 10,
                           decoration: BoxDecoration(
                             color: completed.contains(id) ? c.good : c.line,
-                            borderRadius: BorderRadius.circular(2),
+                            borderRadius: BorderRadius.circular(99),
                           ),
                         ),
                       ),

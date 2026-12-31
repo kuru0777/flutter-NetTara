@@ -974,8 +974,32 @@ abstract class AppLocalizations {
   /// No description provided for @mapTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Kablo şeması'**
+  /// **'Harita'**
   String get mapTitle;
+
+  /// No description provided for @mapLinks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantılar'**
+  String get mapLinks;
+
+  /// No description provided for @mapAddresses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adresler'**
+  String get mapAddresses;
+
+  /// No description provided for @mapRouterUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağın kendisi'**
+  String get mapRouterUnknown;
+
+  /// No description provided for @freeAddresses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş adresler'**
+  String get freeAddresses;
 
   /// No description provided for @mapEmpty.
   ///

@@ -12,6 +12,7 @@ import '../design/nt_colors.dart';
 import '../design/nt_icons.dart';
 import '../design/nt_text.dart';
 import '../design/nt_widgets.dart';
+import '../widgets/address_panel.dart';
 import '../widgets/device_detail.dart';
 
 /// Son taramadan kurulan bağlantı ağacı.
@@ -27,7 +28,16 @@ final topologyProvider = Provider<TopologyGraph?>((ref) {
   );
 });
 
-/// Kablo şeması: router'dan aşağı, neyin nereye bağlı olduğu.
+/// Harita bölümünün iki görünümü.
+enum MapView { links, addresses }
+
+final mapViewProvider = NotifierProvider<ValueController<MapView>, MapView>(
+  () => ValueController(MapView.links),
+);
+
+/// Bağlantı ağacı ve adres paneli.
+///
+/// Ağaç router'dan aşağı, neyin nereye bağlı olduğu.
 ///
 /// Switch'in LLDP/CDP ile bildirdiği bağlantı düz çizgi, gerisi kesiktir;
 /// tahmin ölçüm gibi gösterilmez.
@@ -57,37 +67,68 @@ class TopologyScreen extends ConsumerWidget {
       );
     }
 
-    final tree = _Tree(graph);
+    final view = ref.watch(mapViewProvider);
     return NtPage(
-      header: NtHeader(title: t.mapTitle),
-      children: [
-        Container(
-          color: c.surface,
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-          child: Wrap(
-            spacing: 22,
-            runSpacing: 8,
-            children: [
-              _Legend(label: t.mapMeasured, confirmed: true),
-              _Legend(label: t.mapGuessed, confirmed: false),
-            ],
+      header: NtHeader(
+        title: t.mapTitle,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: NtSegments<MapView>(
+            values: MapView.values,
+            selected: view,
+            labelOf: (v) => switch (v) {
+              MapView.links => t.mapLinks,
+              MapView.addresses => t.mapAddresses,
+            },
+            onSelected: ref.read(mapViewProvider.notifier).set,
+            onField: true,
           ),
         ),
-        Container(
-          color: c.surface,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: _NodeView(tree: tree, node: tree.root, edge: null),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-          child: Text(
-            t.mapGuessHint,
-            style: NtText.small.copyWith(color: c.textSoft),
+      ),
+      children: switch (view) {
+        MapView.links => _links(t, c, _Tree(graph)),
+        MapView.addresses => [
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
+            decoration: BoxDecoration(
+              color: c.field,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: c.cellPending, width: 1.5),
+            ),
+            child: AddressPanel(
+              onOpenDevice: (device) => openDevicePage(context, device),
+              maxCellHeight: 26,
+            ),
           ),
-        ),
-      ],
+        ],
+      },
     );
   }
+
+  static List<Widget> _links(AppLocalizations t, NtColors c, _Tree tree) => [
+    NtBand(
+      children: [
+        Wrap(
+          spacing: 22,
+          runSpacing: 8,
+          children: [
+            _Legend(label: t.mapMeasured, confirmed: true),
+            _Legend(label: t.mapGuessed, confirmed: false),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _NodeView(tree: tree, node: tree.root, edge: null),
+      ],
+    ),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+      child: Text(
+        t.mapGuessHint,
+        style: NtText.small.copyWith(color: c.textSoft),
+      ),
+    ),
+  ];
 }
 
 /// Grafiğin ağaç hali: her düğümün çocukları ve üst bağlantısı.
@@ -215,14 +256,15 @@ class _NodeRow extends ConsumerWidget {
         child: Row(
           children: [
             if (device != null && !isHost)
-              DeviceTag.small(device: device)
+              DeviceTag(device: device)
             else
               Container(
                 width: 74,
-                height: 40,
-                decoration: BoxDecoration(
-                  border: Border.all(color: c.text, width: 2),
-                  borderRadius: BorderRadius.circular(6),
+                height: 38,
+                decoration: ShapeDecoration(
+                  shape: StadiumBorder(
+                    side: BorderSide(color: c.text, width: 2),
+                  ),
                 ),
                 child: Icon(
                   isHost
@@ -287,9 +329,9 @@ class _LeafGroup extends StatelessWidget {
                 Tooltip(
                   message: '${device.titleOf(t)}, ${device.ip}',
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(6),
+                    customBorder: const StadiumBorder(),
                     onTap: () => openDevicePage(context, device),
-                    child: DeviceTag.small(device: device),
+                    child: DeviceTag(device: device),
                   ),
                 ),
             ],

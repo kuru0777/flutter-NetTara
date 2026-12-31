@@ -146,7 +146,7 @@ class _ScanPicker extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         decoration: BoxDecoration(
           border: Border.all(color: c.onField, width: 1.5),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           children: [

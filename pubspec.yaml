@@ -83,28 +83,21 @@ flutter:
     - assets/guides/
     # Yazı tipi ve ikon lisansları; Ayarlar > Açık kaynak lisansları gösterir.
     - assets/fonts/LICENSE-tabler.txt
-    - assets/fonts/OFL-Barlow.txt
+    - assets/fonts/OFL-Sora.txt
     # PDF raporu yazı tiplerini dosya olarak okur.
-    - assets/fonts/Barlow-Medium.ttf
-    - assets/fonts/Barlow-Bold.ttf
-    - assets/fonts/BarlowCondensed-Bold.ttf
+    - assets/fonts/Sora-Regular.ttf
+    - assets/fonts/Sora-Bold.ttf
 
-  # Barlow (SIL OFL 1.1) ve Tabler Icons (MIT). İkisi de Latin + Türkçe
+  # Sora (SIL OFL 1.1) ve Tabler Icons (MIT). İkisi de Latin + Türkçe
   # karakterlere ve kullanılan simgelere kırpılmıştır.
   fonts:
-    - family: Barlow
+    - family: Sora
       fonts:
-        - asset: assets/fonts/Barlow-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Barlow-SemiBold.ttf
+        - asset: assets/fonts/Sora-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Sora-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Barlow-Bold.ttf
-          weight: 700
-    - family: BarlowCondensed
-      fonts:
-        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+        - asset: assets/fonts/Sora-Bold.ttf
           weight: 700
     - family: NetTaraIcons
       fonts:
