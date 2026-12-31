@@ -84,16 +84,22 @@ class SnmpProbe {
       socket.send(request, InternetAddress(ip), port);
 
       final completer = Completer<SnmpSystemInfo?>();
-      final subscription = socket.listen((event) {
-        if (event != RawSocketEvent.read) return;
-        final datagram = socket?.receive();
-        if (datagram == null) return;
+      final subscription = socket.listen(
+        (event) {
+          if (event != RawSocketEvent.read) return;
+          final datagram = socket?.receive();
+          if (datagram == null) return;
 
-        final sysDescr = parseSysDescr(datagram.data);
-        if (sysDescr != null && !completer.isCompleted) {
-          completer.complete(SnmpSystemInfo(ip: ip, sysDescr: sysDescr));
-        }
-      });
+          final sysDescr = parseSysDescr(datagram.data);
+          if (sysDescr != null && !completer.isCompleted) {
+            completer.complete(SnmpSystemInfo(ip: ip, sysDescr: sysDescr));
+          }
+        },
+        onError: (Object _) {
+          // Port kapalı; Windows bunu sokete hata olarak yazar.
+          if (!completer.isCompleted) completer.complete(null);
+        },
+      );
 
       final result = await completer.future.timeout(
         timeout,
@@ -130,7 +136,7 @@ class SnmpProbe {
         final datagram = open.receive();
         if (datagram == null || datagram.address != target) return;
         if (!(waiting?.isCompleted ?? true)) waiting!.complete(datagram.data);
-      });
+      }, onError: (Object _) {});
 
       var next = _arpMacOid;
       // 32 sayfa × 24 satır; döngüye giren cihaz taramayı uzatmasın.

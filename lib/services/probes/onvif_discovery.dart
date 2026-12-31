@@ -119,7 +119,7 @@ class OnvifDiscovery {
         final payload = utf8.decode(datagram.data, allowMalformed: true);
         final device = parseProbeMatch(payload, datagram.address.address);
         if (device != null) found[device.ip] = device;
-      });
+      }, onError: (Object _) {});
 
       for (var attempt = 0; attempt < retries; attempt++) {
         if (isCancelled?.call() ?? false) break;

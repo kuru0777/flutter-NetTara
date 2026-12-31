@@ -162,7 +162,7 @@ class MdnsDiscovery {
         found[response.ip] = existing == null
             ? response
             : existing.merge(response);
-      });
+      }, onError: (Object _) {});
 
       final query = buildQuery(serviceProtocols.keys);
       for (var attempt = 0; attempt < retries; attempt++) {

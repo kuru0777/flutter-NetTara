@@ -103,7 +103,7 @@ class SsdpDiscovery {
         );
         if (device == null) return;
         found[device.ip] = found[device.ip]?.merge(device) ?? device;
-      });
+      }, onError: (Object _) {});
 
       final watch = Stopwatch()..start();
       open.send(_query, _address, _port);
