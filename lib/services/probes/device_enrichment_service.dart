@@ -14,6 +14,7 @@ import 'netbios_probe.dart';
 import 'onvif_discovery.dart';
 import 'snmp_probe.dart';
 import 'ssdp_discovery.dart';
+import 'ubiquiti_probe.dart';
 
 /// Zenginleştirme sırasında hangi probe'ların çalıştırılacağı.
 @immutable
@@ -42,7 +43,7 @@ class EnrichmentOptions {
   /// pasif ve güvenlidir; varsayılan açık.
   final bool discoverMdns;
 
-  /// Windows bilgisayarlara adlarını sor (NetBIOS).
+  /// Windows bilgisayarlara ve Ubiquiti cihazlara adlarını sor.
   final bool askNames;
 
   /// [localIp] adresine, yani taramayı yapan cihaza verilecek protokol
@@ -119,6 +120,7 @@ class DeviceEnrichmentService {
     this._mdnsDiscovery = const MdnsDiscovery(),
     this._ssdpDiscovery = const SsdpDiscovery(),
     this._netbiosProbe = const NetbiosProbe(),
+    this._ubiquitiProbe = const UbiquitiProbe(),
     this._snmpProbe,
     this._l2Capture,
   });
@@ -128,6 +130,7 @@ class DeviceEnrichmentService {
   final MdnsDiscovery _mdnsDiscovery;
   final SsdpDiscovery _ssdpDiscovery;
   final NetbiosProbe _netbiosProbe;
+  final UbiquitiProbe _ubiquitiProbe;
   final SnmpProbe? _snmpProbe;
 
   /// Enjekte edilmezse ilk kullanımda platforma uygun yakalayıcı çözülür.
@@ -236,11 +239,29 @@ class DeviceEnrichmentService {
       debugPrint('NetBIOS ${names.length} ad verdi.');
     }
 
+    Future<void> ubiquiti() async {
+      final found = await _ubiquitiProbe.devicesOf(
+        devices.map((d) => d.ip),
+        isCancelled: isCancelled,
+      );
+      found.forEach(
+        (ip, device) => add(
+          ip,
+          DeviceSignals(
+            confirmedProtocols: {device.protocol},
+            model: device.model,
+            hostname: device.name,
+          ),
+        ),
+      );
+      debugPrint('Ubiquiti keşfi ${found.length} cihaz buldu.');
+    }
+
     if (!(isCancelled?.call() ?? false)) {
       await Future.wait([
         if (options.discoverOnvif) onvif(),
         if (options.discoverMdns) ...[mdns(), ssdp()],
-        if (options.askNames) netbios(),
+        if (options.askNames) ...[netbios(), ubiquiti()],
       ]);
     }
 
@@ -283,11 +304,6 @@ class DeviceEnrichmentService {
         if (isCancelled?.call() ?? false) return;
         final device = queue.removeAt(0);
 
-        if (options.collectBanners && device.openPorts.isNotEmpty) {
-          final result = await _bannerProbe.probe(device.ip, device.openPorts);
-          if (result.banners.isNotEmpty) add(device.ip, result);
-        }
-
         if (options.querySnmp && _snmpProbe != null) {
           final info = await _snmpProbe.probe(device.ip);
           if (info != null) {
@@ -302,6 +318,11 @@ class DeviceEnrichmentService {
               ),
             );
           }
+        }
+
+        if (options.collectBanners && device.openPorts.isNotEmpty) {
+          final result = await _bannerProbe.probe(device.ip, device.openPorts);
+          if (result.banners.isNotEmpty) add(device.ip, result);
         }
 
         completed++;

@@ -605,6 +605,14 @@ void main() {
     expect(find.textContaining('bilgisayardan tararsan'), findsOneWidget);
   });
 
+  testWidgets('başka ağın adresindeki cihaz bunu söyler', (tester) async {
+    final far = demoDevice(111, prefix: '10.9.9.', type: DeviceClass.ipCamera);
+    await pump(tester, detail(far), size: tall);
+    expect(find.textContaining('taranan ağa ait değil'), findsOneWidget);
+    await pump(tester, detail(demoDevices[3]), size: tall);
+    expect(find.textContaining('taranan ağa ait değil'), findsNothing);
+  });
+
   group('Harita', () {
     testWidgets('tarama yoksa taramaya götürür', (tester) async {
       final app = await pump(tester, const Scaffold(body: TopologyScreen()));

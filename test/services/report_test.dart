@@ -61,6 +61,27 @@ void main() {
     expect(pagesOf(pdf), greaterThan(3));
   });
 
+  test('başka ağdaki kamera ayrı yazılır, boş panel çizilmez', () async {
+    final near = demoDevice(9, type: DeviceClass.computer, withMac: false);
+    final far = demoDevice(
+      111,
+      prefix: '10.9.9.',
+      type: DeviceClass.ipCamera,
+      withMac: false,
+    );
+    Future<int> sizeOf(List<Device> devices) async => (await service.render(
+      devices,
+      format: ExportFormat.pdf,
+      t: tr,
+      info: info,
+    )).length;
+    // Not birkaç satır ekler; 256 karelik ikinci panel bundan çok büyüktür.
+    final alone = await sizeOf([near]);
+    final both = await sizeOf([near, far]);
+    expect(both, greaterThan(alone));
+    expect(both - alone, lessThan(4000));
+  });
+
   test('cihazsız rapor da üretilir', () async {
     final pdf = await service.render(const [], format: ExportFormat.pdf, t: tr);
     expect(pagesOf(pdf), 1);

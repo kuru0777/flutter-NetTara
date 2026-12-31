@@ -14,6 +14,7 @@ class DeviceSignals {
     this.banners = const [],
     this.confirmedProtocols = const {},
     this.model,
+    this.software,
     this.hostname,
     this.isGateway = false,
   });
@@ -27,17 +28,24 @@ class DeviceSignals {
   /// Protokol yanıtından okunabilmişse model adı.
   final String? model;
 
+  /// Modeli söylemeyen genel yazılım adı (`lighttpd/1.4`); ancak cihaz
+  /// hakkında başka hiçbir şey bilinmiyorsa gösterilir.
+  final String? software;
+
   /// Cihazın kendi söylediği adı (NetBIOS, UPnP ya da mDNS).
   final String? hostname;
 
   /// Cihaz ağ geçidi adresinde mi.
   final bool isGateway;
 
+  /// İlk söylenen model geçerlidir: keşif yanıtları web sayfasından önce
+  /// toplanır ve ondan güvenilirdir.
   DeviceSignals merge(DeviceSignals other) {
     return DeviceSignals(
       banners: [...banners, ...other.banners],
       confirmedProtocols: {...confirmedProtocols, ...other.confirmedProtocols},
-      model: other.model ?? model,
+      model: model ?? other.model,
+      software: software ?? other.software,
       hostname: hostname ?? other.hostname,
       isGateway: isGateway || other.isGateway,
     );
@@ -122,11 +130,12 @@ class DeviceClassifier {
       }
     }
 
-    if (best != null || signals.model == null) {
-      return best ?? DeviceClassification.unknown;
-    }
+    if (best != null && !best.isUnknown) return best;
     // Tür çıkmasa da cihazın söylediği ad gösterilir.
-    return DeviceClassification.unknown.copyWith(model: signals.model);
+    final said = signals.model ?? (hostname.isEmpty ? signals.software : null);
+    return said == null
+        ? best ?? DeviceClassification.unknown
+        : (best ?? DeviceClassification.unknown).copyWith(model: said);
   }
 
   /// Cihaz listesini toplu sınıflandırır.

@@ -90,6 +90,10 @@ void main() {
         'ssdp_router',
         'ssdp_media',
         'ssdp_printer',
+        'ubnt_switch',
+        'ubnt_router',
+        'ubnt_camera',
+        'ubnt_radio',
       };
       for (final entry in catalog.classes) {
         for (final rule in entry.rules) {
@@ -135,6 +139,10 @@ void main() {
           'netbios',
           'self_mobile',
           'self_computer',
+          'ubnt_switch',
+          'ubnt_router',
+          'ubnt_camera',
+          'ubnt_radio',
         }),
         reason: 'keşif etiketi katalogda tanımsız',
       );
@@ -208,6 +216,93 @@ void main() {
         shown(const DeviceSignals(banners: ['Server: nginx']), ports: [80]),
         DeviceClass.unknown,
       );
+    });
+
+    test('adından belli olan cihaz türünü alır', () {
+      final classifier = DeviceClassifier(catalog);
+      DeviceClassification of(
+        String name, {
+        List<int> ports = const [80, 443],
+        Set<String> protocols = const {},
+        bool isGateway = false,
+      }) => classifier
+          .classifyAll(
+            [
+              Device(
+                ip: '192.168.50.9',
+                mac: '',
+                vendor: 'Bilinmiyor',
+                arpType: ArpEntryType.unknown,
+                openPorts: ports,
+              ),
+            ],
+            signalsByIp: {
+              '192.168.50.9': DeviceSignals(
+                hostname: name,
+                confirmedProtocols: protocols,
+                isGateway: isGateway,
+                software: 'lighttpd/1.4',
+              ),
+            },
+          )
+          .single
+          .classification;
+
+      expect(
+        of('NBS3200-24GT4XS-000001').shownClass,
+        DeviceClass.managedSwitch,
+      );
+      expect(of('RAP2200F-000001').shownClass, DeviceClass.accessPoint);
+      expect(of('TL-SG2210P').shownClass, DeviceClass.managedSwitch);
+      expect(
+        of('Deneme-adli-kisiye-ait-A34', ports: []).shownClass,
+        DeviceClass.mobileDevice,
+      );
+      expect(
+        of('HUAWEI_Y6_2019-000001', ports: []).shownClass,
+        DeviceClass.mobileDevice,
+      );
+      // Modemlerin dosya paylaşımı da Windows gibi ad söyler.
+      expect(
+        of(
+          'EconetAPS',
+          ports: [22, 80, 443, 445],
+          protocols: {'netbios'},
+        ).shownClass,
+        DeviceClass.router,
+      );
+      // Ağ geçidi olan telsiz köprü modem olarak kalır.
+      expect(
+        of('LiteBeam 5AC', protocols: {'ubnt_radio'}).shownClass,
+        DeviceClass.accessPoint,
+      );
+      expect(
+        of('Ofis', protocols: {'ubnt_radio'}, isGateway: true).shownClass,
+        DeviceClass.router,
+      );
+      // Adı bilinen cihazda sunucu yazılımı model diye gösterilmez.
+      expect(of('RAP2200F-000001').model, isNull);
+      expect(of('KUTU').model, isNull);
+    });
+
+    test('hiçbir şey bilinmiyorsa sunucu yazılımı gösterilir', () {
+      final result = DeviceClassifier(catalog).classify(
+        const Device(
+          ip: '192.168.50.9',
+          mac: '',
+          vendor: 'Bilinmiyor',
+          arpType: ArpEntryType.unknown,
+          openPorts: [80],
+        ),
+        signals: const DeviceSignals(software: 'lighttpd/1.4'),
+      );
+      expect(result.isUnknown, isTrue);
+      expect(result.model, 'lighttpd/1.4');
+    });
+
+    test('keşifte söylenen model web sayfasınınkiyle ezilmez', () {
+      const onvif = DeviceSignals(model: 'IPC-1');
+      expect(onvif.merge(const DeviceSignals(model: 'WEB')).model, 'IPC-1');
     });
 
     test('regex desenleri derlenebilir', () {

@@ -1,8 +1,8 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+
+import 'udp_query.dart';
 
 /// Windows bilgisayarların adını sorar (NetBIOS ad servisi, UDP 137).
 ///
@@ -21,50 +21,14 @@ class NetbiosProbe {
   Future<Map<String, String>> namesOf(
     Iterable<String> ips, {
     bool Function()? isCancelled,
-  }) async {
-    final names = <String, String>{};
-    final targets = [for (final ip in ips) ?InternetAddress.tryParse(ip)];
-    if (targets.isEmpty) return names;
-    final asked = {for (final t in targets) t.address};
-
-    RawDatagramSocket? socket;
-    StreamSubscription<RawSocketEvent>? subscription;
-    try {
-      final open = socket = await RawDatagramSocket.bind(
-        InternetAddress.anyIPv4,
-        0,
-      );
-      subscription = open.listen((event) {
-        if (event != RawSocketEvent.read) return;
-        final datagram = open.receive();
-        if (datagram == null || !asked.contains(datagram.address.address)) {
-          return;
-        }
-        final name = parseName(datagram.data);
-        if (name != null) names[datagram.address.address] = name;
-      }, onError: (Object _) {});
-
-      final query = buildQuery();
-      for (final target in targets) {
-        try {
-          open.send(query, target, port);
-        } on SocketException {
-          // Bu adrese yol yok; diğerleri sorulmaya devam eder.
-        }
-      }
-      final watch = Stopwatch()..start();
-      while (watch.elapsed < timeout && names.length < targets.length) {
-        if (isCancelled?.call() ?? false) break;
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      }
-    } catch (e) {
-      debugPrint('NetBIOS adları sorulamadı: $e');
-    } finally {
-      await subscription?.cancel();
-      socket?.close();
-    }
-    return names;
-  }
+  }) => askEach(
+    ips,
+    port: port,
+    query: buildQuery(),
+    parse: parseName,
+    timeout: timeout,
+    isCancelled: isCancelled,
+  );
 
   /// NBSTAT sorusu: "bütün adlarını söyle" (`*`).
   @visibleForTesting

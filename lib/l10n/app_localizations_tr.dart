@@ -457,6 +457,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihaz kendini tanıtmadı. Telefonda MAC adresi okunamadığı için üreticisi de görünmüyor; aynı ağı bilgisayardan tararsan çoğu zaman çıkar.';
 
   @override
+  String get reportOutside => 'Taranan ağın dışında';
+
+  @override
+  String get reportOutsideNote =>
+      'Bu cihazların adresi taranan ağa ait değil. Kendilerini duyurdukları için göründüler; web arayüzlerine bu ağdan girilemeyebilir.';
+
+  @override
+  String get outsideNetwork =>
+      'Bu cihazın adresi taranan ağa ait değil. Kendini duyurduğu için göründü; web arayüzüne bu ağdan girilemeyebilir.';
+
+  @override
   String get openWeb => 'Web arayüzünü aç';
 
   @override

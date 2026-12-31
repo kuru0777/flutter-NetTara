@@ -500,6 +500,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This device did not introduce itself. A phone cannot read MAC addresses, so the vendor is missing too; scanning the same network from a computer usually reveals it.';
 
   @override
+  String get reportOutside => 'Outside the scanned network';
+
+  @override
+  String get reportOutsideNote =>
+      'The addresses of these devices do not belong to the scanned network. They showed up because they announced themselves; their web pages may not open from this network.';
+
+  @override
+  String get outsideNetwork =>
+      'The address of this device does not belong to the scanned network. It showed up because it announced itself; its web page may not open from this network.';
+
+  @override
   String get openWeb => 'Open web page';
 
   @override
