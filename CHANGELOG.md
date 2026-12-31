@@ -47,6 +47,8 @@ bunlar oradan çıktı.
   görünüyordu; artık ping ile de soruluyor.
 - Taramayı yapan bilgisayarın MAC adresi boş kalıyor, yanıt süresi olduğundan
   çok uzun yazıyordu.
+- Windows'ta kapalı tek bir cihaz, bilgisayar adlarını soran aramanın tamamını
+  susturuyordu.
 - Adı önceki taramadan bilinen cihaz türsüz kalıyordu; HP bilgisayar yazıcı
   görünebiliyordu.
 - Haritada bağlantı çizgisi adresin üstünden geçiyordu.
