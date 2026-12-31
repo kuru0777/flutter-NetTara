@@ -703,7 +703,7 @@
   },
   "aboutEmail": "Write an email",
   "aboutWebsite": "Website",
-  "aboutLicenses": "Open source licences",
+  "aboutLicenses": "Licences",
   "emailCopied": "Email address copied",
   "browserFailed": "The browser could not be opened. Address copied: {x}",
   "@browserFailed": {

@@ -1152,7 +1152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutWebsite => 'Website';
 
   @override
-  String get aboutLicenses => 'Open source licences';
+  String get aboutLicenses => 'Licences';
 
   @override
   String get emailCopied => 'Email address copied';

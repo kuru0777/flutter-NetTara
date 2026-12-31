@@ -1066,7 +1066,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutWebsite => 'Web sitesi';
 
   @override
-  String get aboutLicenses => 'Açık kaynak lisansları';
+  String get aboutLicenses => 'Lisanslar';
 
   @override
   String get emailCopied => 'E-posta adresi panoya kopyalandı';

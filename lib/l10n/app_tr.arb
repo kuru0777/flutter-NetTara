@@ -703,7 +703,7 @@
   },
   "aboutEmail": "E-posta ile yaz",
   "aboutWebsite": "Web sitesi",
-  "aboutLicenses": "Açık kaynak lisansları",
+  "aboutLicenses": "Lisanslar",
   "emailCopied": "E-posta adresi panoya kopyalandı",
   "browserFailed": "Tarayıcı açılamadı, adres kopyalandı: {x}",
   "@browserFailed": {

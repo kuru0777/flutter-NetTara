@@ -151,5 +151,16 @@ passwords or look for exploits.
 
 ## Lisans / License
 
-[LICENSE](LICENSE) · Yazı tipi / Font: [Sora](https://github.com/sora-xor/sora-font) (OFL 1.1) ·
+Kişilere ve **10'dan az çalışanı olan işletmelere ücretsiz**, ticari kullanım
+dahil. 10 ve daha çok çalışanı olan kuruluşlar kullanmadan önce ücretli lisans
+alır: [mehmetkuru0777@gmail.com](mailto:mehmetkuru0777@gmail.com). Kod
+herkese açıktır ama lisans bir açık kaynak lisansı değildir. Tam metin:
+[LICENSE](LICENSE)
+
+Free for individuals and **businesses with fewer than 10 employees**, commercial
+use included. Organizations with 10 or more employees need a paid licence first.
+The source is public, but this is not an open source licence. Full text:
+[LICENSE](LICENSE)
+
+Yazı tipi / Font: [Sora](https://github.com/sora-xor/sora-font) (OFL 1.1) ·
 Simgeler / Icons: [Tabler Icons](https://github.com/tabler/tabler-icons) (MIT)

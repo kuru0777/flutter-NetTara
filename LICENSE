@@ -1,26 +1,128 @@
-MIT License
+NetTara Lisansı / NetTara License
+Sürüm / Version 1.0
 
-Copyright (c) 2025 NetTara - Advanced Network Scanner
+Telif hakkı / Copyright (c) 2025-2026 Mehmet Kuru
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+================================================================
+TÜRKÇE
+================================================================
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Kısaca: Kişiler ve 10'dan az çalışanı olan işletmeler NetTara'yı
+ücretsiz kullanır. 10 ve daha çok çalışanı olan kuruluşlar önce ücretli
+lisans alır.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. Kimler ücretsiz kullanabilir
 
-COMMERCIAL USE NOTICE:
-This license applies to personal and small business use (organizations with fewer than 10 employees).
-For commercial use by larger organizations, a separate commercial license is required.
-Please contact [mehmetkuru0777@gmail.com] for commercial licensing options. 
+   a) Kendi adına kullanan gerçek kişiler.
+   b) 10'dan az çalışanı olan işletme ve kuruluşlar. Ticari kullanım
+      dahildir. Örneğin müşterisine kamera kuran küçük bir firma,
+      müşterisi ne kadar büyük olursa olsun ücretsiz kullanır; sayılan,
+      NetTara'yı kullanan firmanın çalışanıdır.
+
+   Çalışan sayısına, aynı ortaklığın yönettiği bağlı şirketlerin
+   çalışanları da katılır.
+
+2. Verilen izin
+
+   1. maddedekiler yazılımı ücretsiz kullanabilir, kopyalayabilir,
+      değiştirebilir ve bu lisansla birlikte dağıtabilir.
+
+3. Ücretli lisans
+
+   10 veya daha çok çalışanı olan bir kuruluş, yazılımı kullanmadan önce
+   telif hakkı sahibinden yazılı bir ticari lisans almalıdır. Çalışan
+   sayısı sonradan 10'a ulaşan kuruluş için de aynısı geçerlidir.
+
+   İletişim: mehmetkuru0777@gmail.com
+
+4. Dağıtım koşulları
+
+   a) Yazılımın her kopyasında bu lisans metni ve telif hakkı bildirimi
+      yer alır.
+   b) Değiştirilmiş kopyalarda değiştirildiği belirtilir.
+   c) Kopyayı alan herkes bu lisansa bağlıdır. Dağıtan kişi, 1. maddenin
+      dışındakilere kullanım izni veremez.
+
+5. Başkalarına ait parçalar
+
+   Yazı tipi, simgeler ve kullanılan kütüphaneler kendi lisanslarına
+   bağlıdır. Bu lisans onların verdiği hakları kısıtlamaz.
+
+6. Önceki sürümler
+
+   Bu lisans, bu dosyayı içeren sürümlere uygulanır. Daha önce
+   yayımlanmış kopyalar, yanlarında verilen koşullarla kalır.
+
+7. Garanti yoktur
+
+   Yazılım "olduğu gibi" sunulur; açık ya da örtülü hiçbir garanti
+   verilmez. Yasanın izin verdiği ölçüde telif hakkı sahibi, yazılımın
+   kullanımından doğan zararlardan sorumlu değildir.
+
+8. İhlal
+
+   Bu koşullara uymayanın izni sona erer.
+
+İki metin farklı anlaşılırsa Türkçe metin geçerlidir.
+
+================================================================
+ENGLISH
+================================================================
+
+In short: individuals and businesses with fewer than 10 employees use
+NetTara free of charge. Organizations with 10 or more employees need a
+paid licence first.
+
+1. Who may use it free of charge
+
+   a) Individuals using it for themselves.
+   b) Businesses and organizations with fewer than 10 employees,
+      commercial use included. A small firm installing cameras for a
+      customer uses it free of charge however large the customer is; the
+      count is of the firm using NetTara.
+
+   Employees of affiliated companies under the same control are included
+   in the count.
+
+2. Permission
+
+   Those listed in section 1 may use, copy, modify and distribute the
+   software, together with this licence, free of charge.
+
+3. Paid licence
+
+   An organization with 10 or more employees must obtain a written
+   commercial licence from the copyright holder before using the
+   software. The same applies to an organization that later reaches 10
+   employees.
+
+   Contact: mehmetkuru0777@gmail.com
+
+4. Conditions for distribution
+
+   a) Every copy carries this licence text and the copyright notice.
+   b) Modified copies state that they were modified.
+   c) Everyone who receives a copy is bound by this licence. A
+      distributor cannot grant permission to anyone outside section 1.
+
+5. Third-party parts
+
+   The typeface, icons and libraries remain under their own licences.
+   This licence does not restrict the rights those licences grant.
+
+6. Earlier versions
+
+   This licence applies to versions that include this file. Copies
+   published earlier remain under the terms they came with.
+
+7. No warranty
+
+   The software is provided "as is", without warranty of any kind,
+   express or implied. To the extent permitted by law, the copyright
+   holder is not liable for damages arising from its use.
+
+8. Breach
+
+   Permission ends for anyone who does not comply with these terms.
+
+If the two texts are understood differently, the Turkish text prevails.
