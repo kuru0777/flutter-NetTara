@@ -1488,7 +1488,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cameraWrongHint(String address) {
-    return 'Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Ayarına girmek için bilgisayarına geçici olarak $address adresini ver, sonra kameranın adresini bu ağa göre değiştir.';
+    return 'Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Web sayfasına girmek için bilgisayarına geçici olarak $address adresini ver.';
   }
 
   @override
@@ -1540,4 +1540,160 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get camerasTipDirect =>
       'Kamerayı tek başına, kabloyla bilgisayara bağla ve yeniden tara. PoE kameraya ayrıca elektrik vermen gerekir.';
+
+  @override
+  String get changeAddress => 'Adresini değiştir';
+
+  @override
+  String get changeAddressTitle => 'Kameranın adresi';
+
+  @override
+  String changeAddressNow(String address) {
+    return 'Şimdiki adresi $address';
+  }
+
+  @override
+  String get changeAddressNew => 'Yeni adres';
+
+  @override
+  String get changeAddressNewHint =>
+      'Boş bir adres önerildi. Modemin kendiliğinden dağıttığı aralıkta olmasın.';
+
+  @override
+  String get changeAddressGateway => 'Ağ geçidi (modem)';
+
+  @override
+  String changeAddressMask(String mask) {
+    return 'Ağ maskesi $mask';
+  }
+
+  @override
+  String get changeAddressLogin => 'Kameraya giriş';
+
+  @override
+  String get changeAddressUser => 'Kullanıcı adı';
+
+  @override
+  String get cameraCodeLabel => 'Şifre';
+
+  @override
+  String get cameraCodeHint =>
+      'Saklanmaz, yalnız bu iş için kameraya gönderilir. Kameralar birkaç yanlış denemede kilitlenir, dikkatli yaz.';
+
+  @override
+  String get show => 'Göster';
+
+  @override
+  String get hide => 'Gizle';
+
+  @override
+  String changeAddressBorrow(String address) {
+    return 'Kamera başka bir ağın adresinde. Windows bir kez yönetici izni soracak: bilgisayarına geçici olarak $address adresi verilir, iş bitince geri alınır.';
+  }
+
+  @override
+  String changeAddressNoRoute(String address) {
+    return 'Kamera başka bir ağın adresinde, buradan ona ulaşılamıyor. Bunu NetTara\'nın Windows sürümüyle yap ya da bu cihaza ağ ayarlarından $address adresini verip yeniden dene.';
+  }
+
+  @override
+  String changeAddressAskTitle(String from, String to) {
+    return '$from yerine $to yazılsın mı?';
+  }
+
+  @override
+  String get changeAddressAskBody =>
+      'Kameranın görüntüsü kısa süre kesilir. Kayıt cihazına da yeni adresi yazman gerekir.';
+
+  @override
+  String get changeAddressGo => 'Değiştir';
+
+  @override
+  String get stepChecking => 'Yeni adres boş mu, bakılıyor';
+
+  @override
+  String get stepBorrowing => 'Bilgisayara geçici adres veriliyor';
+
+  @override
+  String get stepSigningIn => 'Kameraya giriliyor';
+
+  @override
+  String get stepWriting => 'Yeni adres yazılıyor';
+
+  @override
+  String get stepFinding =>
+      'Kamera yeni adresinde aranıyor, bir iki dakika sürebilir';
+
+  @override
+  String changeAddressDone(String address) {
+    return 'Kamera artık $address adresinde';
+  }
+
+  @override
+  String get changeAddressDoneHint =>
+      'Kayıt cihazına da bu adresi yaz, yoksa görüntü gelmez.';
+
+  @override
+  String get changeAddressUnseen => 'Adres yazıldı ama kamera henüz görünmedi';
+
+  @override
+  String changeAddressUnseenHint(String address) {
+    return 'Kamera yeniden başlıyor olabilir. Bir iki dakika sonra yeniden tara; $address adresinde çıkmalı.';
+  }
+
+  @override
+  String problemInvalid(String address) {
+    return 'Bu ağda kullanılabilecek bir adres yaz, örneğin $address';
+  }
+
+  @override
+  String get problemGateway => 'Ağ geçidi yeni adresle aynı ağda olmalı';
+
+  @override
+  String get problemSame => 'Kamera zaten bu adreste';
+
+  @override
+  String get problemTaken => 'Son taramada bu adreste başka bir cihaz vardı';
+
+  @override
+  String get cameraErrorUnreachable =>
+      'Kameraya bağlanılamadı. Elektriğine ve kablosuna bak, sonra yeniden dene. Hiçbir şey değişmedi.';
+
+  @override
+  String get cameraErrorPassword =>
+      'Kamera kullanıcı adını ya da şifreyi kabul etmedi. Hiçbir şey değişmedi. Birkaç yanlış denemede kamera bir süre kilitlenir.';
+
+  @override
+  String get cameraErrorForbidden =>
+      'Bu kullanıcının ayar değiştirme yetkisi yok. Yönetici hesabıyla gir.';
+
+  @override
+  String get cameraErrorUnsupported =>
+      'Bu kameranın adresi NetTara\'dan değiştirilemiyor. Web sayfasından ya da üreticisinin programından değiştir. Şifresi hiç konmamış yeni bir kamera da böyle görünür.';
+
+  @override
+  String cameraErrorRejected(String detail) {
+    return 'Kamera yeni adresi kabul etmedi ($detail).';
+  }
+
+  @override
+  String get cameraErrorOther =>
+      'Bu adreste başka bir cihaz yanıt verdi, hiçbir şey değiştirilmedi. Aynı adresteki diğer cihazı söküp yeniden dene.';
+
+  @override
+  String cameraErrorTaken(String address) {
+    return '$address adresini başka bir cihaz kullanıyor. Başka bir adres seç.';
+  }
+
+  @override
+  String get cameraErrorPermission =>
+      'Yönetici izni verilmedi, hiçbir şey değişmedi.';
+
+  @override
+  String get cameraErrorTemporary =>
+      'Bilgisayara geçici adres verilemedi, hiçbir şey değişmedi. O adresi başka bir cihaz kullanıyor olabilir.';
+
+  @override
+  String get changeAddressShared =>
+      'Bu adreste birden çok cihaz var, hangisine yazılacağı bilinemez. Birini takılı bırakıp diğerlerini sök, yeniden tara.';
 }

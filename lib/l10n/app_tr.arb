@@ -1013,7 +1013,7 @@
       }
     }
   },
-  "cameraWrongHint": "Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Ayarına girmek için bilgisayarına geçici olarak {address} adresini ver, sonra kameranın adresini bu ağa göre değiştir.",
+  "cameraWrongHint": "Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Web sayfasına girmek için bilgisayarına geçici olarak {address} adresini ver.",
   "@cameraWrongHint": {
     "placeholders": {
       "address": {
@@ -1057,5 +1057,119 @@
   "camerasTipsTitle": "Aradığın kamera hiç çıkmıyorsa",
   "camerasTipPower": "Işığına ve switch'teki portun ışığına bak. Elektriği ya da kablosu olmayan kamerayı hiçbir program bulamaz.",
   "camerasTipSameSwitch": "Kamerayla aynı switch'e bağlan. Misafir Wi-Fi'ı ve ayrı VLAN kameraları gizler.",
-  "camerasTipDirect": "Kamerayı tek başına, kabloyla bilgisayara bağla ve yeniden tara. PoE kameraya ayrıca elektrik vermen gerekir."
+  "camerasTipDirect": "Kamerayı tek başına, kabloyla bilgisayara bağla ve yeniden tara. PoE kameraya ayrıca elektrik vermen gerekir.",
+  "changeAddress": "Adresini değiştir",
+  "changeAddressTitle": "Kameranın adresi",
+  "changeAddressNow": "Şimdiki adresi {address}",
+  "@changeAddressNow": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressNew": "Yeni adres",
+  "changeAddressNewHint": "Boş bir adres önerildi. Modemin kendiliğinden dağıttığı aralıkta olmasın.",
+  "changeAddressGateway": "Ağ geçidi (modem)",
+  "changeAddressMask": "Ağ maskesi {mask}",
+  "@changeAddressMask": {
+    "placeholders": {
+      "mask": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressLogin": "Kameraya giriş",
+  "changeAddressUser": "Kullanıcı adı",
+  "cameraCodeLabel": "Şifre",
+  "cameraCodeHint": "Saklanmaz, yalnız bu iş için kameraya gönderilir. Kameralar birkaç yanlış denemede kilitlenir, dikkatli yaz.",
+  "show": "Göster",
+  "hide": "Gizle",
+  "changeAddressBorrow": "Kamera başka bir ağın adresinde. Windows bir kez yönetici izni soracak: bilgisayarına geçici olarak {address} adresi verilir, iş bitince geri alınır.",
+  "@changeAddressBorrow": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressNoRoute": "Kamera başka bir ağın adresinde, buradan ona ulaşılamıyor. Bunu NetTara'nın Windows sürümüyle yap ya da bu cihaza ağ ayarlarından {address} adresini verip yeniden dene.",
+  "@changeAddressNoRoute": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressAskTitle": "{from} yerine {to} yazılsın mı?",
+  "@changeAddressAskTitle": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressAskBody": "Kameranın görüntüsü kısa süre kesilir. Kayıt cihazına da yeni adresi yazman gerekir.",
+  "changeAddressGo": "Değiştir",
+  "stepChecking": "Yeni adres boş mu, bakılıyor",
+  "stepBorrowing": "Bilgisayara geçici adres veriliyor",
+  "stepSigningIn": "Kameraya giriliyor",
+  "stepWriting": "Yeni adres yazılıyor",
+  "stepFinding": "Kamera yeni adresinde aranıyor, bir iki dakika sürebilir",
+  "changeAddressDone": "Kamera artık {address} adresinde",
+  "@changeAddressDone": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressDoneHint": "Kayıt cihazına da bu adresi yaz, yoksa görüntü gelmez.",
+  "changeAddressUnseen": "Adres yazıldı ama kamera henüz görünmedi",
+  "changeAddressUnseenHint": "Kamera yeniden başlıyor olabilir. Bir iki dakika sonra yeniden tara; {address} adresinde çıkmalı.",
+  "@changeAddressUnseenHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "problemInvalid": "Bu ağda kullanılabilecek bir adres yaz, örneğin {address}",
+  "@problemInvalid": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "problemGateway": "Ağ geçidi yeni adresle aynı ağda olmalı",
+  "problemSame": "Kamera zaten bu adreste",
+  "problemTaken": "Son taramada bu adreste başka bir cihaz vardı",
+  "cameraErrorUnreachable": "Kameraya bağlanılamadı. Elektriğine ve kablosuna bak, sonra yeniden dene. Hiçbir şey değişmedi.",
+  "cameraErrorPassword": "Kamera kullanıcı adını ya da şifreyi kabul etmedi. Hiçbir şey değişmedi. Birkaç yanlış denemede kamera bir süre kilitlenir.",
+  "cameraErrorForbidden": "Bu kullanıcının ayar değiştirme yetkisi yok. Yönetici hesabıyla gir.",
+  "cameraErrorUnsupported": "Bu kameranın adresi NetTara'dan değiştirilemiyor. Web sayfasından ya da üreticisinin programından değiştir. Şifresi hiç konmamış yeni bir kamera da böyle görünür.",
+  "cameraErrorRejected": "Kamera yeni adresi kabul etmedi ({detail}).",
+  "@cameraErrorRejected": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraErrorOther": "Bu adreste başka bir cihaz yanıt verdi, hiçbir şey değiştirilmedi. Aynı adresteki diğer cihazı söküp yeniden dene.",
+  "cameraErrorTaken": "{address} adresini başka bir cihaz kullanıyor. Başka bir adres seç.",
+  "@cameraErrorTaken": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraErrorPermission": "Yönetici izni verilmedi, hiçbir şey değişmedi.",
+  "cameraErrorTemporary": "Bilgisayara geçici adres verilemedi, hiçbir şey değişmedi. O adresi başka bir cihaz kullanıyor olabilir.",
+  "changeAddressShared": "Bu adreste birden çok cihaz var, hangisine yazılacağı bilinemez. Birini takılı bırakıp diğerlerini sök, yeniden tara."
 }

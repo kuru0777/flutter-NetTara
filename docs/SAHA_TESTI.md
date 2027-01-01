@@ -43,6 +43,14 @@ ve markasını bildiğin bir kamera, mümkünse yönetilebilir bir switch.
 14. [ ] **Not ve fotoğraf:** Kameraya ad ver, fotoğraf ekle, uygulamayı kapatıp
     aç. İkisi de yerinde olmalı.
 
+15. [ ] **Adres değiştir:** Çalışan sistemde değil, yedek bir kamerada yap. Aynı
+    ağdaki kamerayı aç, **Adresini değiştir** de, önerilen adresi yaz. NetTara
+    kamerayı yeni adresinde bulmalı; kameranın web sayfası orada açılmalı.
+16. [ ] **Yanlış ağdaki kamera:** Kamerayı fabrika ayarına al ve şifresini koy
+    (Dahua 192.168.1.108, Hikvision 192.168.1.64). Tara, **Kameralar**'dan
+    adresini değiştir, yönetici iznini ver. Bitince bilgisayarın ağ ayarında
+    geçici adres kalmamalı, internet çalışmaya devam etmeli.
+
 ## Sonucu yazarken
 
 Kameranın ve switch'in **markası ile modeli**, telefonun modeli ve Android

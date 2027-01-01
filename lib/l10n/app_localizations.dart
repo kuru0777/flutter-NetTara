@@ -2654,7 +2654,7 @@ abstract class AppLocalizations {
   /// No description provided for @cameraWrongHint.
   ///
   /// In tr, this message translates to:
-  /// **'Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Ayarına girmek için bilgisayarına geçici olarak {address} adresini ver, sonra kameranın adresini bu ağa göre değiştir.'**
+  /// **'Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Web sayfasına girmek için bilgisayarına geçici olarak {address} adresini ver.'**
   String cameraWrongHint(String address);
 
   /// No description provided for @cameraSharedHint.
@@ -2734,6 +2734,252 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kamerayı tek başına, kabloyla bilgisayara bağla ve yeniden tara. PoE kameraya ayrıca elektrik vermen gerekir.'**
   String get camerasTipDirect;
+
+  /// No description provided for @changeAddress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adresini değiştir'**
+  String get changeAddress;
+
+  /// No description provided for @changeAddressTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameranın adresi'**
+  String get changeAddressTitle;
+
+  /// No description provided for @changeAddressNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdiki adresi {address}'**
+  String changeAddressNow(String address);
+
+  /// No description provided for @changeAddressNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni adres'**
+  String get changeAddressNew;
+
+  /// No description provided for @changeAddressNewHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş bir adres önerildi. Modemin kendiliğinden dağıttığı aralıkta olmasın.'**
+  String get changeAddressNewHint;
+
+  /// No description provided for @changeAddressGateway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağ geçidi (modem)'**
+  String get changeAddressGateway;
+
+  /// No description provided for @changeAddressMask.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağ maskesi {mask}'**
+  String changeAddressMask(String mask);
+
+  /// No description provided for @changeAddressLogin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameraya giriş'**
+  String get changeAddressLogin;
+
+  /// No description provided for @changeAddressUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı adı'**
+  String get changeAddressUser;
+
+  /// No description provided for @cameraCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre'**
+  String get cameraCodeLabel;
+
+  /// No description provided for @cameraCodeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saklanmaz, yalnız bu iş için kameraya gönderilir. Kameralar birkaç yanlış denemede kilitlenir, dikkatli yaz.'**
+  String get cameraCodeHint;
+
+  /// No description provided for @show.
+  ///
+  /// In tr, this message translates to:
+  /// **'Göster'**
+  String get show;
+
+  /// No description provided for @hide.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizle'**
+  String get hide;
+
+  /// No description provided for @changeAddressBorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera başka bir ağın adresinde. Windows bir kez yönetici izni soracak: bilgisayarına geçici olarak {address} adresi verilir, iş bitince geri alınır.'**
+  String changeAddressBorrow(String address);
+
+  /// No description provided for @changeAddressNoRoute.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera başka bir ağın adresinde, buradan ona ulaşılamıyor. Bunu NetTara\'nın Windows sürümüyle yap ya da bu cihaza ağ ayarlarından {address} adresini verip yeniden dene.'**
+  String changeAddressNoRoute(String address);
+
+  /// No description provided for @changeAddressAskTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{from} yerine {to} yazılsın mı?'**
+  String changeAddressAskTitle(String from, String to);
+
+  /// No description provided for @changeAddressAskBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameranın görüntüsü kısa süre kesilir. Kayıt cihazına da yeni adresi yazman gerekir.'**
+  String get changeAddressAskBody;
+
+  /// No description provided for @changeAddressGo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get changeAddressGo;
+
+  /// No description provided for @stepChecking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni adres boş mu, bakılıyor'**
+  String get stepChecking;
+
+  /// No description provided for @stepBorrowing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayara geçici adres veriliyor'**
+  String get stepBorrowing;
+
+  /// No description provided for @stepSigningIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameraya giriliyor'**
+  String get stepSigningIn;
+
+  /// No description provided for @stepWriting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni adres yazılıyor'**
+  String get stepWriting;
+
+  /// No description provided for @stepFinding.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera yeni adresinde aranıyor, bir iki dakika sürebilir'**
+  String get stepFinding;
+
+  /// No description provided for @changeAddressDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera artık {address} adresinde'**
+  String changeAddressDone(String address);
+
+  /// No description provided for @changeAddressDoneHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt cihazına da bu adresi yaz, yoksa görüntü gelmez.'**
+  String get changeAddressDoneHint;
+
+  /// No description provided for @changeAddressUnseen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres yazıldı ama kamera henüz görünmedi'**
+  String get changeAddressUnseen;
+
+  /// No description provided for @changeAddressUnseenHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera yeniden başlıyor olabilir. Bir iki dakika sonra yeniden tara; {address} adresinde çıkmalı.'**
+  String changeAddressUnseenHint(String address);
+
+  /// No description provided for @problemInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ağda kullanılabilecek bir adres yaz, örneğin {address}'**
+  String problemInvalid(String address);
+
+  /// No description provided for @problemGateway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağ geçidi yeni adresle aynı ağda olmalı'**
+  String get problemGateway;
+
+  /// No description provided for @problemSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera zaten bu adreste'**
+  String get problemSame;
+
+  /// No description provided for @problemTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son taramada bu adreste başka bir cihaz vardı'**
+  String get problemTaken;
+
+  /// No description provided for @cameraErrorUnreachable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameraya bağlanılamadı. Elektriğine ve kablosuna bak, sonra yeniden dene. Hiçbir şey değişmedi.'**
+  String get cameraErrorUnreachable;
+
+  /// No description provided for @cameraErrorPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera kullanıcı adını ya da şifreyi kabul etmedi. Hiçbir şey değişmedi. Birkaç yanlış denemede kamera bir süre kilitlenir.'**
+  String get cameraErrorPassword;
+
+  /// No description provided for @cameraErrorForbidden.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kullanıcının ayar değiştirme yetkisi yok. Yönetici hesabıyla gir.'**
+  String get cameraErrorForbidden;
+
+  /// No description provided for @cameraErrorUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kameranın adresi NetTara\'dan değiştirilemiyor. Web sayfasından ya da üreticisinin programından değiştir. Şifresi hiç konmamış yeni bir kamera da böyle görünür.'**
+  String get cameraErrorUnsupported;
+
+  /// No description provided for @cameraErrorRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera yeni adresi kabul etmedi ({detail}).'**
+  String cameraErrorRejected(String detail);
+
+  /// No description provided for @cameraErrorOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adreste başka bir cihaz yanıt verdi, hiçbir şey değiştirilmedi. Aynı adresteki diğer cihazı söküp yeniden dene.'**
+  String get cameraErrorOther;
+
+  /// No description provided for @cameraErrorTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'{address} adresini başka bir cihaz kullanıyor. Başka bir adres seç.'**
+  String cameraErrorTaken(String address);
+
+  /// No description provided for @cameraErrorPermission.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici izni verilmedi, hiçbir şey değişmedi.'**
+  String get cameraErrorPermission;
+
+  /// No description provided for @cameraErrorTemporary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayara geçici adres verilemedi, hiçbir şey değişmedi. O adresi başka bir cihaz kullanıyor olabilir.'**
+  String get cameraErrorTemporary;
+
+  /// No description provided for @changeAddressShared.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adreste birden çok cihaz var, hangisine yazılacağı bilinemez. Birini takılı bırakıp diğerlerini sök, yeniden tara.'**
+  String get changeAddressShared;
 }
 
 class _AppLocalizationsDelegate

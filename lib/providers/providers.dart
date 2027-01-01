@@ -13,6 +13,7 @@ import '../models/scan_history_model.dart';
 import '../models/scan_progress.dart';
 import '../models/device_class.dart';
 import '../models/guide.dart';
+import '../services/camera/camera_address_service.dart';
 import '../services/device_photo_service.dart';
 import '../services/export_service.dart';
 import '../services/guide_service.dart';
@@ -118,6 +119,10 @@ final completedStepsProvider =
 
 final exportServiceProvider = Provider(
   (ref) => ExportService(capabilities: ref.watch(platformCapabilitiesProvider)),
+);
+
+final cameraAddressServiceProvider = Provider<CameraAddressService>(
+  (ref) => const CameraAddressService(),
 );
 
 final networkScanServiceProvider = Provider<NetworkScanService>((ref) {

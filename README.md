@@ -12,6 +12,7 @@
 
 <img src="assets/screenshots/phone-result.png" width="230" alt="Tarama sonucu"/>
 <img src="assets/screenshots/phone-cameras.png" width="230" alt="Kaybolan kameralar"/>
+<img src="assets/screenshots/phone-camera-address.png" width="230" alt="Kameranın adresini değiştirme"/>
 <img src="assets/screenshots/phone-addresses.png" width="230" alt="Adres paneli"/>
 
 <img src="assets/screenshots/desktop-result-en-light.png" width="720" alt="NetTara on a desktop, light theme"/>
@@ -33,6 +34,10 @@ gelmediğini gösterir, iş bitince müşteriye bırakılacak raporu çıkarır.
 - **Kaybolan kameralar:** Hangi kamera kayıp ve en son nerede görüldü, hangisi
   yanlış ağda kalmış, hangi ikisi aynı adreste. ONVIF'i kapalı Hikvision ve Dahua
   kameralar da üreticilerinin kendi aramasıyla bulunur.
+- **Kameranın adresini değiştirme:** Hikvision, Dahua ve ONVIF kameraya yeni
+  adresini NetTara'dan yazarsın; boş adresi önerir, sonra kamerayı orada bulur.
+  Kameranın şifresi gerekir, saklanmaz. Kamera başka bir ağın adresindeyse
+  Windows sürümü gerekir.
 - **Adres paneli:** 256 adresi tek bakışta gösterir. Dolu ve boş adresler
   ayrı görünür, en uzun boş aralık altında yazar. Bir kareye dokununca o
   adresteki cihaz açılır.

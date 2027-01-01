@@ -8,9 +8,11 @@ import 'package:nettara/models/device_model.dart';
 import 'package:nettara/models/poe_calculator.dart';
 import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/providers/providers.dart';
+import 'package:nettara/services/camera/camera_address_service.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
+import 'package:nettara/ui/screens/camera_address_screen.dart';
 import 'package:nettara/ui/screens/cameras_screen.dart';
 import 'package:nettara/ui/screens/history_detail_screen.dart';
 import 'package:nettara/ui/screens/poe_calculator_screen.dart';
@@ -213,6 +215,12 @@ void main() {
     );
     app.container.read(showPlatformNoticeProvider.notifier).set(false);
     await shoot(tester, 'phone-cameras', app, const CamerasScreen());
+    await shoot(
+      tester,
+      'phone-camera-address',
+      app,
+      CameraAddressScreen(device: demoDevices[5]),
+    );
     if (Platform.environment.containsKey('NT_SHOTS')) {
       const tall = Size(392, 2600);
       await shoot(tester, 'x-tall', app, const CamerasScreen(), size: tall);
@@ -225,6 +233,18 @@ void main() {
         language: 'en',
         theme: ThemeMode.light,
       );
+      for (final route in [CameraRouteKind.borrow, CameraRouteKind.none]) {
+        app.cameraAddress.route = route;
+        await shoot(
+          tester,
+          'x-address-${route.name}',
+          app,
+          CameraAddressScreen(device: demoFreshCamera(203)),
+          theme: route == CameraRouteKind.none
+              ? ThemeMode.light
+              : ThemeMode.dark,
+        );
+      }
       await shoot(tester, 'x-home', app, const HomeScreen());
     }
   });

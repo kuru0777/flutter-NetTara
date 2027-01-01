@@ -6,6 +6,8 @@ import 'package:nettara/services/export_service.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
+import 'package:nettara/services/camera/camera_address_service.dart';
+import 'package:nettara/ui/screens/camera_address_screen.dart';
 import 'package:nettara/ui/screens/cameras_screen.dart';
 import 'package:nettara/ui/screens/comparison_screen.dart';
 import 'package:nettara/ui/screens/history_detail_screen.dart';
@@ -130,6 +132,13 @@ void main() {
         (app.history as FakeHistory).scans = demoCameraScans;
         app.container.invalidate(scanHistoryProvider);
         await check('kameralar, sorunlu', const CamerasScreen());
+        for (final route in CameraRouteKind.values) {
+          app.cameraAddress.route = route;
+          await check(
+            'adres değiştirme, ${route.name}',
+            CameraAddressScreen(device: demoFreshCamera(201)),
+          );
+        }
         app.container.read(navIndexProvider.notifier).set(NavTab.scan);
         await check('kamera özeti', const HomeScreen());
 
