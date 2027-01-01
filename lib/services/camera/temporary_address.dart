@@ -20,8 +20,12 @@ class TemporaryAddress {
   /// Yetkili tek bir PowerShell süreci adresi ekler, bekler ve kendisi
   /// kaldırır: izin bir kez sorulur ve uygulama çökse, kapansa da adres
   /// bilgisayarda kalmaz (en geç dört dakika). Adres yalnız bellekte tutulur
-  /// (`ActiveStore`), DHCP ayarına dokunulmaz. `SkipAsSource`, internete giden
-  /// bağlantıların bu adresi kullanmasını önler.
+  /// (`store=active`). `skipassource`, internete giden bağlantıların bu adresi
+  /// kullanmasını önler.
+  ///
+  /// Adres `New-NetIPAddress` ile eklenmez: o komut karttaki DHCP'yi kapatıp
+  /// bilgisayarı ağdan düşürüyor. `dhcpstaticipcoexistence` ikisini birlikte
+  /// tutar (Windows 10 1703 ve sonrası); eski Windows'ta hiçbir şey eklenmez.
   Future<Future<void> Function()> acquire({
     required String localIp,
     required String address,
@@ -54,7 +58,7 @@ class TemporaryAddress {
         parentId: pid,
       ),
     );
-    final result = await Process.run(shell, [
+    final process = await Process.start(shell, [
       '-NoProfile',
       '-NonInteractive',
       '-Command',
@@ -63,7 +67,10 @@ class TemporaryAddress {
           "'-NoProfile','-NonInteractive','-EncodedCommand','$encoded' "
           '} catch { exit 5 }',
     ]);
-    if (result.exitCode != 0) {
+    // Yetkili süreç çıktı borusunu açık tutabilir; yalnız çıkış kodu beklenir.
+    unawaited(process.stdout.drain<void>());
+    unawaited(process.stderr.drain<void>());
+    if (await process.exitCode != 0) {
       await release();
       throw const CameraException(CameraErrorKind.permissionDeclined);
     }
@@ -119,12 +126,22 @@ class TemporaryAddress {
 \$address = '${ip(address)}'
 try {
   \$card = (Get-NetIPAddress -IPAddress '${ip(localIp)}' -AddressFamily IPv4).InterfaceIndex
-  New-NetIPAddress -InterfaceIndex \$card -IPAddress \$address -PrefixLength $prefixLength -PolicyStore ActiveStore -SkipAsSource \$true | Out-Null
+  \$dhcp = "\$((Get-NetIPInterface -InterfaceIndex \$card -AddressFamily IPv4).Dhcp)"
+  if (\$dhcp -eq 'Enabled') {
+    netsh interface ipv4 set interface \$card dhcpstaticipcoexistence=enabled store=active
+    if (\$LASTEXITCODE -ne 0) { exit 3 }
+  }
+  netsh interface ipv4 add address name=\$card address=\$address mask=${IpUtils.prefixToMask(prefixLength)} store=active skipassource=true
+  if (\$LASTEXITCODE -ne 0) { exit 4 }
   \$end = (Get-Date).AddMinutes(4)
   while ((Get-Date) -lt \$end -and -not (Test-Path -LiteralPath '$path') -and (Get-Process -Id $parentId -ErrorAction SilentlyContinue)) {
     Start-Sleep -Milliseconds 250
   }
-  Remove-NetIPAddress -InterfaceIndex \$card -IPAddress \$address -PolicyStore ActiveStore -Confirm:\$false
+  netsh interface ipv4 delete address name=\$card address=\$address store=active
+  if (\$dhcp -eq 'Enabled' -and "\$((Get-NetIPInterface -InterfaceIndex \$card -AddressFamily IPv4).Dhcp)" -ne 'Enabled') {
+    Set-NetIPInterface -InterfaceIndex \$card -Dhcp Enabled
+    ipconfig /renew
+  }
 } catch { exit 2 }
 ''';
   }
