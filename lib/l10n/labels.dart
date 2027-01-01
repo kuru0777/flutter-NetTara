@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+
+import '../models/camera_report.dart';
 import '../models/device_class.dart';
 import '../models/device_model.dart';
 import '../models/ip_history_model.dart';
@@ -156,6 +159,49 @@ extension DeviceChangeText on DeviceChange {
       ChangeKind.portsClosed => t.changeSummaryClosed(name, device.ip, ports),
     };
   }
+}
+
+extension CameraStateText on CameraState {
+  String groupOf(AppLocalizations t) => switch (this) {
+    CameraState.missing => t.cameraGroupMissing,
+    CameraState.wrongNetwork => t.cameraGroupWrong,
+    CameraState.sharedAddress => t.cameraGroupShared,
+    CameraState.silent => t.cameraGroupSilent,
+    CameraState.moved => t.cameraGroupMoved,
+    CameraState.ok => t.cameraGroupOk,
+  };
+
+  String countedOf(AppLocalizations t, int n) => switch (this) {
+    CameraState.missing => t.camerasMissing(n),
+    CameraState.wrongNetwork => t.camerasWrongNetwork(n),
+    CameraState.sharedAddress => t.camerasShared(n),
+    CameraState.silent => t.camerasSilent(n),
+    CameraState.moved || CameraState.ok => t.camerasAllOk(n),
+  };
+}
+
+extension CameraStatusText on CameraStatus {
+  /// Ne olduğu ve ne yapılacağı; yerindeki kamerada boş.
+  List<String> hintsOf(AppLocalizations t) => [
+    ?switch (state) {
+      CameraState.missing => t.cameraMissingHint(_day.format(lastSeen)),
+      CameraState.wrongNetwork => t.cameraWrongHint(helperAddress ?? ''),
+      CameraState.silent => t.cameraSilentHint,
+      CameraState.moved => t.cameraMovedHint(previousIp ?? ''),
+      CameraState.sharedAddress || CameraState.ok => null,
+    },
+    if (sharedWith.isNotEmpty)
+      t.cameraSharedHint(
+        device.ip,
+        // Sıra sabit: aynı adresteki kameralarda metin aynı çıkar.
+        ([
+          for (final d in [device, ...sharedWith])
+            d.mac.isEmpty ? d.titleOf(t) : d.mac.toUpperCase(),
+        ]..sort()).join(', '),
+      ),
+  ];
+
+  static final _day = DateFormat('dd.MM.yyyy HH:mm');
 }
 
 extension IpAddressTypeText on IpAddressType {

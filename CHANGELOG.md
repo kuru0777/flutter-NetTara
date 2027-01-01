@@ -13,6 +13,17 @@ bunlar oradan çıktı.
 
 ### Eklendi
 
+- **Kameralar ekranı:** hangi kamera kayıp, hangisi yanlış ağda, hangisi başka
+  bir cihazla aynı adreste, hangisi yerinde. Kayıp kamera son görüldüğü adres ve
+  tarihle yazar, her durumda ne yapılacağı anlatılır. Ana ekranda özeti durur.
+  Kayıtlar yerine göre ayrılır: bir müşterinin kamerası ötekinde kayıp çıkmaz.
+- Hikvision (SADP) ve Dahua (DHIP) kendi dilleriyle aranıyor. ONVIF'i kapalı
+  kamera ve fabrika adresinde kalmış kamera da bulunuyor. Yalnız sorulur, hiçbir
+  ayar değiştirilmez.
+- Aynı adresi kullanan cihazlar ayrı ayrı gösteriliyor; eskiden biri
+  görünmüyordu.
+- Ağda hiç cihaz bulunamasa da kameralar aranıyor: tek kabloyla bilgisayara
+  takılı kamera böyle bulunabilir.
 - Windows bilgisayarların adı (NetBIOS), modem, TV ve yazıcıların UPnP
   duyurusu okunuyor. Telefonda MAC adresi görünmediği için tür çoğu zaman
   yalnız buradan anlaşılıyor.

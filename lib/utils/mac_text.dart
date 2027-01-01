@@ -31,3 +31,8 @@ String? macFromUuid(String text) {
   final tail = _uuid.firstMatch(text)?.group(1);
   return tail == null ? null : macFromText(tail);
 }
+
+/// Yazımı farklı iki MAC aynı mı (`A1-B2…` ve `a1:b2…`).
+bool sameMac(String a, String b) =>
+    a.replaceAll(_separators, '').toLowerCase() ==
+    b.replaceAll(_separators, '').toLowerCase();

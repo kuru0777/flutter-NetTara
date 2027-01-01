@@ -1073,11 +1073,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reads how a device describes itself: camera, switch, printer.';
 
   @override
-  String get settingsOnvif => 'Find cameras with ONVIF';
+  String get settingsOnvif => 'Find cameras';
 
   @override
   String get settingsOnvifHint =>
-      'Cameras state their own model name. This is the most reliable way.';
+      'ONVIF, plus the searches made by Hikvision and Dahua. Also finds cameras left on the wrong network.';
 
   @override
   String get settingsMdns => 'Find printers, TVs and routers by announcement';
@@ -1618,4 +1618,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get port9100 => 'Direct printing, asks for no password.';
+
+  @override
+  String get camerasTitle => 'Cameras';
+
+  @override
+  String camerasAllOk(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cameras and recorders in place',
+      one: '$n camera or recorder in place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String camerasMissing(int n) {
+    return '$n missing';
+  }
+
+  @override
+  String camerasWrongNetwork(int n) {
+    return '$n on the wrong network';
+  }
+
+  @override
+  String camerasShared(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n address conflicts',
+      one: '$n address conflict',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String camerasSilent(int n) {
+    return '$n not answering';
+  }
+
+  @override
+  String get cameraGroupMissing => 'Missing';
+
+  @override
+  String get cameraGroupWrong => 'On the wrong network';
+
+  @override
+  String get cameraGroupShared => 'Sharing an address';
+
+  @override
+  String get cameraGroupSilent => 'Not answering';
+
+  @override
+  String get cameraGroupMoved => 'Address changed';
+
+  @override
+  String get cameraGroupOk => 'In place';
+
+  @override
+  String cameraMissingHint(String date) {
+    return 'Last seen at this address on $date. Check its power, its cable and the switch port it is plugged into.';
+  }
+
+  @override
+  String cameraWrongHint(String address) {
+    return 'It is on the cable but its address does not belong to this network, so a recorder may not reach it. To open its settings, give your computer the temporary address $address, then change the camera\'s address to match this network.';
+  }
+
+  @override
+  String cameraSharedHint(String address, String names) {
+    return 'Several devices use $address: $names. They cannot work together. Leave one plugged in, unplug the rest, change its address, then plug in the next one.';
+  }
+
+  @override
+  String get cameraSilentHint =>
+      'It left a trace on the network but answered nothing. It may have just been unplugged or may be frozen. Power it off and on, then scan again.';
+
+  @override
+  String cameraMovedHint(String address) {
+    return 'Its previous address was $address. If the recorder still has the old one, there is no picture.';
+  }
+
+  @override
+  String get cameraRemove => 'Remove from the list';
+
+  @override
+  String cameraRemoved(String name) {
+    return '$name is no longer listed as missing';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get camerasNone => 'No camera turned up in this scan';
+
+  @override
+  String get camerasNoScan => 'Scan the network first to see the cameras';
+
+  @override
+  String get camerasFirstScan =>
+      'This is the first record of this network. From the next scan on, a camera that disappears is listed here with its last address and date.';
+
+  @override
+  String get camerasTipsTitle => 'If the camera you look for never shows up';
+
+  @override
+  String get camerasTipPower =>
+      'Check its light and the light of its switch port. No program can find a camera without power or a cable.';
+
+  @override
+  String get camerasTipSameSwitch =>
+      'Connect to the same switch as the camera. Guest Wi-Fi and a separate VLAN hide cameras.';
+
+  @override
+  String get camerasTipDirect =>
+      'Connect the camera alone to your computer with a cable and scan again. A PoE camera also needs its own power.';
 }

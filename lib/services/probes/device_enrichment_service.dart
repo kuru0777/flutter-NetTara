@@ -9,6 +9,7 @@ import '../fingerprint/device_classifier.dart';
 import 'banner_probe.dart';
 import 'l2_capture.dart';
 import 'l2_discovery_service.dart';
+import 'maker_camera_discovery.dart';
 import 'mdns_discovery.dart';
 import 'netbios_probe.dart';
 import 'onvif_discovery.dart';
@@ -37,7 +38,7 @@ class EnrichmentOptions {
   /// HTTP/RTSP banner toplama.
   final bool collectBanners;
 
-  /// ONVIF WS-Discovery ile kamera arama.
+  /// Kamera arama: ONVIF ve üreticilerin kendi aramaları.
   final bool discoverOnvif;
 
   /// mDNS (Bonjour) ve UPnP ile yazıcı, televizyon, modem arama. ONVIF gibi
@@ -124,6 +125,7 @@ class DeviceEnrichmentService {
   const DeviceEnrichmentService({
     this._bannerProbe = const BannerProbe(),
     this._onvifDiscovery = const OnvifDiscovery(),
+    this._makerDiscovery = const MakerCameraDiscovery(),
     this._mdnsDiscovery = const MdnsDiscovery(),
     this._ssdpDiscovery = const SsdpDiscovery(),
     this._netbiosProbe = const NetbiosProbe(),
@@ -134,6 +136,7 @@ class DeviceEnrichmentService {
 
   final BannerProbe _bannerProbe;
   final OnvifDiscovery _onvifDiscovery;
+  final MakerCameraDiscovery _makerDiscovery;
   final MdnsDiscovery _mdnsDiscovery;
   final SsdpDiscovery _ssdpDiscovery;
   final NetbiosProbe _netbiosProbe;
@@ -152,16 +155,23 @@ class DeviceEnrichmentService {
   /// Cihazlar için sinyal toplar. Anahtar: IP adresi.
   ///
   /// [onProgress] tamamlanan cihaz sayısını bildirir.
+  ///
+  /// [onMakerCameras] üretici aramasında çıkanları verir. Bunlar IP'ye göre
+  /// toplanan sinyallere katılmaz: kutudan yeni çıkan kameralar aynı adresi
+  /// kullanır, hangisinin ne olduğu ancak MAC ile ayrılır.
   Future<Map<String, DeviceSignals>> collectSignals(
     List<Device> devices, {
     EnrichmentOptions options = const EnrichmentOptions(),
     bool Function()? isCancelled,
     void Function(int completed, int total)? onProgress,
+    void Function(List<MakerCamera> cameras)? onMakerCameras,
     void Function(List<L2Neighbor> neighbors)? onL2Neighbors,
     void Function(ScanNotice notice)? onNotice,
   }) async {
     final signals = <String, DeviceSignals>{};
-    if (!options.isAnyEnabled || devices.isEmpty) return signals;
+    // Cihaz bulunamasa da kameralar aranır: tek kabloyla bilgisayara takılı
+    // kameranın adresi taranan aralıkta olmayabilir.
+    if (!options.isAnyEnabled) return signals;
 
     void add(String ip, DeviceSignals value) {
       final existing = signals[ip];
@@ -198,6 +208,16 @@ class DeviceEnrichmentService {
         );
       }
       debugPrint('ONVIF keşfi ${cameras.length} kamera buldu.');
+    }
+
+    Future<void> makers() async {
+      final cameras = await _makerDiscovery.discover(
+        bindAddress: options.localIp,
+        isCancelled: isCancelled,
+      );
+      announced += cameras.length;
+      onMakerCameras?.call(cameras);
+      debugPrint('Üretici araması ${cameras.length} cihaz buldu.');
     }
 
     Future<void> mdns() async {
@@ -280,7 +300,7 @@ class DeviceEnrichmentService {
 
     if (!(isCancelled?.call() ?? false)) {
       await Future.wait([
-        if (options.discoverOnvif) onvif(),
+        if (options.discoverOnvif) ...[onvif(), makers()],
         if (options.discoverMdns) ...[mdns(), ssdp()],
         if (options.askNames) ...[netbios(), ubiquiti()],
       ]);

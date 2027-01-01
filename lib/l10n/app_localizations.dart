@@ -1820,13 +1820,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOnvif.
   ///
   /// In tr, this message translates to:
-  /// **'ONVIF ile kamera ara'**
+  /// **'Kamera ara'**
   String get settingsOnvif;
 
   /// No description provided for @settingsOnvifHint.
   ///
   /// In tr, this message translates to:
-  /// **'Kameralar kendi model adını söyler, en güvenilir yol budur.'**
+  /// **'ONVIF ve Hikvision ile Dahua\'nın kendi araması. Yanlış ağda kalmış kamerayı da bulur.'**
   String get settingsOnvifHint;
 
   /// No description provided for @settingsMdns.
@@ -2572,6 +2572,168 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Doğrudan yazdırma, parola sormaz.'**
   String get port9100;
+
+  /// No description provided for @camerasTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameralar'**
+  String get camerasTitle;
+
+  /// No description provided for @camerasAllOk.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} kamera ve kayıt cihazı yerinde'**
+  String camerasAllOk(int n);
+
+  /// No description provided for @camerasMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} kayıp'**
+  String camerasMissing(int n);
+
+  /// No description provided for @camerasWrongNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} yanlış ağda'**
+  String camerasWrongNetwork(int n);
+
+  /// No description provided for @camerasShared.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} adres çakışması'**
+  String camerasShared(int n);
+
+  /// No description provided for @camerasSilent.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} yanıt vermiyor'**
+  String camerasSilent(int n);
+
+  /// No description provided for @cameraGroupMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıp'**
+  String get cameraGroupMissing;
+
+  /// No description provided for @cameraGroupWrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanlış ağda'**
+  String get cameraGroupWrong;
+
+  /// No description provided for @cameraGroupShared.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı adresi kullananlar'**
+  String get cameraGroupShared;
+
+  /// No description provided for @cameraGroupSilent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıt vermiyor'**
+  String get cameraGroupSilent;
+
+  /// No description provided for @cameraGroupMoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adresi değişti'**
+  String get cameraGroupMoved;
+
+  /// No description provided for @cameraGroupOk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerinde'**
+  String get cameraGroupOk;
+
+  /// No description provided for @cameraMissingHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'En son {date} tarihinde bu adresteydi. Elektriğine, kablosuna ve takılı olduğu switch portuna bak.'**
+  String cameraMissingHint(String date);
+
+  /// No description provided for @cameraWrongHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Ayarına girmek için bilgisayarına geçici olarak {address} adresini ver, sonra kameranın adresini bu ağa göre değiştir.'**
+  String cameraWrongHint(String address);
+
+  /// No description provided for @cameraSharedHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'{address} adresini birden çok cihaz kullanıyor: {names}. Birlikte çalışamazlar. Birini takılı bırakıp diğerlerini sök, adresini değiştir, sonra sıradakini tak.'**
+  String cameraSharedHint(String address, String names);
+
+  /// No description provided for @cameraSilentHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağda izi var ama hiçbir soruya yanıt vermedi. Yeni sökülmüş ya da kilitlenmiş olabilir; elektriğini kesip ver ve yeniden tara.'**
+  String get cameraSilentHint;
+
+  /// No description provided for @cameraMovedHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki adresi {address}. Kayıt cihazında eski adres yazıyorsa görüntü gelmez.'**
+  String cameraMovedHint(String address);
+
+  /// No description provided for @cameraRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listeden çıkar'**
+  String get cameraRemove;
+
+  /// No description provided for @cameraRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} artık kayıp sayılmıyor'**
+  String cameraRemoved(String name);
+
+  /// No description provided for @undo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get undo;
+
+  /// No description provided for @camerasNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu taramada kamera çıkmadı'**
+  String get camerasNone;
+
+  /// No description provided for @camerasNoScan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameraları görmek için önce ağı tara'**
+  String get camerasNoScan;
+
+  /// No description provided for @camerasFirstScan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ağın ilk kaydı. Bundan sonraki taramalarda kaybolan kamera burada son görüldüğü adres ve tarihle yazar.'**
+  String get camerasFirstScan;
+
+  /// No description provided for @camerasTipsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aradığın kamera hiç çıkmıyorsa'**
+  String get camerasTipsTitle;
+
+  /// No description provided for @camerasTipPower.
+  ///
+  /// In tr, this message translates to:
+  /// **'Işığına ve switch\'teki portun ışığına bak. Elektriği ya da kablosu olmayan kamerayı hiçbir program bulamaz.'**
+  String get camerasTipPower;
+
+  /// No description provided for @camerasTipSameSwitch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayla aynı switch\'e bağlan. Misafir Wi-Fi\'ı ve ayrı VLAN kameraları gizler.'**
+  String get camerasTipSameSwitch;
+
+  /// No description provided for @camerasTipDirect.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı tek başına, kabloyla bilgisayara bağla ve yeniden tara. PoE kameraya ayrıca elektrik vermen gerekir.'**
+  String get camerasTipDirect;
 }
 
 class _AppLocalizationsDelegate

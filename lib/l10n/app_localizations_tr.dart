@@ -993,11 +993,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Cihazın kendini nasıl tanıttığını okur: kamera, switch, yazıcı.';
 
   @override
-  String get settingsOnvif => 'ONVIF ile kamera ara';
+  String get settingsOnvif => 'Kamera ara';
 
   @override
   String get settingsOnvifHint =>
-      'Kameralar kendi model adını söyler, en güvenilir yol budur.';
+      'ONVIF ve Hikvision ile Dahua\'nın kendi araması. Yanlış ağda kalmış kamerayı da bulur.';
 
   @override
   String get settingsMdns => 'Yazıcı, TV ve modemleri duyurusundan bul';
@@ -1434,4 +1434,110 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get port9100 => 'Doğrudan yazdırma, parola sormaz.';
+
+  @override
+  String get camerasTitle => 'Kameralar';
+
+  @override
+  String camerasAllOk(int n) {
+    return '$n kamera ve kayıt cihazı yerinde';
+  }
+
+  @override
+  String camerasMissing(int n) {
+    return '$n kayıp';
+  }
+
+  @override
+  String camerasWrongNetwork(int n) {
+    return '$n yanlış ağda';
+  }
+
+  @override
+  String camerasShared(int n) {
+    return '$n adres çakışması';
+  }
+
+  @override
+  String camerasSilent(int n) {
+    return '$n yanıt vermiyor';
+  }
+
+  @override
+  String get cameraGroupMissing => 'Kayıp';
+
+  @override
+  String get cameraGroupWrong => 'Yanlış ağda';
+
+  @override
+  String get cameraGroupShared => 'Aynı adresi kullananlar';
+
+  @override
+  String get cameraGroupSilent => 'Yanıt vermiyor';
+
+  @override
+  String get cameraGroupMoved => 'Adresi değişti';
+
+  @override
+  String get cameraGroupOk => 'Yerinde';
+
+  @override
+  String cameraMissingHint(String date) {
+    return 'En son $date tarihinde bu adresteydi. Elektriğine, kablosuna ve takılı olduğu switch portuna bak.';
+  }
+
+  @override
+  String cameraWrongHint(String address) {
+    return 'Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Ayarına girmek için bilgisayarına geçici olarak $address adresini ver, sonra kameranın adresini bu ağa göre değiştir.';
+  }
+
+  @override
+  String cameraSharedHint(String address, String names) {
+    return '$address adresini birden çok cihaz kullanıyor: $names. Birlikte çalışamazlar. Birini takılı bırakıp diğerlerini sök, adresini değiştir, sonra sıradakini tak.';
+  }
+
+  @override
+  String get cameraSilentHint =>
+      'Ağda izi var ama hiçbir soruya yanıt vermedi. Yeni sökülmüş ya da kilitlenmiş olabilir; elektriğini kesip ver ve yeniden tara.';
+
+  @override
+  String cameraMovedHint(String address) {
+    return 'Önceki adresi $address. Kayıt cihazında eski adres yazıyorsa görüntü gelmez.';
+  }
+
+  @override
+  String get cameraRemove => 'Listeden çıkar';
+
+  @override
+  String cameraRemoved(String name) {
+    return '$name artık kayıp sayılmıyor';
+  }
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String get camerasNone => 'Bu taramada kamera çıkmadı';
+
+  @override
+  String get camerasNoScan => 'Kameraları görmek için önce ağı tara';
+
+  @override
+  String get camerasFirstScan =>
+      'Bu ağın ilk kaydı. Bundan sonraki taramalarda kaybolan kamera burada son görüldüğü adres ve tarihle yazar.';
+
+  @override
+  String get camerasTipsTitle => 'Aradığın kamera hiç çıkmıyorsa';
+
+  @override
+  String get camerasTipPower =>
+      'Işığına ve switch\'teki portun ışığına bak. Elektriği ya da kablosu olmayan kamerayı hiçbir program bulamaz.';
+
+  @override
+  String get camerasTipSameSwitch =>
+      'Kamerayla aynı switch\'e bağlan. Misafir Wi-Fi\'ı ve ayrı VLAN kameraları gizler.';
+
+  @override
+  String get camerasTipDirect =>
+      'Kamerayı tek başına, kabloyla bilgisayara bağla ve yeniden tara. PoE kameraya ayrıca elektrik vermen gerekir.';
 }

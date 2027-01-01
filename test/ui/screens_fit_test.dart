@@ -6,6 +6,7 @@ import 'package:nettara/services/export_service.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
+import 'package:nettara/ui/screens/cameras_screen.dart';
 import 'package:nettara/ui/screens/comparison_screen.dart';
 import 'package:nettara/ui/screens/history_detail_screen.dart';
 import 'package:nettara/ui/screens/poe_calculator_screen.dart';
@@ -125,6 +126,12 @@ void main() {
           expect(tester.takeException(), isNull, reason: 'kayıt ${view.first}');
         }
         await check('PoE', const PoeCalculatorScreen());
+        await check('kameralar', const CamerasScreen());
+        (app.history as FakeHistory).scans = demoCameraScans;
+        app.container.invalidate(scanHistoryProvider);
+        await check('kameralar, sorunlu', const CamerasScreen());
+        app.container.read(navIndexProvider.notifier).set(NavTab.scan);
+        await check('kamera özeti', const HomeScreen());
 
         for (final open in <void Function(BuildContext)>[
           (context) => showExportSheet(

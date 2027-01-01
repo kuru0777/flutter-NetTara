@@ -644,8 +644,8 @@
   "settingsIdentify": "Device identification",
   "settingsIdentifyToggle": "Work out device type",
   "settingsIdentifyHint": "Reads how a device describes itself: camera, switch, printer.",
-  "settingsOnvif": "Find cameras with ONVIF",
-  "settingsOnvifHint": "Cameras state their own model name. This is the most reliable way.",
+  "settingsOnvif": "Find cameras",
+  "settingsOnvifHint": "ONVIF, plus the searches made by Hikvision and Dahua. Also finds cameras left on the wrong network.",
   "settingsMdns": "Find printers, TVs and routers by announcement",
   "settingsMdnsHint": "Asks over mDNS and UPnP: devices state their own name, type and model.",
   "settingsLldp": "Find the switch port with LLDP/CDP",
@@ -957,5 +957,105 @@
   "port1883": "Unencrypted IoT messages.",
   "port3389": "Remote desktop. A main target for password guessing.",
   "port8899": "Camera management. The factory password is often left in place.",
-  "port9100": "Direct printing, asks for no password."
+  "port9100": "Direct printing, asks for no password.",
+  "camerasTitle": "Cameras",
+  "camerasAllOk": "{n, plural, one{{n} camera or recorder in place} other{{n} cameras and recorders in place}}",
+  "@camerasAllOk": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camerasMissing": "{n} missing",
+  "@camerasMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camerasWrongNetwork": "{n} on the wrong network",
+  "@camerasWrongNetwork": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camerasShared": "{n, plural, one{{n} address conflict} other{{n} address conflicts}}",
+  "@camerasShared": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camerasSilent": "{n} not answering",
+  "@camerasSilent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraGroupMissing": "Missing",
+  "cameraGroupWrong": "On the wrong network",
+  "cameraGroupShared": "Sharing an address",
+  "cameraGroupSilent": "Not answering",
+  "cameraGroupMoved": "Address changed",
+  "cameraGroupOk": "In place",
+  "cameraMissingHint": "Last seen at this address on {date}. Check its power, its cable and the switch port it is plugged into.",
+  "@cameraMissingHint": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraWrongHint": "It is on the cable but its address does not belong to this network, so a recorder may not reach it. To open its settings, give your computer the temporary address {address}, then change the camera's address to match this network.",
+  "@cameraWrongHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraSharedHint": "Several devices use {address}: {names}. They cannot work together. Leave one plugged in, unplug the rest, change its address, then plug in the next one.",
+  "@cameraSharedHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraSilentHint": "It left a trace on the network but answered nothing. It may have just been unplugged or may be frozen. Power it off and on, then scan again.",
+  "cameraMovedHint": "Its previous address was {address}. If the recorder still has the old one, there is no picture.",
+  "@cameraMovedHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraRemove": "Remove from the list",
+  "cameraRemoved": "{name} is no longer listed as missing",
+  "@cameraRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "camerasNone": "No camera turned up in this scan",
+  "camerasNoScan": "Scan the network first to see the cameras",
+  "camerasFirstScan": "This is the first record of this network. From the next scan on, a camera that disappears is listed here with its last address and date.",
+  "camerasTipsTitle": "If the camera you look for never shows up",
+  "camerasTipPower": "Check its light and the light of its switch port. No program can find a camera without power or a cable.",
+  "camerasTipSameSwitch": "Connect to the same switch as the camera. Guest Wi-Fi and a separate VLAN hide cameras.",
+  "camerasTipDirect": "Connect the camera alone to your computer with a cable and scan again. A PoE camera also needs its own power."
 }

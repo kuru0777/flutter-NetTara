@@ -8,12 +8,14 @@ import 'package:nettara/models/device_model.dart';
 import 'package:nettara/models/ip_history_model.dart';
 import 'package:nettara/models/scan_history_model.dart';
 import 'package:nettara/models/scan_progress.dart';
+import 'package:nettara/models/topology_graph.dart';
 import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/ui/design/device_visuals.dart';
 import 'package:nettara/ui/design/nt_icons.dart';
 import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
+import 'package:nettara/ui/screens/cameras_screen.dart';
 import 'package:nettara/ui/screens/comparison_screen.dart';
 import 'package:nettara/ui/screens/history_detail_screen.dart';
 import 'package:nettara/ui/screens/poe_calculator_screen.dart';
@@ -659,6 +661,117 @@ void main() {
     expect(find.textContaining('taranan ağa ait değil'), findsOneWidget);
     await pump(tester, detail(demoDevices[3]), size: tall);
     expect(find.textContaining('taranan ağa ait değil'), findsNothing);
+  });
+
+  group('Kameralar', () {
+    testWidgets('ana ekran sorunları sayar, dokununca ne yapılacağı açılır', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const HomeScreen(),
+        progress: demoResult,
+        size: tall,
+        history: FakeHistory(scans: demoCameraScans),
+      );
+      final summary = find.text('1 kayıp, 2 yanlış ağda, 1 yanıt vermiyor');
+      expect(summary, findsOneWidget);
+      await tester.tap(summary);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kayıp (1)'), findsOneWidget);
+      expect(find.text('Kamera 7, arka kapı'), findsOneWidget);
+      expect(find.textContaining('En son 12.08.2026 16:40'), findsOneWidget);
+      expect(find.text('Yanlış ağda (2)'), findsOneWidget);
+      // İki kamera da aynı durumda: ne yapılacağı bir kez, MAC'ler ayrı ayrı.
+      expect(find.textContaining('192.168.1.250 adresini ver'), findsOneWidget);
+      expect(
+        find.textContaining('birden çok cihaz kullanıyor'),
+        findsOneWidget,
+      );
+      expect(find.text('00:00:5E:00:53:C9'), findsOneWidget);
+      expect(find.text('00:00:5E:00:53:CA'), findsOneWidget);
+      expect(find.text('Adresi değişti (1)'), findsOneWidget);
+      expect(find.textContaining('192.168.50.65'), findsOneWidget);
+    });
+
+    testWidgets('listeden çıkarılan kamera gider, geri alınır', (tester) async {
+      final app = await pump(
+        tester,
+        const CamerasScreen(),
+        size: tall,
+        history: FakeHistory(scans: demoCameraScans),
+      );
+      await tester.tap(find.text('Listeden çıkar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kayıp (1)'), findsNothing);
+      final settings = await app.container.read(settingsServiceProvider.future);
+      expect(settings.getRemovedCameras(), {
+        '00005E005311': DateTime(2026, 8, 12, 16, 40),
+      });
+
+      await tester.tap(find.text('Geri al'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kayıp (1)'), findsOneWidget);
+      expect(settings.getRemovedCameras(), isEmpty);
+    });
+
+    testWidgets('sorun yoksa hepsinin yerinde olduğunu, ilk kayıtsa '
+        'kaybolanın sonra yazacağını söyler', (tester) async {
+      final only = ScanHistoryEntry(
+        id: 1,
+        scanDate: demoDate,
+        devices: demoDevices.take(5).toList(),
+        ranges: const ['192.168.50.0/24'],
+      );
+      await pump(
+        tester,
+        const HomeScreen(),
+        progress: demoResult,
+        size: tall,
+        history: FakeHistory(scans: [only]),
+      );
+      await tester.tap(find.text('2 kamera ve kayıt cihazı yerinde'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bu ağın ilk kaydı'), findsOneWidget);
+    });
+
+    testWidgets('kamerası olmayan ağda özet çıkmaz', (tester) async {
+      await pump(
+        tester,
+        const HomeScreen(),
+        progress: demoResult,
+        history: FakeHistory(
+          scans: [
+            ScanHistoryEntry(
+              id: 1,
+              scanDate: demoDate,
+              devices: demoDevices.take(3).toList(),
+            ),
+          ],
+        ),
+      );
+      expect(find.text('Kameralar'), findsNothing);
+    });
+
+    testWidgets('aynı adresteki iki kamera haritada iki düğümdür', (
+      tester,
+    ) async {
+      final devices = [demoFreshCamera(201), demoFreshCamera(202)];
+      await pump(
+        tester,
+        Scaffold(
+          body: NetworkMap(devices: devices, onOpenDevice: (_) {}),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('.108'), findsNWidgets(2));
+      final graph = TopologyBuilder.build(
+        devices: devices,
+        neighbors: const [],
+      );
+      expect(graph.nodes.where((n) => n.device != null), hasLength(2));
+    });
   });
 
   group('Harita', () {

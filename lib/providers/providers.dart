@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/address_plan.dart';
+import '../models/camera_report.dart';
 import '../models/device_model.dart';
 import '../models/ip_history_model.dart';
 import '../models/l2_neighbor.dart';
@@ -641,6 +642,36 @@ final newDeviceKeysProvider = Provider<Set<String>>((ref) {
   return {
     for (final change in diff.appeared) deviceSelectionKey(change.device),
   };
+});
+
+// --- Kameralar --------------------------------------------------------------
+
+/// "Artık yok" denen kameralar.
+class RemovedCamerasController extends Notifier<Map<String, DateTime>> {
+  @override
+  Map<String, DateTime> build() =>
+      ref.watch(settingsServiceProvider).value?.getRemovedCameras() ?? const {};
+
+  Future<void> set(String key, DateTime? lastSeen) async {
+    final settings = await ref.read(settingsServiceProvider.future);
+    await settings.setCameraRemoved(key, lastSeen);
+    state = settings.getRemovedCameras();
+  }
+}
+
+final removedCamerasProvider =
+    NotifierProvider<RemovedCamerasController, Map<String, DateTime>>(
+      RemovedCamerasController.new,
+    );
+
+/// Son kaydedilen taramadaki kameralar ve kayıp olanlar.
+final cameraReportProvider = Provider<CameraReport?>((ref) {
+  final scans = ref.watch(scanHistoryProvider).value;
+  if (scans == null) return null;
+  return CameraReport.build(
+    scans,
+    dismissed: ref.watch(removedCamerasProvider),
+  );
 });
 
 // --- Özet istatistikler ----------------------------------------------------

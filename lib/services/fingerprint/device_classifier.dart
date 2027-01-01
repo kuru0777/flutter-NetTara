@@ -152,9 +152,13 @@ class DeviceClassifier {
   List<Device> classifyAll(
     List<Device> devices, {
     Map<String, DeviceSignals> signalsByIp = const {},
+    DeviceSignals? Function(Device device)? signalsOf,
   }) {
     return devices.map((device) {
-      final signals = signalsByIp[device.ip] ?? const DeviceSignals();
+      final signals =
+          signalsOf?.call(device) ??
+          signalsByIp[device.ip] ??
+          const DeviceSignals();
       final named = device.hostname == null && signals.hostname != null
           ? device.copyWith(hostname: signals.hostname)
           : device;

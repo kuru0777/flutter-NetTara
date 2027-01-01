@@ -262,6 +262,58 @@ final demoScans = [
   ),
 ];
 
+/// Kutudan yeni çıkmış kamera: fabrika adresinde, soruya yanıt veremiyor.
+Device demoFreshCamera(int n) => Device(
+  ip: '192.168.1.108',
+  mac: _mac(n),
+  vendor: _dahua,
+  arpType: ArpEntryType.unknown,
+  lastSeen: demoDate,
+  classification: const DeviceClassification(
+    deviceClass: DeviceClass.ipCamera,
+    score: 100,
+    model: 'IPC-HFW2831E',
+    evidence: [
+      ClassificationEvidence(
+        reason: 'Üreticisinin kamera aramasına yanıt verdi',
+        reasonEn: "Answered its maker's camera search",
+        score: 100,
+      ),
+    ],
+  ),
+);
+
+/// Kamera ekranı için: iki kamera fabrika adresinde, .17 kayıp, .64 eskiden
+/// .65 idi, .16 yanıt vermiyor.
+final demoCameraScans = [
+  ScanHistoryEntry(
+    id: 5,
+    scanDate: demoDate,
+    devices: [...demoDevices, demoFreshCamera(201), demoFreshCamera(202)],
+    ranges: const ['192.168.50.0/24'],
+    gatewayIp: '192.168.50.1',
+    localIp: '192.168.50.101',
+  ),
+  ScanHistoryEntry(
+    id: 4,
+    scanDate: DateTime(2026, 8, 12, 16, 40),
+    devices: [
+      for (final d in demoDevices)
+        d.ip == '192.168.50.64' ? d.copyWith(ip: '192.168.50.65') : d,
+      demoDevice(
+        17,
+        type: DeviceClass.ipCamera,
+        vendor: _hik,
+        label: 'Kamera 7, arka kapı',
+        model: 'DS-2CD2143G2-I',
+        ports: [80, 554, 8000],
+      ),
+    ],
+    ranges: const ['192.168.50.0/24'],
+    gatewayIp: '192.168.50.1',
+  ),
+];
+
 final demoIpHistory = [
   IpHistory.fromMap('00:00:5E:00:53:0B', {
     'vendor': _hik,

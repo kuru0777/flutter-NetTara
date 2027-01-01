@@ -30,7 +30,8 @@ ve markasını bildiğin bir kamera, mümkünse yönetilebilir bir switch.
    yayıncı" diye uyarabilir; program imzalı olmadığı için bu beklenir.
 9. [ ] **Kabloyla tara:** Bilgisayarı switch'e tak ve tara. Cihazlarda MAC
    adresi ve üretici de görünmeli.
-10. [ ] **Çıkar ve tak:** Kameranın kablosunu çek, yeniden tara: "Cihaz ayrıldı" demeli.
+10. [ ] **Çıkar ve tak:** Kameranın kablosunu çek, yeniden tara: **Kameralar**
+    satırı "1 kayıp" demeli, içinde son görüldüğü adres ve saat yazmalı.
     Tak, bir dakika bekle, yeniden tara: geri gelmeli.
 11. [ ] **Düzenli tarama:** Ayarlar'dan en kısa aralığı seç, uygulamayı açık
     bırak. Kendi kendine tarayıp değişeni ana ekranda göstermeli.
