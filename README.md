@@ -11,7 +11,7 @@
 [Türkçe](#türkçe) · [English](#english)
 
 <img src="assets/screenshots/phone-result.png" width="230" alt="Tarama sonucu"/>
-<img src="assets/screenshots/phone-device.png" width="230" alt="Cihaz ayrıntısı"/>
+<img src="assets/screenshots/phone-cameras.png" width="230" alt="Kaybolan kameralar"/>
 <img src="assets/screenshots/phone-addresses.png" width="230" alt="Adres paneli"/>
 
 <img src="assets/screenshots/desktop-result-en-light.png" width="720" alt="NetTara on a desktop, light theme"/>
@@ -30,6 +30,9 @@ gelmediğini gösterir, iş bitince müşteriye bırakılacak raporu çıkarır.
 - **Canlı harita:** Ortada modem, çevresinde türüne göre renkli ve kümelenmiş
   cihazlar. Tarama sürerken ışın döner, bulunan cihaz yerine oturur. Cihaza
   dokununca ayrıntısı açılır; Harita bölümünde iki parmakla büyür.
+- **Kaybolan kameralar:** Hangi kamera kayıp ve en son nerede görüldü, hangisi
+  yanlış ağda kalmış, hangi ikisi aynı adreste. ONVIF'i kapalı Hikvision ve Dahua
+  kameralar da üreticilerinin kendi aramasıyla bulunur.
 - **Adres paneli:** 256 adresi tek bakışta gösterir. Dolu ve boş adresler
   ayrı görünür, en uzun boş aralık altında yazar. Bir kareye dokununca o
   adresteki cihaz açılır.
@@ -108,6 +111,9 @@ came up afterwards, and prints the hand-over report when the job is done.
 - **Live map:** the router in the middle, devices around it coloured and
   clustered by type. A beam sweeps while scanning and each device drops into
   place. Tap one for its details; pinch to zoom in the Map section.
+- **Lost cameras:** which camera is missing and where it was last seen, which
+  one sits on the wrong network, which two share an address. Hikvision and
+  Dahua cameras with ONVIF turned off are found with their makers' own search.
 - **Address panel:** all 256 addresses at a glance, with the longest free
   range spelled out. Tap a cell to open the device on it.
 - **Device identification:** tells cameras, recorders, switches, routers,

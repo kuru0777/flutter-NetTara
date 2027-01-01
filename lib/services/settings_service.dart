@@ -37,6 +37,7 @@ class SettingsService {
   static const String _languageKey = 'language';
   static const String _watchMinutesKey = 'watch_minutes';
   static const String _technicianKey = 'report_technician';
+  static const String _removedCamerasKey = 'removed_cameras';
 
   // Keşif zaman aşımı sınırları (ms).
   static const int minProbeTimeout = 200;
@@ -256,6 +257,26 @@ class SettingsService {
 
   Future<void> setMaxScans(int value) =>
       _prefs.setInt(_maxScansKey, value.clamp(10, 5000));
+
+  // --- Kaldırılan kameralar -----------------------------------------------
+
+  /// Kullanıcının "artık yok" dediği kameralar: kimlik ve o kaydın son
+  /// görülme zamanı.
+  Map<String, DateTime> getRemovedCameras() => {
+    for (final line in _prefs.getStringList(_removedCamerasKey) ?? const [])
+      if (line.split('|') case [final key, final date])
+        key: ?DateTime.tryParse(date),
+  };
+
+  /// [lastSeen] null ise kayıt silinir, kamera yeniden kayıp sayılır.
+  Future<void> setCameraRemoved(String key, DateTime? lastSeen) async {
+    final next = {...getRemovedCameras()}..remove(key);
+    if (lastSeen != null) next[key] = lastSeen;
+    await _prefs.setStringList(_removedCamerasKey, [
+      for (final MapEntry(:key, value: date) in next.entries)
+        '$key|${date.toIso8601String()}',
+    ]);
+  }
 
   // --- Kılavuz ilerlemesi -------------------------------------------------
 

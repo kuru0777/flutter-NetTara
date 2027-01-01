@@ -247,6 +247,7 @@ class DeviceRow extends StatelessWidget {
     this.isNew = false,
     this.selected = false,
     this.showAddress = false,
+    this.divider = true,
   });
 
   final Device device;
@@ -255,6 +256,9 @@ class DeviceRow extends StatelessWidget {
   final bool isNew;
   final bool selected;
   final bool showAddress;
+
+  /// Altında kendisine ait bir açıklama varsa çizgi onun altına çekilir.
+  final bool divider;
 
   @override
   Widget build(BuildContext context) {
@@ -270,9 +274,11 @@ class DeviceRow extends StatelessWidget {
         child: Container(
           constraints: BoxConstraints(minHeight: wide ? 64 : 80),
           padding: EdgeInsets.fromLTRB(18, wide ? 8 : 12, 18, wide ? 8 : 12),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
+          decoration: divider
+              ? BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line)),
+                )
+              : null,
           child: Row(
             children: [
               DeviceDot(device: device, size: wide ? 40 : 46),

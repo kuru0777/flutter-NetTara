@@ -129,6 +129,10 @@ class MapLayout {
             : 0.42,
     ];
     final total = weights.fold(0.0, (a, b) => a + b);
+    // Aynı adresi kullanan iki kamera haritada da iki düğümdür.
+    final used = <String>{};
+    String idOf(Device d) => used.add(d.ip) ? d.ip : '${d.ip}|${d.mac}';
+
     // İlk küme (kameralar) solda, biraz yukarıda dursun.
     var angle =
         -math.pi * 0.93 - (total == 0 ? 0 : weights.first / total) * math.pi;
@@ -146,7 +150,7 @@ class MapLayout {
         final device = group.devices.single;
         bodies.add(
           _Body(
-            id: device.ip,
+            id: idOf(device),
             center: at(middle, 0.76),
             radius: radius,
             parentId: rootId,
@@ -195,7 +199,7 @@ class MapLayout {
           if (placed < shown.length) {
             bodies.add(
               _Body(
-                id: shown[placed].ip,
+                id: idOf(shown[placed]),
                 center: position,
                 radius: radius,
                 parentId: hubId,

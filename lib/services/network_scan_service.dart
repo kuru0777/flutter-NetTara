@@ -8,6 +8,7 @@ import '../models/l2_neighbor.dart';
 import '../models/scan_config.dart';
 import '../models/scan_progress.dart';
 import '../utils/ip_utils.dart';
+import '../utils/mac_text.dart';
 import 'arp/arp_entry.dart';
 import 'arp/arp_table_reader.dart';
 import 'arp/local_mac_reader.dart';
@@ -17,6 +18,7 @@ import 'history_service.dart';
 import 'mac_vendor_service.dart';
 import 'ping_probe.dart';
 import 'probes/device_enrichment_service.dart';
+import 'probes/maker_camera_discovery.dart';
 import 'probes/snmp_probe.dart';
 
 /// Ağ taramasını yürüten servis.
@@ -249,7 +251,7 @@ class NetworkScanService {
     // yanıtları tahmini kanıta çevirir.
     var l2Neighbors = const <L2Neighbor>[];
     var notices = const <ScanNotice>[];
-    if (config.identifyDevices && devices.isNotEmpty) {
+    if (config.identifyDevices) {
       yield ScanProgress(
         phase: ScanPhase.identifying,
         scannedHosts: scanned,
@@ -339,6 +341,7 @@ class NetworkScanService {
         );
 
     var neighbors = const <L2Neighbor>[];
+    var makerCameras = const <MakerCamera>[];
     final notices = <ScanNotice>[];
     final signals = await enrichment.collectSignals(
       devices,
@@ -357,6 +360,7 @@ class NetworkScanService {
         localIp: config.localIp,
       ),
       isCancelled: () => token.isCancelled,
+      onMakerCameras: (found) => makerCameras = found,
       onL2Neighbors: (found) => neighbors = found,
       onNotice: notices.add,
     );
@@ -364,8 +368,14 @@ class NetworkScanService {
     // ONVIF tek yayınla bütün kabloya sorar: fabrika adresinde (başka alt
     // ağda) duran kamera da yanıt verebilir. Taranan aralıkta olmadığı için
     // listede yoktu ve yanıtı çöpe gidiyordu.
-    final known = {for (final d in devices) d.ip};
     final now = DateTime.now();
+    final present = withMakerCameras(
+      devices,
+      makerCameras,
+      _macVendorService.lookup,
+      now,
+    );
+    final known = {for (final d in present) d.ip};
     final outsideRange = [
       for (final MapEntry(key: ip, value: signal) in signals.entries)
         if (signal.confirmedProtocols.contains('onvif') && known.add(ip))
@@ -380,16 +390,86 @@ class NetworkScanService {
     // Daha önce adı okunan cihaz şimdi uyuyor olabilir; bilinen adı türünü de
     // söyler. Ad kayıttan sonradan eklenince cihaz "tanınmayan" kalıyordu.
     final all = await _historyService.withKnownNames([
-      for (final device in [...devices, ...outsideRange])
+      for (final device in [...present, ...outsideRange])
         withSaidMac(device, signals[device.ip], _macVendorService.lookup),
     ]);
     all.sort((a, b) => IpUtils.compareIps(a.ip, b.ip));
 
     return (
-      devices: classifier.classifyAll(all, signalsByIp: signals),
+      devices: classifier.classifyAll(
+        all,
+        signalsOf: (device) =>
+            signalsFor(device, all, signals[device.ip], makerCameras),
+      ),
       neighbors: neighbors,
       notices: notices,
     );
+  }
+
+  /// Üretici aramasında çıkan kameraları listeye katar.
+  ///
+  /// Aynı adreste başka bir MAC varsa kamera ayrı cihaz olarak eklenir:
+  /// fabrika adresinde duran iki kamera ya da bilgisayarla çakışan bir kamera
+  /// eskiden tek satırda görünüyor, biri hiç bulunamıyordu.
+  @visibleForTesting
+  static List<Device> withMakerCameras(
+    List<Device> devices,
+    List<MakerCamera> cameras,
+    String Function(String mac) vendorOf,
+    DateTime now,
+  ) {
+    final result = [...devices];
+    for (final camera in cameras) {
+      final mac = camera.mac ?? '';
+      final found = mac.isEmpty ? kUnknownVendor : vendorOf(mac);
+      final vendor = found == kUnknownVendor ? camera.maker.vendor : found;
+      final index = result.indexWhere(
+        (d) => d.ip == camera.ip && (mac.isEmpty || _sameOrNoMac(d, mac)),
+      );
+      if (index >= 0) {
+        final device = result[index];
+        result[index] = device.copyWith(
+          mac: device.mac.isEmpty ? mac : device.mac,
+          vendor: device.hasKnownVendor ? device.vendor : vendor,
+        );
+      } else {
+        result.add(
+          Device(
+            ip: camera.ip,
+            mac: mac,
+            vendor: vendor,
+            arpType: ArpEntryType.unknown,
+            lastSeen: now,
+          ),
+        );
+      }
+    }
+    return result;
+  }
+
+  static bool _sameOrNoMac(Device device, String mac) =>
+      device.mac.isEmpty || sameMac(device.mac, mac);
+
+  /// Cihazın sinyalleri: adresine gelenler ve üretici aramasındaki kendi
+  /// yanıtı. Adres paylaşılıyorsa adrese gelenlerin kime ait olduğu
+  /// bilinemez; kamera yalnız kendi yanıtından tanınır.
+  @visibleForTesting
+  static DeviceSignals? signalsFor(
+    Device device,
+    List<Device> all,
+    DeviceSignals? byIp,
+    List<MakerCamera> cameras,
+  ) {
+    for (final camera in cameras) {
+      if (camera.ip != device.ip) continue;
+      final mac = camera.mac;
+      if (mac != null && !sameMac(device.mac, mac)) continue;
+      final shared = all.where((d) => d.ip == device.ip).length > 1;
+      return shared || byIp == null
+          ? camera.signals
+          : camera.signals.merge(byIp);
+    }
+    return byIp;
   }
 
   /// ARP'tan okunamayan MAC'i cihazın kendi söylediğiyle doldurur.

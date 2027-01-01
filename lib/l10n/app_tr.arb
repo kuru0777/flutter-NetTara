@@ -644,8 +644,8 @@
   "settingsIdentify": "Cihaz tanıma",
   "settingsIdentifyToggle": "Cihaz türünü bul",
   "settingsIdentifyHint": "Cihazın kendini nasıl tanıttığını okur: kamera, switch, yazıcı.",
-  "settingsOnvif": "ONVIF ile kamera ara",
-  "settingsOnvifHint": "Kameralar kendi model adını söyler, en güvenilir yol budur.",
+  "settingsOnvif": "Kamera ara",
+  "settingsOnvifHint": "ONVIF ve Hikvision ile Dahua'nın kendi araması. Yanlış ağda kalmış kamerayı da bulur.",
   "settingsMdns": "Yazıcı, TV ve modemleri duyurusundan bul",
   "settingsMdnsHint": "mDNS ve UPnP ile sorar: cihaz adını, türünü ve modelini kendisi söyler.",
   "settingsLldp": "LLDP/CDP ile switch portunu bul",
@@ -957,5 +957,105 @@
   "port1883": "Şifresiz IoT mesajları.",
   "port3389": "Uzak masaüstü. Parola denemelerinin başlıca hedefi.",
   "port8899": "Kamera yönetimi. Fabrika parolası çoğu zaman değiştirilmez.",
-  "port9100": "Doğrudan yazdırma, parola sormaz."
+  "port9100": "Doğrudan yazdırma, parola sormaz.",
+  "camerasTitle": "Kameralar",
+  "camerasAllOk": "{n} kamera ve kayıt cihazı yerinde",
+  "@camerasAllOk": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camerasMissing": "{n} kayıp",
+  "@camerasMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camerasWrongNetwork": "{n} yanlış ağda",
+  "@camerasWrongNetwork": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camerasShared": "{n} adres çakışması",
+  "@camerasShared": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camerasSilent": "{n} yanıt vermiyor",
+  "@camerasSilent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraGroupMissing": "Kayıp",
+  "cameraGroupWrong": "Yanlış ağda",
+  "cameraGroupShared": "Aynı adresi kullananlar",
+  "cameraGroupSilent": "Yanıt vermiyor",
+  "cameraGroupMoved": "Adresi değişti",
+  "cameraGroupOk": "Yerinde",
+  "cameraMissingHint": "En son {date} tarihinde bu adresteydi. Elektriğine, kablosuna ve takılı olduğu switch portuna bak.",
+  "@cameraMissingHint": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraWrongHint": "Kabloda duruyor ama adresi bu ağa ait değil, kayıt cihazı ona bağlanamayabilir. Ayarına girmek için bilgisayarına geçici olarak {address} adresini ver, sonra kameranın adresini bu ağa göre değiştir.",
+  "@cameraWrongHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraSharedHint": "{address} adresini birden çok cihaz kullanıyor: {names}. Birlikte çalışamazlar. Birini takılı bırakıp diğerlerini sök, adresini değiştir, sonra sıradakini tak.",
+  "@cameraSharedHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraSilentHint": "Ağda izi var ama hiçbir soruya yanıt vermedi. Yeni sökülmüş ya da kilitlenmiş olabilir; elektriğini kesip ver ve yeniden tara.",
+  "cameraMovedHint": "Önceki adresi {address}. Kayıt cihazında eski adres yazıyorsa görüntü gelmez.",
+  "@cameraMovedHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraRemove": "Listeden çıkar",
+  "cameraRemoved": "{name} artık kayıp sayılmıyor",
+  "@cameraRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Geri al",
+  "camerasNone": "Bu taramada kamera çıkmadı",
+  "camerasNoScan": "Kameraları görmek için önce ağı tara",
+  "camerasFirstScan": "Bu ağın ilk kaydı. Bundan sonraki taramalarda kaybolan kamera burada son görüldüğü adres ve tarihle yazar.",
+  "camerasTipsTitle": "Aradığın kamera hiç çıkmıyorsa",
+  "camerasTipPower": "Işığına ve switch'teki portun ışığına bak. Elektriği ya da kablosu olmayan kamerayı hiçbir program bulamaz.",
+  "camerasTipSameSwitch": "Kamerayla aynı switch'e bağlan. Misafir Wi-Fi'ı ve ayrı VLAN kameraları gizler.",
+  "camerasTipDirect": "Kamerayı tek başına, kabloyla bilgisayara bağla ve yeniden tara. PoE kameraya ayrıca elektrik vermen gerekir."
 }

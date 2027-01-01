@@ -2,6 +2,9 @@
     <!-- Ağ taraması ve MAC üretici listesinin indirilmesi için gerekli. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- Yanlış ağdaki kameranın bütün ağa yayınladığı yanıtı duymak için;
+         kullanıcıya sorulmaz. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <!-- Konum izni istenmez: ağ adresi, Wi-Fi adı okunmadan da bulunur. -->
 
     <application

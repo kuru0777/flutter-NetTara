@@ -20,6 +20,7 @@ import '../widgets/export_sheet.dart';
 import '../widgets/network_map.dart';
 import '../widgets/network_picker.dart';
 import '../home_screen.dart';
+import 'cameras_screen.dart';
 import 'history_screen.dart';
 import 'topology_screen.dart';
 
@@ -96,6 +97,7 @@ class _PhoneScan extends ConsumerWidget {
           ),
           if (hasResult) const SliverToBoxAdapter(child: _SheetTop()),
           const SliverToBoxAdapter(child: _Messages()),
+          if (hasResult) const SliverToBoxAdapter(child: CameraSummary()),
           if (hasResult) const SliverToBoxAdapter(child: _FreeAddresses()),
           ..._results(
             ref,
@@ -295,6 +297,9 @@ class _WideScan extends ConsumerWidget {
                                   child: SizedBox(height: 6),
                                 ),
                                 const SliverToBoxAdapter(child: _Messages()),
+                                const SliverToBoxAdapter(
+                                  child: CameraSummary(),
+                                ),
                                 const SliverToBoxAdapter(
                                   child: _FreeAddresses(),
                                 ),

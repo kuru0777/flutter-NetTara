@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "description": "NetTara cihaz parmak izi kataloğu. Kurallar toplamalı puanlanır: her eşleşen kural puanını ekler, toplam 100'de sınırlanır. 100 puan yalnızca cihazın kendini protokol düzeyinde tanıttığı durumlarda (ONVIF/RTSP/SNMP/LLDP/CDP yanıtı) oluşur.",
   "ruleTypes": {
     "vendor": "Üretici adında geçen anahtar kelimeler (küçük harf, içerir)",
@@ -15,6 +15,13 @@
     {
       "id": "ip_camera",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["maker_camera"],
+          "score": 100,
+          "reason": "Üreticisinin kamera aramasına yanıt verdi",
+          "reasonEn": "Answered its maker's camera search"
+        },
         {
           "type": "protocol",
           "values": ["ubnt_camera"],
@@ -94,6 +101,13 @@
       "id": "nvr",
       "rules": [
         {
+          "type": "protocol",
+          "values": ["maker_recorder"],
+          "score": 100,
+          "reason": "Üreticisinin aramasında kayıt cihazı çıktı",
+          "reasonEn": "Its maker's search lists it as a recorder"
+        },
+        {
           "type": "banner",
           "patterns": ["nvr", "dvr", "\\bxvr\\b", "recorder", "kayıt cihaz"],
           "score": 85,
@@ -136,6 +150,13 @@
     {
       "id": "managed_switch",
       "rules": [
+        {
+          "type": "protocol",
+          "values": ["maker_switch"],
+          "score": 100,
+          "reason": "Üreticisinin aramasında switch çıktı",
+          "reasonEn": "Its maker's search lists it as a switch"
+        },
         {
           "type": "protocol",
           "values": ["ubnt_switch"],

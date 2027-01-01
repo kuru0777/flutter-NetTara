@@ -103,8 +103,10 @@ class TopologyBuilder {
       final nb = neighborByIp[d.ip];
       if (nb != null) kind = _upgradeWithNeighbor(kind, nb);
       if (d.ip == localIp) kind = TopoNodeKind.host;
-      nodes[d.ip] = TopoNode(
-        id: d.ip,
+      // Aynı adresi kullanan ikinci cihaz birincinin yerine geçmesin.
+      final id = nodes.containsKey(d.ip) ? '${d.ip}|${d.mac}' : d.ip;
+      nodes[id] = TopoNode(
+        id: id,
         label: d.label ?? d.hostname ?? d.vendor,
         sublabel: d.ip,
         kind: kind,

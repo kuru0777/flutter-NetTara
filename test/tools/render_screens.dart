@@ -11,6 +11,7 @@ import 'package:nettara/providers/providers.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
+import 'package:nettara/ui/screens/cameras_screen.dart';
 import 'package:nettara/ui/screens/history_detail_screen.dart';
 import 'package:nettara/ui/screens/poe_calculator_screen.dart';
 import 'package:nettara/ui/screens/topology_screen.dart';
@@ -199,6 +200,33 @@ void main() {
     await shoot(tester, 'phone-addresses', app, const HomeScreen());
     app.container.read(mapViewProvider.notifier).set(MapView.links);
     await shoot(tester, 'phone-links', app, const HomeScreen());
+  });
+
+  testWidgets('kameralar', (tester) async {
+    final app = await TestApp.create(
+      progress: demoResult.copyWith(
+        l2Neighbors: const [],
+        devices: demoCameraScans.first.devices,
+      ),
+      history: FakeHistory(scans: demoCameraScans),
+      capabilities: PlatformCapabilities.mobile,
+    );
+    app.container.read(showPlatformNoticeProvider.notifier).set(false);
+    await shoot(tester, 'phone-cameras', app, const CamerasScreen());
+    if (Platform.environment.containsKey('NT_SHOTS')) {
+      const tall = Size(392, 2600);
+      await shoot(tester, 'x-tall', app, const CamerasScreen(), size: tall);
+      await shoot(
+        tester,
+        'x-tall-light',
+        app,
+        const CamerasScreen(),
+        size: tall,
+        language: 'en',
+        theme: ThemeMode.light,
+      );
+      await shoot(tester, 'x-home', app, const HomeScreen());
+    }
   });
 
   testWidgets('kayıtlı tarama', (tester) async {
