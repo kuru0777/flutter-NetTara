@@ -21,7 +21,7 @@ void main() {
   test('yetkili betiğe yalnız ayrıştırılmış değerler girer', () {
     expect(script(), contains("-IPAddress '192.168.50.20'"));
     expect(script(), contains(r"'C:\Users\O''Neil\nettara\bitti'"));
-    expect(script(), contains('-PolicyStore ActiveStore'));
+    expect(script(), contains('mask=255.255.255.0 store=active'));
     for (final bad in ["192.168.1.1'; calc", '1.2.3', '192.168.1.256']) {
       expect(() => script(address: bad), throwsArgumentError);
       expect(() => script(localIp: bad), throwsArgumentError);
