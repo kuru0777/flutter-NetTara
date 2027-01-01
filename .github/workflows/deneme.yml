@@ -1,0 +1,35 @@
+name: Windows geçici adres denemesi
+on:
+  push:
+    branches: [duet/deneme-windows]
+permissions:
+  contents: read
+jobs:
+  netsh:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - shell: powershell
+        run: |
+          $r = Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Select-Object -First 1
+          $i = $r.InterfaceIndex
+          function Show($t) {
+            "== $t"
+            (Get-NetIPInterface -InterfaceIndex $i -AddressFamily IPv4 | Select-Object Dhcp, ConnectionState | Out-String).Trim()
+            (Get-NetIPAddress -InterfaceIndex $i -AddressFamily IPv4 | Select-Object IPAddress, PrefixOrigin, SkipAsSource, AddressState | Out-String).Trim()
+            "rota: " + (Get-NetRoute -InterfaceIndex $i -DestinationPrefix 0.0.0.0/0 -ErrorAction SilentlyContinue).NextHop
+          }
+          Show 'once'
+          netsh interface ipv4 set interface $i dhcpstaticipcoexistence=enabled store=active
+          "cikis $LASTEXITCODE"
+          Show 'birlikte acik'
+          netsh interface ipv4 add address name=$i address=198.51.100.250 mask=255.255.255.0 store=active skipassource=true
+          "cikis $LASTEXITCODE"
+          Start-Sleep 4
+          Show 'eklendi'
+          netsh interface ipv4 delete address name=$i address=198.51.100.250 store=active
+          "cikis $LASTEXITCODE"
+          Show 'silindi'
+          if ((Get-NetIPInterface -InterfaceIndex $i -AddressFamily IPv4).Dhcp -ne 'Enabled') {
+            Set-NetIPInterface -InterfaceIndex $i -Dhcp Enabled; ipconfig /renew | Out-Null; Show 'kurtarma'
+          }
