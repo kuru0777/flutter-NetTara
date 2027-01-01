@@ -14,6 +14,7 @@ import '../design/nt_colors.dart';
 import '../design/nt_icons.dart';
 import '../design/nt_text.dart';
 import '../design/nt_widgets.dart';
+import '../screens/camera_address_screen.dart';
 import '../screens/guide_screen.dart';
 import 'device_photo.dart';
 import 'network_map.dart';
@@ -80,7 +81,7 @@ class DeviceDetailView extends ConsumerWidget {
       padding: EdgeInsets.zero,
       children: [
         _Header(device: live, showBack: showBack, readOnly: readOnly),
-        _Actions(device: live, joined: showBack),
+        _Actions(device: live, joined: showBack, readOnly: readOnly),
         if (findings.isNotEmpty)
           NtBand(
             title: t.sectionFindings,
@@ -393,9 +394,14 @@ class _Name extends StatelessWidget {
 
 /// Cihaza bağlanma kısayolları; yalnız açık olduğu bilinen porta.
 class _Actions extends StatelessWidget {
-  const _Actions({required this.device, required this.joined});
+  const _Actions({
+    required this.device,
+    required this.joined,
+    required this.readOnly,
+  });
 
   final Device device;
+  final bool readOnly;
 
   /// Başlığın kartına bitişik mi (telefon).
   final bool joined;
@@ -423,7 +429,8 @@ class _Actions extends StatelessWidget {
     final fill = joined && Theme.of(context).brightness == Brightness.dark
         ? c.surface
         : null;
-    if (web == null && !hasRtsp) {
+    final canMove = !readOnly && canChangeAddress(device);
+    if (web == null && !hasRtsp && !canMove) {
       return Container(
         height: 12,
         margin: const EdgeInsets.only(bottom: 12),
@@ -455,6 +462,12 @@ class _Actions extends StatelessWidget {
                 name: t.rtspLabel,
                 value: 'rtsp://${device.ip}:554/',
               ),
+            ),
+          if (canMove)
+            OutlinedButton.icon(
+              icon: const Icon(NtIcons.swap),
+              label: Text(t.changeAddress),
+              onPressed: () => openChangeAddress(context, device),
             ),
         ],
       ),

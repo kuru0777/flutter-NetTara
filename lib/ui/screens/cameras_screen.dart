@@ -12,6 +12,7 @@ import '../design/nt_text.dart';
 import '../design/nt_widgets.dart';
 import '../widgets/device_detail.dart';
 import '../widgets/device_list.dart';
+import 'camera_address_screen.dart';
 import 'history_screen.dart';
 
 void openCameras(BuildContext context) =>
@@ -125,7 +126,11 @@ class _CameraRow extends ConsumerWidget {
     final device = camera.device;
     final missing = camera.state == CameraState.missing;
     final showMac = camera.sharedWith.isNotEmpty && device.mac.isNotEmpty;
-    final plain = hints.isEmpty && !showMac && !missing;
+    final needsAddress =
+        canChangeAddress(device) &&
+        camera.sharedWith.isEmpty &&
+        camera.state == CameraState.wrongNetwork;
+    final plain = hints.isEmpty && !showMac && !missing && !needsAddress;
     final row = DeviceRow(
       // Durumu başlık söylüyor; satırda yinelenmesin.
       device: device.copyWith(isOnline: true),
@@ -159,13 +164,15 @@ class _CameraRow extends ConsumerWidget {
               ],
             ),
           ),
-          if (missing)
+          if (missing || needsAddress)
             Padding(
               padding: const EdgeInsets.fromLTRB(66, 0, 18, 8),
               child: TextButton.icon(
-                icon: const Icon(NtIcons.close, size: 20),
-                label: Text(t.cameraRemove),
-                onPressed: () => _remove(context, ref),
+                icon: Icon(missing ? NtIcons.close : NtIcons.swap, size: 20),
+                label: Text(missing ? t.cameraRemove : t.changeAddress),
+                onPressed: () => missing
+                    ? _remove(context, ref)
+                    : openChangeAddress(context, device),
               ),
             ),
         ],

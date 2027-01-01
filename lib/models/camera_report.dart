@@ -185,7 +185,7 @@ class CameraReport {
       lastSeen: scan.scanDate,
       previousIp: previousIp,
       sharedWith: sharedWith,
-      helperAddress: outside ? _helperAddress(device.ip, scan.devices) : null,
+      helperAddress: outside ? helperAddress(device.ip, scan.devices) : null,
     );
   }
 
@@ -209,7 +209,8 @@ class CameraReport {
     return !(own.isEmpty ? ranges : own).any((r) => r.contains(device.ip));
   }
 
-  static String? _helperAddress(String ip, List<Device> devices) {
+  /// [ip] ile aynı aralıkta, bilinen kimsenin kullanmadığı adres.
+  static String? helperAddress(String ip, List<Device> devices) {
     final value = IpUtils.tryParseIpv4(ip);
     if (value == null) return null;
     final used = {for (final d in devices) d.ip};

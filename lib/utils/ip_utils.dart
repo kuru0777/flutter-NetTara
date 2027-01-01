@@ -31,6 +31,11 @@ class IpUtils {
         '.${(value >> 8) & 0xFF}.${value & 0xFF}';
   }
 
+  /// `24` -> `255.255.255.0`.
+  static String prefixToMask(int prefixLength) => formatIpv4(
+    prefixLength <= 0 ? 0 : (0xFFFFFFFF << (32 - prefixLength)) & 0xFFFFFFFF,
+  );
+
   /// `255.255.255.0` -> `24`. Bitişik olmayan maskeler için null döner.
   static int? maskToPrefixLength(String mask) {
     final value = tryParseIpv4(mask);

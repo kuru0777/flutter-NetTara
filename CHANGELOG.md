@@ -13,13 +13,19 @@ bunlar oradan çıktı.
 
 ### Eklendi
 
+- **Kameranın adresini değiştirme:** kamerayı seç, yeni adresi ve kameranın
+  şifresini yaz; NetTara boş bir adres önerir, yazar ve kamerayı yeni adresinde
+  arar. Hikvision, Dahua ve ONVIF kameralar. Şifre saklanmaz ve yalnız bir kez
+  denenir. Windows'ta başka ağın adresindeki kameraya da ulaşır: bilgisayara
+  yönetici izniyle geçici bir adres verir, iş bitince geri alır. Telefondan
+  yalnız aynı ağdaki kamera değiştirilir.
 - **Kameralar ekranı:** hangi kamera kayıp, hangisi yanlış ağda, hangisi başka
   bir cihazla aynı adreste, hangisi yerinde. Kayıp kamera son görüldüğü adres ve
   tarihle yazar, her durumda ne yapılacağı anlatılır. Ana ekranda özeti durur.
   Kayıtlar yerine göre ayrılır: bir müşterinin kamerası ötekinde kayıp çıkmaz.
 - Hikvision (SADP) ve Dahua (DHIP) kendi dilleriyle aranıyor. ONVIF'i kapalı
-  kamera ve fabrika adresinde kalmış kamera da bulunuyor. Yalnız sorulur, hiçbir
-  ayar değiştirilmez.
+  kamera ve fabrika adresinde kalmış kamera da bulunuyor. Arama yalnız
+  sorar, ayara dokunmaz.
 - Aynı adresi kullanan cihazlar ayrı ayrı gösteriliyor; eskiden biri
   görünmüyordu.
 - Ağda hiç cihaz bulunamasa da kameralar aranıyor: tek kabloyla bilgisayara

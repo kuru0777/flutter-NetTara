@@ -1013,7 +1013,7 @@
       }
     }
   },
-  "cameraWrongHint": "It is on the cable but its address does not belong to this network, so a recorder may not reach it. To open its settings, give your computer the temporary address {address}, then change the camera's address to match this network.",
+  "cameraWrongHint": "It is on the cable but its address does not belong to this network, so a recorder may not reach it. To open its web page, give your computer the temporary address {address}.",
   "@cameraWrongHint": {
     "placeholders": {
       "address": {
@@ -1057,5 +1057,119 @@
   "camerasTipsTitle": "If the camera you look for never shows up",
   "camerasTipPower": "Check its light and the light of its switch port. No program can find a camera without power or a cable.",
   "camerasTipSameSwitch": "Connect to the same switch as the camera. Guest Wi-Fi and a separate VLAN hide cameras.",
-  "camerasTipDirect": "Connect the camera alone to your computer with a cable and scan again. A PoE camera also needs its own power."
+  "camerasTipDirect": "Connect the camera alone to your computer with a cable and scan again. A PoE camera also needs its own power.",
+  "changeAddress": "Change its address",
+  "changeAddressTitle": "Camera address",
+  "changeAddressNow": "Its address now is {address}",
+  "@changeAddressNow": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressNew": "New address",
+  "changeAddressNewHint": "A free address is suggested. Keep it out of the range your router hands out by itself.",
+  "changeAddressGateway": "Gateway (router)",
+  "changeAddressMask": "Subnet mask {mask}",
+  "@changeAddressMask": {
+    "placeholders": {
+      "mask": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressLogin": "Camera sign-in",
+  "changeAddressUser": "User name",
+  "cameraCodeLabel": "Password",
+  "cameraCodeHint": "It is not stored, only sent to the camera for this job. Cameras lock after a few wrong tries, so type it carefully.",
+  "show": "Show",
+  "hide": "Hide",
+  "changeAddressBorrow": "The camera has an address from another network. Windows will ask for administrator permission once: your computer gets {address} for a short while, and it is removed when the job is done.",
+  "@changeAddressBorrow": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressNoRoute": "The camera has an address from another network and cannot be reached from here. Do this with NetTara on Windows, or give this device the address {address} in its network settings and try again.",
+  "@changeAddressNoRoute": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressAskTitle": "Change {from} to {to}?",
+  "@changeAddressAskTitle": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressAskBody": "The camera picture stops for a short while. You also need to enter the new address in the recorder.",
+  "changeAddressGo": "Change",
+  "stepChecking": "Checking that the new address is free",
+  "stepBorrowing": "Giving your computer a temporary address",
+  "stepSigningIn": "Signing in to the camera",
+  "stepWriting": "Writing the new address",
+  "stepFinding": "Looking for the camera at its new address, this can take a minute or two",
+  "changeAddressDone": "The camera is now at {address}",
+  "@changeAddressDone": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddressDoneHint": "Enter this address in the recorder too, otherwise there is no picture.",
+  "changeAddressUnseen": "The address was written but the camera has not shown up yet",
+  "changeAddressUnseenHint": "The camera may be restarting. Scan again in a minute or two; it should show up at {address}.",
+  "@changeAddressUnseenHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "problemInvalid": "Enter an address that works on this network, for example {address}",
+  "@problemInvalid": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "problemGateway": "The gateway must be on the same network as the new address",
+  "problemSame": "The camera already has this address",
+  "problemTaken": "Another device had this address in the last scan",
+  "cameraErrorUnreachable": "Could not connect to the camera. Check its power and cable, then try again. Nothing was changed.",
+  "cameraErrorPassword": "The camera did not accept the user name or password. Nothing was changed. After a few wrong tries it locks for a while.",
+  "cameraErrorForbidden": "This user may not change settings. Sign in with an administrator account.",
+  "cameraErrorUnsupported": "NetTara cannot change the address of this camera. Use its web page or its maker's program. A new camera that has never been given a password looks like this too.",
+  "cameraErrorRejected": "The camera did not accept the new address ({detail}).",
+  "@cameraErrorRejected": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraErrorOther": "Another device answered at this address, so nothing was changed. Unplug the other device that shares it and try again.",
+  "cameraErrorTaken": "Another device uses {address}. Pick another address.",
+  "@cameraErrorTaken": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraErrorPermission": "Administrator permission was not given. Nothing was changed.",
+  "cameraErrorTemporary": "Your computer could not get the temporary address. Nothing was changed. Another device may be using it.",
+  "changeAddressShared": "Several devices use this address, so there is no telling which one would be changed. Leave one plugged in, unplug the others and scan again."
 }

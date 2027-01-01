@@ -1684,7 +1684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cameraWrongHint(String address) {
-    return 'It is on the cable but its address does not belong to this network, so a recorder may not reach it. To open its settings, give your computer the temporary address $address, then change the camera\'s address to match this network.';
+    return 'It is on the cable but its address does not belong to this network, so a recorder may not reach it. To open its web page, give your computer the temporary address $address.';
   }
 
   @override
@@ -1736,4 +1736,162 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get camerasTipDirect =>
       'Connect the camera alone to your computer with a cable and scan again. A PoE camera also needs its own power.';
+
+  @override
+  String get changeAddress => 'Change its address';
+
+  @override
+  String get changeAddressTitle => 'Camera address';
+
+  @override
+  String changeAddressNow(String address) {
+    return 'Its address now is $address';
+  }
+
+  @override
+  String get changeAddressNew => 'New address';
+
+  @override
+  String get changeAddressNewHint =>
+      'A free address is suggested. Keep it out of the range your router hands out by itself.';
+
+  @override
+  String get changeAddressGateway => 'Gateway (router)';
+
+  @override
+  String changeAddressMask(String mask) {
+    return 'Subnet mask $mask';
+  }
+
+  @override
+  String get changeAddressLogin => 'Camera sign-in';
+
+  @override
+  String get changeAddressUser => 'User name';
+
+  @override
+  String get cameraCodeLabel => 'Password';
+
+  @override
+  String get cameraCodeHint =>
+      'It is not stored, only sent to the camera for this job. Cameras lock after a few wrong tries, so type it carefully.';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get hide => 'Hide';
+
+  @override
+  String changeAddressBorrow(String address) {
+    return 'The camera has an address from another network. Windows will ask for administrator permission once: your computer gets $address for a short while, and it is removed when the job is done.';
+  }
+
+  @override
+  String changeAddressNoRoute(String address) {
+    return 'The camera has an address from another network and cannot be reached from here. Do this with NetTara on Windows, or give this device the address $address in its network settings and try again.';
+  }
+
+  @override
+  String changeAddressAskTitle(String from, String to) {
+    return 'Change $from to $to?';
+  }
+
+  @override
+  String get changeAddressAskBody =>
+      'The camera picture stops for a short while. You also need to enter the new address in the recorder.';
+
+  @override
+  String get changeAddressGo => 'Change';
+
+  @override
+  String get stepChecking => 'Checking that the new address is free';
+
+  @override
+  String get stepBorrowing => 'Giving your computer a temporary address';
+
+  @override
+  String get stepSigningIn => 'Signing in to the camera';
+
+  @override
+  String get stepWriting => 'Writing the new address';
+
+  @override
+  String get stepFinding =>
+      'Looking for the camera at its new address, this can take a minute or two';
+
+  @override
+  String changeAddressDone(String address) {
+    return 'The camera is now at $address';
+  }
+
+  @override
+  String get changeAddressDoneHint =>
+      'Enter this address in the recorder too, otherwise there is no picture.';
+
+  @override
+  String get changeAddressUnseen =>
+      'The address was written but the camera has not shown up yet';
+
+  @override
+  String changeAddressUnseenHint(String address) {
+    return 'The camera may be restarting. Scan again in a minute or two; it should show up at $address.';
+  }
+
+  @override
+  String problemInvalid(String address) {
+    return 'Enter an address that works on this network, for example $address';
+  }
+
+  @override
+  String get problemGateway =>
+      'The gateway must be on the same network as the new address';
+
+  @override
+  String get problemSame => 'The camera already has this address';
+
+  @override
+  String get problemTaken => 'Another device had this address in the last scan';
+
+  @override
+  String get cameraErrorUnreachable =>
+      'Could not connect to the camera. Check its power and cable, then try again. Nothing was changed.';
+
+  @override
+  String get cameraErrorPassword =>
+      'The camera did not accept the user name or password. Nothing was changed. After a few wrong tries it locks for a while.';
+
+  @override
+  String get cameraErrorForbidden =>
+      'This user may not change settings. Sign in with an administrator account.';
+
+  @override
+  String get cameraErrorUnsupported =>
+      'NetTara cannot change the address of this camera. Use its web page or its maker\'s program. A new camera that has never been given a password looks like this too.';
+
+  @override
+  String cameraErrorRejected(String detail) {
+    return 'The camera did not accept the new address ($detail).';
+  }
+
+  @override
+  String get cameraErrorOther =>
+      'Another device answered at this address, so nothing was changed. Unplug the other device that shares it and try again.';
+
+  @override
+  String cameraErrorTaken(String address) {
+    return 'Another device uses $address. Pick another address.';
+  }
+
+  @override
+  String get cameraErrorPermission =>
+      'Administrator permission was not given. Nothing was changed.';
+
+  @override
+  String get cameraErrorTemporary =>
+      'Your computer could not get the temporary address. Nothing was changed. Another device may be using it.';
+
+  @override
+  String get changeAddressShared =>
+      'Several devices use this address, so there is no telling which one would be changed. Leave one plugged in, unplug the others and scan again.';
 }

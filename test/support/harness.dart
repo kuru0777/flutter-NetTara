@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -10,6 +11,8 @@ import 'package:nettara/models/ip_history_model.dart';
 import 'package:nettara/models/scan_history_model.dart';
 import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/providers/providers.dart';
+import 'package:nettara/services/camera/camera_address_service.dart';
+import 'package:nettara/services/camera/camera_http.dart';
 import 'package:nettara/services/history_service.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/services/settings_service.dart';
@@ -120,13 +123,53 @@ Future<void> loadAppFonts() async {
   }
 }
 
+/// Kameraya bağlanmaz; isteği saklar, verilen sonucu döner.
+class FakeCameraAddress extends CameraAddressService {
+  FakeCameraAddress({
+    this.route = CameraRouteKind.direct,
+    this.error,
+    this.found = true,
+  });
+
+  CameraRouteKind route;
+  CameraException? error;
+  bool found;
+  AddressChangeRequest? request;
+
+  /// Verilirse iş bu adımda bekler.
+  AddressChangeStep? stopAt;
+
+  @override
+  Future<CameraRoute> routeTo(Device device) async => switch (route) {
+    CameraRouteKind.direct => const CameraRoute.direct(null),
+    CameraRouteKind.borrow => CameraRoute.borrow(demoInterface.address),
+    CameraRouteKind.none => const CameraRoute.none(),
+  };
+
+  @override
+  Future<bool> change(
+    AddressChangeRequest request, {
+    String? helperAddress,
+    void Function(AddressChangeStep step)? onStep,
+  }) async {
+    this.request = request;
+    if (stopAt case final step?) {
+      onStep?.call(step);
+      return Completer<bool>().future;
+    }
+    if (error case final error?) throw error;
+    return found;
+  }
+}
+
 /// Ekran testleri için bütün sağlayıcıları uydurma veriyle kurar.
 class TestApp {
-  TestApp._(this.container, this.controller, this.history);
+  TestApp._(this.container, this.controller, this.history, this.cameraAddress);
 
   final ProviderContainer container;
   final FakeScanController controller;
   final HistoryService history;
+  final FakeCameraAddress cameraAddress;
 
   static Future<TestApp> create({
     ScanProgress progress = const ScanProgress.idle(),
@@ -145,6 +188,7 @@ class TestApp {
     await service.init();
     final controller = FakeScanController(progress);
     final db = history ?? FakeHistory();
+    final cameraAddress = FakeCameraAddress();
 
     final container = ProviderContainer(
       overrides: [
@@ -155,6 +199,7 @@ class TestApp {
           (ref) => withNetwork ? const [demoInterface] : const [],
         ),
         scanControllerProvider.overrideWith(() => controller),
+        cameraAddressServiceProvider.overrideWithValue(cameraAddress),
         scanTypeProvider.overrideWith(() => ValueController(scanType)),
       ],
     );
@@ -163,7 +208,7 @@ class TestApp {
     await container.read(settingsServiceProvider.future);
     await container.read(networkInterfacesProvider.future);
     container.read(scanControllerProvider);
-    return TestApp._(container, controller, db);
+    return TestApp._(container, controller, db, cameraAddress);
   }
 
   Widget wrap(

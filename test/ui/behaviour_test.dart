@@ -10,11 +10,14 @@ import 'package:nettara/models/scan_history_model.dart';
 import 'package:nettara/models/scan_progress.dart';
 import 'package:nettara/models/topology_graph.dart';
 import 'package:nettara/providers/providers.dart';
+import 'package:nettara/services/camera/camera_address_service.dart';
+import 'package:nettara/services/camera/camera_http.dart';
 import 'package:nettara/services/platform_capabilities.dart';
 import 'package:nettara/ui/design/device_visuals.dart';
 import 'package:nettara/ui/design/nt_icons.dart';
 import 'package:nettara/ui/design/nt_widgets.dart';
 import 'package:nettara/ui/home_screen.dart';
+import 'package:nettara/ui/screens/camera_address_screen.dart';
 import 'package:nettara/ui/screens/cameras_screen.dart';
 import 'package:nettara/ui/screens/comparison_screen.dart';
 import 'package:nettara/ui/screens/history_detail_screen.dart';
@@ -661,6 +664,148 @@ void main() {
     expect(find.textContaining('taranan ağa ait değil'), findsOneWidget);
     await pump(tester, detail(demoDevices[3]), size: tall);
     expect(find.textContaining('taranan ağa ait değil'), findsNothing);
+  });
+
+  group('Kameranın adresini değiştirme', () {
+    final camera = demoFreshCamera(201);
+    Finder field(String label) => find.widgetWithText(TextField, label);
+    FilledButton button(WidgetTester tester) =>
+        tester.widget(find.widgetWithText(FilledButton, 'Adresini değiştir'));
+
+    Future<TestApp> open(
+      WidgetTester tester, {
+      CameraRouteKind route = CameraRouteKind.direct,
+      List<Device>? devices,
+    }) async {
+      tester.setScreen(const Size(420, 1400));
+      final app = await TestApp.create(
+        history: FakeHistory(
+          scans: [
+            ScanHistoryEntry(
+              id: 1,
+              scanDate: demoDate,
+              devices: devices ?? [...demoDevices, camera],
+              ranges: const ['192.168.50.0/24'],
+            ),
+          ],
+        ),
+      );
+      app.cameraAddress.route = route;
+      await app.container.read(scanHistoryProvider.future);
+      await tester.pumpWidget(app.wrap(CameraAddressScreen(device: camera)));
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    Future<void> submit(WidgetTester tester) async {
+      await tester.enterText(field('Şifre'), 'x');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Adresini değiştir'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('boş adres önerir, onay alır, yazar', (tester) async {
+      final app = await open(tester);
+      final suggested = tester
+          .widget<TextField>(field('Yeni adres'))
+          .controller!
+          .text;
+      expect(suggested, startsWith('192.168.50.'));
+      expect(demoDevices.map((d) => d.ip), isNot(contains(suggested)));
+      expect(button(tester).onPressed, isNull, reason: 'şifre yazılmadı');
+
+      await submit(tester);
+      expect(
+        find.text('${camera.ip} yerine $suggested yazılsın mı?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(app.cameraAddress.request, isNull);
+
+      await submit(tester);
+      await tester.tap(find.text('Değiştir'));
+      await tester.pumpAndSettle();
+      final request = app.cameraAddress.request!;
+      expect(request.address.ip, suggested);
+      expect(request.address.gateway, '192.168.50.1');
+      expect(request.address.prefixLength, 24);
+      expect(request.user, 'admin');
+      expect(find.text('Kamera artık $suggested adresinde'), findsOneWidget);
+
+      await tester.tap(find.text('Yeniden tara'));
+      expect(app.controller.startCount, 1);
+    });
+
+    testWidgets('dolu adres onaya gitmez', (tester) async {
+      final app = await open(tester);
+      await tester.enterText(field('Yeni adres'), demoDevices[1].ip);
+      await submit(tester);
+      expect(find.textContaining('başka bir cihaz vardı'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(app.cameraAddress.request, isNull);
+    });
+
+    testWidgets('hata nedenini söyler, yazılanlar durur', (tester) async {
+      final app = await open(tester);
+      app.cameraAddress.error = const CameraException(
+        CameraErrorKind.wrongPassword,
+      );
+      await submit(tester);
+      await tester.tap(find.text('Değiştir'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('kabul etmedi'), findsOneWidget);
+      expect(button(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('yazarken adımı gösterir, geri çıkılmaz', (tester) async {
+      final app = await open(tester, route: CameraRouteKind.borrow);
+      expect(find.textContaining('yönetici izni soracak'), findsOneWidget);
+      app.cameraAddress.stopAt = AddressChangeStep.writing;
+      await tester.enterText(field('Şifre'), 'x');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Adresini değiştir'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Değiştir'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Yeni adres yazılıyor'), findsOneWidget);
+      expect(find.text('Bilgisayara geçici adres veriliyor'), findsOneWidget);
+      expect(tester.widget<PopScope>(find.byType(PopScope)).canPop, isFalse);
+    });
+
+    testWidgets('ulaşılamayan ya da adresi paylaşılan kamerada düğme kapalı', (
+      tester,
+    ) async {
+      await open(tester, route: CameraRouteKind.none);
+      await tester.enterText(field('Şifre'), 'x');
+      await tester.pump();
+      expect(find.textContaining('192.168.1.250'), findsOneWidget);
+      expect(button(tester).onPressed, isNull);
+
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, devices: [camera, demoFreshCamera(202)]);
+      await tester.enterText(field('Şifre'), 'x');
+      await tester.pump();
+      expect(find.textContaining('hangisine yazılacağı'), findsOneWidget);
+      expect(button(tester).onPressed, isNull);
+    });
+
+    testWidgets('yalnız kamerada ve canlı ayrıntıda sunulur', (tester) async {
+      final open = find.text('Adresini değiştir');
+      await pump(tester, detail(demoDevices[5], readOnly: true));
+      expect(open, findsNothing);
+      final recorder = demoDevices.firstWhere(
+        (d) => d.classification.deviceClass == DeviceClass.nvr,
+      );
+      await pump(tester, detail(recorder));
+      expect(open, findsNothing);
+      await pump(tester, detail(camera));
+      await tester.ensureVisible(open);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.byType(CameraAddressScreen), findsOneWidget);
+    });
   });
 
   group('Kameralar', () {

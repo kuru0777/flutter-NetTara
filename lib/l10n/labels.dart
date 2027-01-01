@@ -9,6 +9,8 @@ import '../models/poe_calculator.dart';
 import '../models/scan_progress.dart';
 import '../models/topology_graph.dart';
 import '../providers/providers.dart' show DeviceSortMode;
+import '../services/camera/camera_address_service.dart';
+import '../services/camera/camera_http.dart';
 import '../services/platform_capabilities.dart';
 import '../services/scan_diff_service.dart';
 import '../utils/vendor_name.dart';
@@ -202,6 +204,32 @@ extension CameraStatusText on CameraStatus {
   ];
 
   static final _day = DateFormat('dd.MM.yyyy HH:mm');
+}
+
+extension AddressChangeStepText on AddressChangeStep {
+  String labelOf(AppLocalizations t) => switch (this) {
+    AddressChangeStep.checking => t.stepChecking,
+    AddressChangeStep.borrowing => t.stepBorrowing,
+    AddressChangeStep.signingIn => t.stepSigningIn,
+    AddressChangeStep.writing => t.stepWriting,
+    AddressChangeStep.finding => t.stepFinding,
+  };
+}
+
+extension CameraErrorText on CameraException {
+  String messageOf(AppLocalizations t, {required String newAddress}) =>
+      switch (kind) {
+        CameraErrorKind.unreachable ||
+        CameraErrorKind.needsComputer => t.cameraErrorUnreachable,
+        CameraErrorKind.wrongPassword => t.cameraErrorPassword,
+        CameraErrorKind.forbidden => t.cameraErrorForbidden,
+        CameraErrorKind.unsupported => t.cameraErrorUnsupported,
+        CameraErrorKind.rejected => t.cameraErrorRejected(detail ?? '?'),
+        CameraErrorKind.otherDevice => t.cameraErrorOther,
+        CameraErrorKind.addressTaken => t.cameraErrorTaken(newAddress),
+        CameraErrorKind.permissionDeclined => t.cameraErrorPermission,
+        CameraErrorKind.temporaryAddressFailed => t.cameraErrorTemporary,
+      };
 }
 
 extension IpAddressTypeText on IpAddressType {
