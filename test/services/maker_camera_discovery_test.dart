@@ -216,8 +216,9 @@ void main() {
     });
 
     test('port başka programdaysa boş porttan sorulur', () async {
+      // macOS, yalnız 127.0.0.1'de duran portu dolu saymaz; hepsi tutulur.
       final busy = await RawDatagramSocket.bind(
-        InternetAddress.loopbackIPv4,
+        InternetAddress.anyIPv4,
         0,
         reuseAddress: false,
       );
